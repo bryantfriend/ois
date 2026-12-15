@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Ironbridge • Gorge Builders</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#171b32;color:#fffae5;font:700 2cqw 'Trebuchet MS',Arial,sans-serif;display:grid;place-items:center;height:100dvh;overflow:hidden}main{container-type:inline-size;width:min(100vw,177.7778dvh);aspect-ratio:16/9;position:relative;touch-action:none;user-select:none}svg{width:100%;height:100%;display:block;font-family:'Trebuchet MS',Arial;font-weight:900}button{font:900 1.5cqw 'Trebuchet MS',Arial;background:#ffce54;color:#27223c;border:0;border-radius:1cqw;padding:.85cqw 1.4cqw;cursor:pointer;box-shadow:0 .28cqw #bc6932}button:hover{filter:brightness(1.12)}button:active{transform:translateY(3px)}#menu{position:absolute;right:1.2%;top:2.1%;display:flex;gap:.7cqw}#menu button{background:#484463;color:white;box-shadow:none;font-size:1.75cqw;min-width:4cqw}#overlay{position:absolute;inset:0;display:grid;place-items:center;background:#11102f99;backdrop-filter:blur(4px)}#overlay[hidden]{display:none}section{width:59%;text-align:center;background:#2a2545;border:.32cqw solid #ffe099;border-radius:2.2cqw;box-shadow:0 .7cqw #18152d;padding:2cqw 3cqw;font-size:1.68cqw;line-height:1.35}h1{font-size:3cqw;line-height:1.1;margin:.7cqw 0;color:#ffdc73}p{margin:1cqw 0}small{color:#70e8fc;letter-spacing:.14em}section button{margin:.55cqw}textarea{width:100%;height:10cqw;font:1.5cqw Arial;padding:1cqw;resize:none;border-radius:.7cqw;user-select:text;touch-action:auto}#feedback{color:#ffdb7a}.working .swing{animation:chop .75s infinite}.walking .body{animation:walk .28s alternate infinite}@keyframes chop{50%{transform:rotate(75deg)}}@keyframes walk{to{transform:translateY(-10px) rotate(5deg)}}.paused *{animation-play-state:paused!important}
-</style><style>#creator{position:absolute;inset:0;background:radial-gradient(ellipse at top,#504975,#201e38 87%);padding:0 1.4cqw 1.4cqw}
+#menu{top:.65%}#menu button{height:2.98cqw;min-width:3.25cqw;padding:0 .7cqw;font-size:1.55cqw}#scene{stroke-linejoin:round;stroke-linecap:round}</style><style>#creator{position:absolute;inset:0;background:radial-gradient(ellipse at top,#504975,#201e38 87%);padding:0 1.4cqw 1.4cqw}
 #menu{z-index:3}#overlay{z-index:4}
 .titlebar{height:6cqw;display:grid;grid-template-columns:1fr 3fr 1fr;align-items:center;text-align:center}
 .titlebar small{font-size:1.43cqw;color:#ffdb74}.titlebar h1{color:#fff5d9;font-size:2.8cqw}
@@ -68,7 +68,7 @@ function furnace(tall){return sh(113,24)+rep(4,i=>anim(E(5*i,-143-tall*99,24+i*5
 }
 const defaults=()=>[{gender:0,style:0,beard:0,skin:1,hair:1,clothes:0},{gender:1,style:4,beard:0,skin:4,hair:0,clothes:1}]
 let looks=defaults(),ready=[false,false]
-function builder(a,preview=false){
+function builder(a,preview=false,direction=null){
  const c=options.clothes[a.clothes],h=options.hair[a.hair],s=options.skin[a.skin]
  const shape=(d,color=h)=>P(d,color,ink,3,'stroke-linejoin="round"')
  const hair=[
@@ -85,6 +85,14 @@ function builder(a,preview=false){
  face+=(a.style===7?'':shape(hair[a.style]))+(a.beard?shape(beard[a.beard]):'')+L('M-6 -35Q0 -29 6 -35',ink,3)
  if([3,5].includes(a.beard))face+=L('M-5 -29Q0 -25 5 -29',snow,2)
  if(!preview&&n===3)face+=R(-35,-62,70,22,ink,10)+rep(2,i=>E(i*32-16,-51,13,9,'#ffb835',gold,3)+L('M'+(i*32-21)+' -50l6 -6',snow,3))
+ if(direction){
+ if(direction==='up')return back+R(-36,-97,72,76,a.style===7?s:h,29,ink)+(a.style===7?'':shape(hair[a.style]))+R(-19,-28,38,9,s,4,ink,2)
+ if(direction!=='down'){
+ const profile=R(-32,-96,66,74,s,29,ink)+E(32,-48,6,6,s,ink,2)+E(20,-52,5,7,ink)+E(21,-54,2,2,snow)+L('M19 -35q5 4 11 0',ink,3)
+ return (a.style===3?back:'')+profile+(a.style===7?'':P('M-33 -42Q-59 -98 -9 -101L6 -77L-5 -45Z',h,ink,3)+shape(hair[a.style]))+(a.beard?g(10,0,.88,shape(beard[a.beard])):'')+E(-10,-46,8,9,s,ink,2)+(a.style===4?g(-37,-39,.9,rep(4,j=>E(0,j*10,10,10,h,ink,2))):'')
+ }
+ return back+face
+ }
  let body=R(-30,-32,60,53,c,14,ink)+rep(2,i=>g(i?17:-17,19,1,R(-13,-8,26,19,'#764435',7,ink)+R(-14,6,28,6,ink,2)))+
  R(-28,-2,56,17,'#3a4a69',5,ink,3)+rep(2,i=>R(i?12:-20,-24,8,29,'#425578',3,ink,2)+E(i?16:-16,-2,3,3,gold))+
  R(-10,5,20,7,'#7c9abf',3)+rep(2,i=>g(i?34:-34,-13,1,R(-10,-14,20,28,c,9,ink,3)+E(0,14,10,10,s,ink,3)))+back+face
@@ -138,7 +146,7 @@ const $=s=>document.querySelector(s),scene=$('#scene'),overlay=$('#overlay')
 ink='#302642';cream=snow;pixel=false
 // One row per construction project, with parallel production orders.
 const jobs=[
-['Campfire','Wood','Wood',6,'Drag both sticks to the trees. Wait, then go to the flags.'],
+['Campfire','Wood','Wood',6,'Walk to the glowing trees. Wait to chop, then follow the arrows.'],
 ['Crafting table','Wood','Wood',12,'A campfire warms the camp. Build a table to craft stone picks.'],
 ['Storage shed','Wood','Stone',16,'Stone picks unlocked! Build a store to carry bigger loads.'],
 ['Quarry','Stone','Wood',24,'Your packs now hold six. Shore up the quarry with timber.'],
@@ -150,9 +158,9 @@ const jobs=[
 ['Coke ovens','Coal','Stone',56,'Build stone ovens to heat coal and make coke.'],
 ['Blast furnace','Coke','Stone',56,'Make coke at the ovens and build the furnace walls.'],
 ['Foundry','Coke','Ore',64,'Deliver fuel and ore so the furnace can produce cast iron.'],
-['West crane','Iron','Wood',64,'Cast fittings and cut timbers for the first crane.'],
-['East crane','Wood','Iron',64,'Build a second crane to lift from both banks.'],
-['Cast the ribs','Iron','Iron',72,'Use the foundry to cast the five arched ribs.'],
+['North crane','Iron','Wood',64,'Cast fittings and cut timbers for the first crane.'],
+['South crane','Wood','Iron',64,'Build a second crane to lift from both banks.'],
+['Casting yard','Iron','Iron',72,'Use the foundry to cast the five arched ribs.'],
 ['Raise the bridge','Hoist','Align',5,'Stand on both rings together to secure each rib.']]
 const quiz={
 2:['River Severn • Shropshire, England','The wooded gorge had coal, iron ore and a navigable river. Why did people settle here?',['Raw materials and a route to market','There were no steep slopes'],0,'How could the river help a new settlement?'],
@@ -165,15 +173,56 @@ const key='gorge.builders.v1',colors=[blue,gold],keys=new Set(),sticks=[null,nul
 let level,players,elapsed,mode='play',charge=0,flash=0,saveTime=0,fast=false
 const cap=()=>level<3?4:level<9?6:8
 const count=()=>fast&&level!==15?Math.min(4,jobs[level][3]):jobs[level][3]
-const flip=(i,x)=>i?800-x:x
-const spots={Wood:[180,324],Stone:[370,607],Coal:[362,295],Ore:[167,548],Coke:[190,320],Iron:[352,338]}
-const rings=[[460,330],[246,530],[513,564],[300,272],[548,440]]
-function goal(i){
- const p=players[i],job=jobs[level],type=job[1+i]
- let [x,y]=level===15?rings[(p.done+(i?2:0))%5]:p.load===cap()||p.load+p.done>=count()?[575,458]:spots[type]
- return {x:flip(i,x),y,type,deliver:level!==15&&x===575}
+const bankWidth=1780
+const flip=(i,x)=>i?bankWidth-x:x
+// Station feet, interaction radius is measured from the doorway.
+const places={
+ Wood:[505,688,'Willow wood'], Grove:[872,1080,'Oak grove'], Rock:[728,965,'Stone outcrop'],
+ Fire:[1015,758,'Campfire'], Table:[775,790,'Crafting table'], Store:[1115,1020,'Storehouse'],
+ Quarry:[481,1174,'Quarry'], Shop:[825,510,'Workshop'], Coal:[335,385,'Coal mine'],
+ Ore:[1043,241,'Iron mine'], Wharf:[1495,1106,'Wharf'], Boat:[1480,1390,'Barge'],
+ Coke:[605,255,'Coke ovens'], Furnace:[1140,496,'Blast furnace'], Foundry:[1385,290,'Foundry'],
+ West:[1470,622,'North crane'],East:[1470,897,'South crane'], Cast:[1280,767,'Casting yard']
 }
-function fresh(){level=elapsed=charge=flash=0;players=[0,1].map(i=>({x:flip(i,372),y:452,done:0,load:0,work:0,dir:i?1:-1}));mode='play';draw()}
+const sites=Object.keys(places).slice(3)
+const prep=[null,['Fire','Light torch'],['Table','Craft pick'],['Store','Fit pack'],['Table','Make mallet'],['Shop','Forge pick'],['Shop','Fit drill'],['Store','Load cart'],['Wharf','Rig ropes'],['Boat','Ship fuel'],['Shop','Fit tongs'],['Furnace','Heat moulds'],['Foundry','Cast gears'],['Foundry','Cast gears'],['Shop','Make mould'],null]
+const rings=[[1460,625],[1460,895],[1290,765],[1440,690],[1440,840]]
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
+function route(i){
+ const type=jobs[level][i+1],p=players[i]
+ if(level===15)return []
+ let source=type==='Stone'?(level>=4?'Quarry':'Rock'):type==='Wood'?(level>=3&&level%2?'Grove':'Wood'):type==='Iron'?'Ore':type==='Coke'?'Coal':type
+ let steps=[[source,({Wood:'Chop timber',Stone:'Cut stone',Coal:'Mine coal',Ore:'Mine ore',Iron:'Mine ore',Coke:'Mine coal'})[type]]]
+ if(type==='Iron')steps.push(['Furnace','Smelt ore'],['Foundry','Cast iron'])
+ if(type==='Coke')steps.push(['Coke','Bake coal'])
+ if(level===14)steps.push(['Shop','Shape a rib'])
+ steps.push([sites[level],'Build '+jobs[level][0].toLowerCase()])
+ return steps
+}
+function goal(i){
+ const p=players[i],type=jobs[level][i+1]
+ if(level<15&&p.done>=count()){
+ const site=level>=3?'Store':level>=1?'Fire':'Wood'
+ const [x,y,title]=places[site]
+ return {x:flip(i,x),y,type,site,title,action:'Boost partner',help:true}
+ }
+ if(level===15){
+ const j=(p.done+i)%5,[x,y]=rings[j]
+ return {x:flip(i,x),y,type,action:['Hoist','Hoist','Attach','Align','Align'][j]+' rib '+(p.done+1),site:'Crane',lift:true}
+ }
+ const steps=route(i),first=!p.prepared&&prep[level],idx=p.stage||0
+ const [site,action]=first||steps[idx], [x,y,title]=places[site]
+ return {x:flip(i,x),y,type,site,action,title,setup:!!first,deliver:!first&&idx===steps.length-1,harvest:!first&&!idx}
+}
+function resetTrip(p){
+ p.stage=0;p.prepared=false;p.active=p.walk=false;p.work=0;p.notice='';p.pop=0;p.boost=0;p.cool=0
+}
+function position(i,p){
+ p.x=flip(i,760);p.y=690;p.facing=i?'right':'left';p.cameraX=p.x;p.cameraY=p.y;p.stride=0;p.version=2
+ resetTrip(p)
+ if(level<15&&p.load>0){p.prepared=true;p.stage=p.load>=cap()||p.load+p.done>=count()?1:0}
+}
+function fresh(){level=elapsed=charge=flash=0;players=[0,1].map(i=>{const p={done:0,load:0};position(i,p);return p});mode='play';draw()}
 function save(){try{localStorage.setItem(key,JSON.stringify({level,players,elapsed,fast,looks,stage:mode}))}catch{}}
 function stop(){keys.clear();sticks.fill(null);document.querySelectorAll('.knob').forEach(k=>k.removeAttribute('transform'))}
 function modal(title,body,buttons,label='IRONBRIDGE  /  GORGE BUILDERS'){
@@ -184,7 +233,7 @@ function modal(title,body,buttons,label='IRONBRIDGE  /  GORGE BUILDERS'){
 function play(){overlay.hidden=true;mode='play';scene.unpauseAnimations();scene.classList.remove('paused');save()}
 function pause(){
  if(mode!=='play')return
- mode='pause';modal('Gorge Builders','<p>Steer with the two sticks or WASD and arrow keys. Stand inside the glowing ring to gather. Follow the next ring to unload at the flag.</p><p>Each player fills one order. Finish both to build. The clock counts up with no time limit.</p><p>Project '+(level+1)+' of 16 • '+jobs[level][0]+'</p>',[['Resume',play],['Edit builders',editBuilders],['New game',()=>modal('Start again?','<p>This replaces your saved settlement.</p>',[['Keep playing',play],['Full lesson',()=>start(false)],['Quick tour',()=>start(true)]])]])
+ mode='pause';modal('Gorge Builders','<p>Steer with the two sticks or WASD and arrow keys. Stand inside the glowing ring to gather. Follow the arrow. Stop in each ring to use buildings, process materials and deliver your pack.</p><p>Finish both orders to build. Finish early? Follow the ring to speed up your partner. The clock counts up with no time limit.</p><p>Project '+(level+1)+' of 16 • '+jobs[level][0]+'</p>',[['Resume',play],['Edit builders',editBuilders],['New game',()=>modal('Start again?','<p>This replaces your saved settlement.</p>',[['Keep playing',play],['Full lesson',()=>start(false)],['Quick tour',()=>start(true)]])]])
 }
 function editBuilders(){customise(()=>{draw();play()})}
 function start(short){try{localStorage.removeItem(key+'text')}catch{}fast=short;looks=defaults();fresh();customise(()=>{draw();play()})}
@@ -202,79 +251,71 @@ function journal(){
  try{$('textarea').value=localStorage.getItem(key+'text')||'';$('textarea').oninput=e=>{try{localStorage.setItem(key+'text',e.target.value)}catch{}}}catch{}
 }
 function next(){
- level++;charge=0;flash=3;players.forEach(p=>{p.done=p.load=p.work=0});stop();draw()
+ level++;charge=0;flash=3;players.forEach(p=>{p.done=p.load=0;resetTrip(p)});stop();draw()
  if(quiz[level])ask();else save()
-}
-function worker(i){
- const old=n,type=jobs[level][i+1]
- n=level===15?4:type==='Wood'?0:type==='Coke'||type==='Iron'?3:1
- let sprite=hero(i,colors[i])
- if(level>=5)sprite=sprite.replaceAll('#dbf4ff','#77f0ff').replaceAll('#d6f4ff','#77f0ff').replaceAll('#e5954c','#95513a')
- n=old;return sprite
 }
 function crane(){
 return R(-55,-17,110,32,ink,7)+R(-29,-139,58,137,gold,7,ink,6)+rep(3,i=>P('M-20 '+(-20-i*37)+'l41 -26h-41Z',wood))+R(-58,-157,235,24,gold,7,ink,6)+L('M-42 -158L0 -184L154 -158',ink,6)+L('M145 -133V-41',ink,4)+anim(R(113,-50,65,23,red,6,ink),'translate','0 0;0 15;0 0',2)+E(0,-144,22,22,wood,ink)}
 function boat(){return anim(P('M0 -106Q74 -50 42 102H-42Q-74 -50 0 -106Z',wood,ink,6)+R(-32,-55,64,140,'#703e3a',10,ink)+g(0,3,.68,rock(1))+g(0,62,.61,logs())+L('M0 -94V-29',snow,5)+P('M0 -94L41 -56H0Z',red),'translate','0 0;0 46;0 0',7)}
-function icon(type){
- if(type==='Wood')return tree()
- if(type==='Stone')return rock()
- if(type==='Coal'||type==='Ore')return rock(type==='Coal'?1:2)
- if(type==='Coke')return furnace(0)
- return furnace(1)+g(61,5,.8,rep(3,i=>R(-33,-26*i,77,23,'#a9bcd5',6,ink)))
-}
-function world(i){
- seed=1709+i;let night=level>=9&&level<15
- ;[grass,shade,leaf,light,deep,water]=night?['#464164','#373453','#267276','#499783','#183856','#37599c']:['#a9dd69','#80c154','#49bb63','#bbee54','#238666','#42cbd9']
- n=level>=12?4:night?3:level>=2?1:0
- let a=R(0,0,800,900,grass)
+function landscapeBank(i){
+ seed=909+i*314
+ const night=level>=9&&level<15
+ ;[grass,shade,leaf,light,deep,water]=night?['#42577a','#344361','#2f8986','#7db286','#204164','#246391']:['#a2da69','#78bb56','#43be68','#aee95b','#248760','#32c3d7']
+ let a=R(-600,-600,3000,2900,grass),x0=flip(i,1600)
  const put=(x,y,s,z,r)=>a+=g(flip(i,x),y,s,z,r)
- a+=rep(240,j=>g(rand()*800,rand()*900,.7+rand()*.6,j%5?L('M-4 0l-3 -6M0 0l4 -8',shade,3):E(0,0,6,3,'#fff3')))
- const river=i?'M79 0Q175 221 69 468T145 940':'M721 0Q625 221 731 468T655 940'
- a+=L(river,shade,217)+L(river,night?'#685781':'#ffe099',193)+L(river,'#b8fff1',166)+L(river,water,151)+L(river,'#165b9638',91)+L(river,'#ffffff80',5,'stroke-dasharray="35 76"')
- put(726,374,.8,anim(rep(8,j=>L('M'+(j%2?-29:3)+' '+(j*92-290)+'q11 -7 25 0t24 0','#c0ffff95',5)),'translate','0 0;0 92',3))
- let road=night?'#876070':'#f3c87f'
- for(let d of ['M118 278Q278 487 571 458','M153 573Q288 458 420 281','M372 614Q447 462 571 458']){
- let path=L(d,shade,90)+L(d,road,76)+L(d,'#fff3',6,'stroke-dasharray="5 36"')
- path='<g stroke-linecap="round">'+path+'</g>'
- a+=i?'<g transform="translate(800 0) scale(-1 1)">'+path+'</g>':path}
- rep(34,j=>{put(rand()*590,620+rand()*248,.5+rand()*.6,rep(5,k=>E(Math.cos(k*1.257)*6,Math.sin(k*1.257)*6,5,5,j%2?'#ff9292':snow))+E(0,0,4,4,gold))})
- ;[[28,191],[137,200],[241,163],[384,174],[544,173],[38,344],[25,491],[53,652],[276,795],[403,869],[555,810],[585,946]].forEach(([x,y],j)=>put(x,y,.82+rand()*.49,j%4===3?rock():tree()))
- if(level>0)put(501,602,.65,logs()+flame())
- if(level>1)put(249,675,.68,table())
- if(level>2)put(527,254,.62,home(red))
- if(level>3)put(425,682,.72,rock())
- if(level>4)put(86,691,.7,home('#4988c0'))
- if(level>5)put(319,225,.65,mine())
- if(level>6)put(87,551,.6,mine())
- if(level>7)put(634,477,.8,rep(8,j=>R(j*23-90,-65,23,130,'#dc894f',3,ink,3)))
- if(level>8)put(714,level>=15?685:281,.77,boat())
- if(level>9&&jobs[level][i+1]!=='Coke')put(190,320,.67,furnace(0))
- if(level>10&&jobs[level][i+1]!=='Iron')put(352,338,.69,furnace(1))
- if(level>11)put(568,686,.53,home('#943957'))
- if(level>12+i)put(534,374,.71,i?'<g transform="scale(-1 1)">'+crane()+'</g>':crane())
- if(level<15){
- let type=jobs[level][i+1]
- put(...spots[type],type==='Wood'?1.05:['Coke','Iron'].includes(type)?.7:1.2,icon(type))
- if(type==='Wood')put(110,265,.77,tree())
- put(575,458,1,sh(61,17)+R(-6,-111,12,113,wood,6,ink)+anim(P('M0 -113H70L53 -91L70 -68H0Z',colors[i],ink),'scale','1 1;.87 1;1 1',2)+g(-10,1,.74,logs()))
- }else{
- put(620,464,1,rep(4,j=>R(-46,-100+j*50,96,48,'#b1aabd',5,ink)))
+ const mirror=b=>i?'<g transform="translate(1780 0) scale(-1 1)">'+b+'</g>':b
+ const road=night?'#947367':'#f2ca82'
+ a+=rep(140,j=>E(rand()*2200-210,rand()*2010-210,35+rand()*85,25+rand()*35,j%2?'#fff1':'#215e4110'))
+ let river='M1800 -500V-50Q1700 310 1785 674T1803 1288L1750 2200'
+ a+=mirror(L(river,shade,484)+L(river,'#f4d18a',446)+L(river,'#99fff4',403)+L(river,water,379)+L(river,'#1182b655',300)+L(river,'#175d9d33',199))
+ for(let k=0;k<16;k++)put(1700,130*k-200,1,anim(rep(6,j=>L('M'+Math.floor(rand()*180-60)+' '+j*18+'q10 -6 21 0t24 0','#cbffff88',4)),'translate','0 0;0 104',3.5))
+ let roads=['M317 380 Q530 578 505 688T481 1174Q705 1320 872 1080T1115 1020L1495 1106L1480 1390','M335 385L605 255L1043 241L1385 290Q1510 357 1470 622L1470 897L1495 1106','M505 688Q659 655 775 790T1015 758L1280 767L1470 622M1280 767L1470 897','M481 1174L728 965Q847 879 775 790L825 510L1140 496L1385 290M605 255L825 510M1043 241L1140 496L1015 758L1115 1020M728 965L872 1080']
+ a+=mirror('<g stroke-linecap="round">'+roads.map(d=>L(d,shade,98)).join('')+roads.map(d=>L(d,road,85)+L(d,'#ffffff45',5,'stroke-dasharray="9 34"')).join('')+'</g>')
+ a+=rep(920,j=>g(rand()*1930-100,rand()*1800-130,.5+rand()*.6,j%5?L('M-3 1l-5 -7M0 2l3 -10',night?'#a1d7d144':'#528b364d',3):E(0,0,5,3,'#fff5')))
+ const grove=tree()
+ let defs='<defs><g id="tree'+i+'">'+grove+'</g></defs>',oak='<use href="#tree'+i+'"/>'
+ a+=defs
+ for(let j=0;j<24;j++){
+ put(j*75-185,30+rand()*86,1+rand()*.5,oak)
+ put(j*75-185,1640+rand()*80,1+rand()*.5,oak)
+ put(rand()*155-47,j*85-145,1+rand()*.6,j%4?oak:rock())
  }
- if(night)a+=rep(44,j=>bounce(E(rand()*800,rand()*800,2,3,'#ffe886aa')))
+ for(const [x,y] of [[203,677],[360,900],[1150,1329],[717,1430],[930,1373],[273,1348],[1299,534],[661,484],[941,398],[1000,611],[1243,990],[587,1028],[260,535],[1357,1288],[1280,110]]) {
+  put(x-58,y-21,.86,oak);put(x+30,y-40,1.07,oak);put(x,y+27,1.15,oak)
+ }
+ for(let j=0;j<50;j++){
+ let x=185+rand()*1310,y=180+rand()*1280
+ put(x,y,.6+rand()*.5,rep(4,k=>g(k*12,Math.sin(k*17)*10,1,rep(5,m=>E(Math.cos(m*1.256)*5,Math.sin(m*1.256)*5,4,4,j%2?'#ff8a73':snow))+E(0,0,4,4,gold))))
+ }
+ const sign=(x,y,title)=>put(x,y,1,R(-4,-26,8,31,wood,2,ink,2)+R(-72,-47,144,30,'#653d32',7,'#e4ab68',3)+T(0,-25,title,16,snow))
+ sign(615,818,'Willow wood');sign(1240,1200,'River Severn');sign(484,273,'Coalbrookdale')
+ for(let j=0;j<24;j++)put(1567+rand()*17,73*j,.45,rock())
+ const wheel=anim(E(0,0,42,42,'none',wood,9)+rep(8,k=>g(0,0,1,L('M0 0V-44',ink,5)+R(-11,-49,22,9,'#f9ad57',3,ink,2),45*k))+E(0,0,9,9,gold,ink),'rotate','0;360',8)
+ const structures=[logs()+flame(),table(),home('#e5613d'),rock()+g(-70,-19,.9,rock())+g(54,3,.86,rock()),home('#3889c6')+g(81,-30,.85,wheel),mine()+g(-66,3,.7,rock(1)),mine()+g(65,7,.72,rock(2)),rep(9,j=>R(j*24-58,-57,24,117,'#dc894f',4,ink,3))+g(30,-14,.8,wheel),boat(),furnace(0),furnace(1),home('#8e5067')+g(74,0,.7,flame()),crane(),crane(),table()+R(-68,-68,128,16,red,5,ink)]
+ for(const name of ['Wood','Grove','Rock']){
+ const [x,y]=places[name];put(x-63,y-73,.89,name==='Rock'?rock():oak);put(x+54,y-79,1,name==='Rock'?rock():oak);put(x,y-27,1.04,name==='Rock'?rock():oak)
+ }
+ for(let j=0;j<=Math.min(level,14);j++){
+ const [x,y,title]=places[sites[j]]
+ if(j<level){
+ let obj=structures[j];if(i&&[7,12,13].includes(j))obj='<g transform="scale(-1 1)">'+obj+'</g>'
+ put(x,y-43,j===8?.54:.72,obj)
+ put(x,y+79,1,R(-71,-19,142,27,ink,10)+T(0,1,title,16))
+ }else{
+ put(x,y-36,1,E(0,0,78,39,'#8a533533',snow,3)+g(-21,0,.85,logs())+L('M0 0V-112',ink,8)+anim(P('M2 -111H69L52 -90L69 -69H2Z',colors[i],ink),'scale','1 1;.81 1;1 1',2))
+ }
+ }
+ if(level>=8)put(1640,1054,.63,boat())
+ if(level===15)put(1597,770,1,rep(5,k=>R(-71,k*44-108,142,44,'#bbac9d',6,ink)))
+ if(night)a+=rep(70,k=>bounce(E(rand()*1600,rand()*1550,3,3,gold)))
  return a
 }
-function bridge(k){
- return rep(k,j=>g(0,395+j*34,1,L('M620 0H980','#702d32',26)+L('M620 -3H980','#f45936',13)+rep(11,m=>E(633+m*33,-3,4,4,gold))))
-}
-function stick(i){return g(i?662:138,763,1,E(0,0,112,112,'#1c183c99',snow,5)+rep(4,j=>g(0,0,1,P('M-14 -76L0 -93L14 -76Z',snow),90*j))+'<g class="knob">'+E(0,6,58,58,ink)+E(0,0,57,57,colors[i],snow,5)+E(-13,-17,23,12,'#ffffff80')+'</g>'+E(0,0,126,126,'transparent').replace('<ellipse','<ellipse id="joy'+i+'" style="cursor:grab"'))}
+function stick(i){return g(i?699:101,798,.68,E(0,0,112,112,'#1c183c9e',snow,5)+rep(4,j=>g(0,0,1,P('M-14 -76L0 -93L14 -76Z',snow),90*j))+'<g class="knob">'+E(0,5,58,58,ink)+E(0,0,57,57,colors[i],snow,5)+E(-13,-17,23,12,'#ffffff80')+'</g>'+E(0,0,139,139,'transparent').replace('<ellipse','<ellipse id="joy'+i+'" style="cursor:grab"'))}
 function draw(){
  if(level===16){victory();return}
- const job=jobs[level]
- scene.innerHTML='<defs><clipPath id="half"><rect width="800" height="900"/></clipPath><radialGradient id="glow"><stop stop-color="#ffa62b"/><stop offset="1" stop-color="#ff5620" stop-opacity="0"/></radialGradient></defs>'+
- rep(2,i=>g(i*800,0,1,'<g clip-path="url(#half)">'+world(i)+'</g>'))+R(795,105,10,795,ink)+'<g id="span"/>'+
- rep(2,i=>g(i*800,0,1,'<g id="target'+i+'">'+E(0,0,81,58,'#fff45547',snow,5)+E(0,0,72,51,'none',gold,6)+bounce(P('M-22 -113H22L0 -86Z',gold,ink))+'</g><g id="actor'+i+'"><g class="body">'+worker(i).replace('0 0;0 -6;0 0','0 0;0 -4;0 0')+'</g></g>'+stick(i)+'<g id="pack'+i+'"/>'+
- g(flip(i,178),148,1,R(-154,-25,308,51,ink,25)+T(0,9,'P'+(i+1)+'  •  '+(i?'East bank':'West bank'),25,colors[i]))))+
- R(0,0,1600,109,ink)+T(32,44,'IRONBRIDGE',33,gold,'start')+T(33,80,'GORGE BUILDERS',19,snow,'start')+T(795,45,(level+1)+' / 16    '+job[0],35,snow)+T(795,86,job[4],24,'#ffdd84')+'<g id="clock"/><g id="announcement"/>'
+ scene.innerHTML='<defs><clipPath id="half"><rect width="800" height="900"/></clipPath><radialGradient id="glow"><stop stop-color="#ffac2b"/><stop offset="1" stop-color="#ff6822" stop-opacity="0"/></radialGradient></defs>'+
+ rep(2,i=>g(800*i,0,1,'<g clip-path="url(#half)"><g id="camera'+i+'">'+landscapeBank(i)+'<g id="ribs'+i+'"/><g id="target'+i+'">'+E(0,0,68,44,'#ffdc4533',snow,5)+E(0,0,59,37,'none',gold,5)+bounce(P('M-18 -96H18L0 -74Z',gold,ink))+'</g><g id="actor'+i+'"/><g id="effect'+i+'"/></g><g id="pointer'+i+'"/>'+stick(i)+'<g id="pack'+i+'"/>'+g(flipHUD(i,108),92,1,R(-93,-19,186,38,ink,19)+T(0,6,'P'+(i+1)+'  •  '+(i?'East bank':'West bank'),19,colors[i]))+'</g>'))+
+ R(797,60,6,840,ink)+R(0,0,1600,59,ink)+T(23,38,'IRONBRIDGE',24,gold,'start')+T(262,37,(level+1)+' / 16    '+jobs[level][0],22,snow,'start')+T(965,36,jobs[level][4],18,'#ffe693')+'<g id="clock"/><g id="announcement"/>'
  for(let i=0;i<2;i++){
  let j=$('#joy'+i)
  j.onpointerdown=e=>{if(sticks[i]||mode!=='play')return;j.setPointerCapture(e.pointerId);sticks[i]={id:e.pointerId};drag(i,e)}
@@ -283,54 +324,113 @@ function draw(){
  }
  paint()
 }
+const flipHUD=(i,x)=>i?800-x:x
 function drag(i,e){
  let s=sticks[i];if(s?.id!==e.pointerId)return
  let q=new DOMPoint(e.clientX,e.clientY).matrixTransform(e.currentTarget.getScreenCTM().inverse()),m=Math.max(60,Math.hypot(q.x,q.y))
  s.x=q.x/m;s.y=q.y/m;e.currentTarget.previousElementSibling.setAttribute('transform','translate('+s.x*50+' '+s.y*50+')')
 }
 function update(id,html){let e=$(id);if(e.last!==html){e.innerHTML=html;e.last=html}}
+function sprite(i,p,t){
+ const a=looks[i],side=['left','right'].includes(p.facing),up=p.facing==='up'
+ const c=options.clothes[a.clothes],s=options.skin[a.skin],h=options.hair[a.hair]
+ const old=n
+ n=t.lift?4:t.harvest?(t.site==='Wood'||t.site==='Grove'?0:1):t.site==='Furnace'||t.site==='Coke'?3:4
+ let face=builder(a,true,p.facing)
+ let gear=tool()
+ if(t.deliver||t.setup)gear=R(-5,-55,10,74,wood,4,ink)+R(-27,-67,54,26,'#c9e2ef',4,ink)
+ if(p.load&&!p.active)gear=g(14,0,.69,t.type==='Wood'?logs():rock(t.type==='Stone'?0:t.type==='Coal'||t.type==='Coke'?1:2))
+ n=old
+ let arm=(j)=>'<g class="arm'+j+'">'+R(-10,0,20,25,c,8,ink,3)+E(0,26,10,10,s,ink,3)+(j===1?g(7,21,.72,gear,20):'')+'</g>'
+ let leg=(j)=>'<g class="leg'+j+'">'+R(-9,0,18,20,'#44557b',5,ink,3)+R(-11,12,side?28:22,13,'#864930',5,ink,3)+'</g>'
+ const bag=R(-22,-19,44,37,'#a75c34',8,ink)+R(-23,-20,46,18,'#f1984d',6,ink)+R(-4,-9,8,12,gold,2,ink,2)
+ return sh(47,13)+'<g class="torso">'+leg(0)+leg(1)+arm(0)+R(-27,-36,54,48,c,12,ink)+R(-26,-6,52,17,'#43557a',5,ink,3)+rep(2,j=>R(j?12:-19,-20,8,23,'#465777',3,ink,2)+E(j?16:-15,-2,3,3,gold))+(side?g(-25,-6,.85,bag):'')+arm(1)+(up?bag:'')+face+'</g>'
+}
+function pose(i,p,t){
+ let e=$('#actor'+i),side=p.facing==='left'||p.facing==='right',key=p.facing+t.site+!!p.load+!!p.active
+ if(e.pose!==key){
+ e.innerHTML=sprite(i,p,t);e.pose=key
+ e.parts=['torso','arm0','arm1','leg0','leg1'].map(k=>e.querySelector('.'+k))
+ }
+ let stride=p.walk?Math.sin(p.stride):0
+ e.setAttribute('transform','translate('+p.x+' '+p.y+') scale('+(p.facing==='left'?-.61:.61)+' .61)')
+ e.classList.toggle('working',!!p.active)
+ e.parts[0].setAttribute('transform','translate(0 '+(-Math.abs(stride)*7+(p.active?Math.sin(elapsed*9)*3:0))+')')
+ for(let j=0;j<2;j++){
+ let v=(j?1:-1)*stride
+ e.parts[j+1].setAttribute('transform','translate('+((j?1:-1)*(side?14:31))+' -21) rotate('+(side?v*45-16:v*16)+')')
+ e.parts[j+3].setAttribute('transform','translate('+((j?1:-1)*(side?6:15))+' '+(3-(side?0:Math.max(0,v)*12))+') rotate('+(side?-v*50:v*8)+')')
+ }
+}
 function paint(){
  if(level===16)return
- update('#clock',T(1308,64,(fast?'Tour  ':'')+Math.floor(elapsed/60)+':'+String(Math.floor(elapsed%60)).padStart(2,'0'),26))
- update('#span',level===15?bridge(players[0].done):'')
- update('#announcement',flash>0?R(480,121,640,58,ink,25)+T(800,159,'✓  '+jobs[level-1][0]+' complete!',29,gold):'')
+ update('#clock',T(1380,37,(fast?'Tour  ':'')+Math.floor(elapsed/60)+':'+String(Math.floor(elapsed%60)).padStart(2,'0'),20))
+ update('#announcement',flash>0?R(581,73,438,41,ink,20)+T(800,100,'✓  '+jobs[level-1][0]+' complete!',21,gold):'')
  players.forEach((p,i)=>{
- let t=goal(i),finished=p.done>=count(),lift=level===15,actor=$('#actor'+i),target=$('#target'+i)
- target.setAttribute('transform','translate('+t.x+' '+t.y+')');target.style.display=finished?'none':''
- actor.setAttribute('transform','translate('+p.x+' '+p.y+') scale(.79)')
- actor.classList.toggle('walking',!!p.walk);actor.classList.toggle('working',!!p.active)
- actor.firstElementChild.setAttribute('style','transform:scaleX('+p.dir+')')
- let tag=actor.querySelector('text');tag.setAttribute('transform','scale('+p.dir+' 1)')
- let c=colors[i],amount=lift?charge/2:p.active?p.work/(t.deliver?.7:duration()):0
- let message=finished?'✓ Order ready':lift?(p.active?'Hold position':'Move to ring'):t.deliver?'Unload at flag':(p.active?'Gathering ':'Collect ')+t.type.toLowerCase()
- let title=lift?'Ribs':t.type
- update('#pack'+i,g(flip(i,519),791,1,R(-219,-80,438,157,ink,28)+T(-192,-39,title+'  '+p.done+' / '+count(),27,c,'start')+T(190,-39,lift?'Team lift':'Pack  '+p.load+' / '+cap(),24,snow,'end')+
- rep(lift?count():cap(),j=>{let v=388/(lift?count():cap());return R(-192+j*v,-21,v-6,16,j<(lift?p.done:p.load)?c:'#ffffff38',5)})+T(0,34,message,27)+R(-181,49,362,8,'#ffffff22',4)+R(-181,49,362*Math.min(1,amount),8,gold,4)))
+ const t=goal(i),finished=p.done>=count(),lift=level===15,c=colors[i]
+ let ox=400-p.cameraX,oy=466-p.cameraY
+ $('#camera'+i).setAttribute('transform','translate('+ox+' '+oy+')')
+ if(lift)update('#ribs'+i,rep(p.done,j=>g(flip(i,1590),687+j*42,1,R(i?-440:0,-10,440,26,'#a8382e',6,ink)+R(i?-440:0,-6,440,8,'#ff8854',4)+rep(14,k=>E((i?-1:1)*(k*30+18),0,4,4,gold)))))
+ let ring=$('#target'+i)
+ ring.style.display=p.cool?'none':''
+ ring.setAttribute('transform','translate('+t.x+' '+t.y+')')
+ let dx=t.x-p.x,dy=t.y-p.y,dist=Math.hypot(dx,dy),r=Math.min(1,315/Math.max(1,Math.abs(dx)),253/Math.max(1,Math.abs(dy)))
+ let marker=$('#pointer'+i)
+ marker.style.display=p.cool||dist<102?'none':''
+ marker.setAttribute('transform','translate('+(p.x+ox+dx*r)+' '+(p.y+oy+dy*r)+')')
+ let angle=Math.atan2(dy,dx)*180/Math.PI
+ update('#pointer'+i,r<1?g(0,0,1,E(0,0,26,26,ink,snow,3)+P('M-11 -13L17 0L-11 13L-4 0Z',gold),Math.round(angle))+R(-52,30,104,28,ink,12)+T(0,50,Math.round(dist/10)+' m',17):'')
+ pose(i,p,t)
+ let effect=$('#effect'+i)
+ effect.setAttribute('transform','translate('+p.x+' '+(p.y-104-(1-p.pop)*18)+')')
+ update('#effect'+i,p.pop>0?R(-90,-23,180,32,ink,12)+T(0,0,p.notice,17,gold)+T(91,0,'✦',25,snow):'')
+ let amount=lift?charge/2:p.active?p.work/duration(t):0
+ let message=finished?(p.cool?'✓ Partner boosted':'Boost partner at '+t.title.toLowerCase()):lift&&p.active?'Hold together':t.action
+ let detail=finished?'✓':p.boost?'⚡ '+Math.ceil(p.boost)+'s':lift?'Together':t.setup?'Upgrade':p.stage&&!t.deliver?'Process':t.deliver?'Deliver':'Gather'
+ update('#pack'+i,g(flipHUD(i,441),839,1,R(-219,-45,438,91,ink,20)+T(-197,-14,(lift?'Ribs':t.type)+'  '+p.done+' / '+count(),21,c,'start')+T(195,-14,lift?'Team lift':'Pack  '+p.load+' / '+cap(),19,snow,'end')+
+ T(-197,17,message,20,snow,'start')+T(195,17,detail,16,c,'end')+R(-196,27,392,6,'#ffffff38',3)+R(-196,27,392*Math.min(1,p.cool?p.cool/12:amount),6,gold,3)))
  })
 }
-function duration(){return fast?.45:level<2?2.35:level<5?2.12:level<9?1.83:level<12?2.15:1.85}
+function duration(t){return t.help?2:fast?.42:t.harvest?(level<2?1.8:level<5?1.45:level<9?1.2:.98):t.deliver?.85:1.65}
 function step(dt){
  if(mode!=='play')return
  elapsed+=dt;flash-=dt;saveTime+=dt
  if(saveTime>3){save();saveTime=0}
  players.forEach((p,i)=>{
  let a=i?['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']:['a','d','w','s'],x=sticks[i]?.x??(keys.has(a[1])-keys.has(a[0])),y=sticks[i]?.y??(keys.has(a[3])-keys.has(a[2])),m=Math.hypot(x,y)
- p.walk=m>.12
- if(p.walk){let speed=218*dt/Math.max(1,m);p.x=Math.max(i?196:61,Math.min(i?739:604,p.x+x*speed));p.y=Math.max(227,Math.min(665,p.y+y*speed));if(x)p.dir=Math.sign(x)}
+ p.boost=Math.max(0,(p.boost||0)-dt);p.cool=Math.max(0,(p.cool||0)-dt);p.pop=Math.max(0,p.pop-dt);p.walk=m>.13
+ if(p.walk){
+ let speed=(p.boost?1.32:1)*(level>=9?310:265)*dt/Math.max(1,m)
+ p.x=clamp(p.x+x*speed,i?253:153,i?1627:1527);p.y=clamp(p.y+y*speed,147,1495)
+ p.facing=Math.abs(x)>Math.abs(y)?(x<0?'left':'right'):(y<0?'up':'down')
+ p.stride+=dt*13*Math.min(1,m)
+ }
+ let ease=1-Math.exp(-10*dt)
+ p.cameraX=Math.abs(p.x-p.cameraX)<.1?p.x:p.cameraX+(p.x-p.cameraX)*ease;p.cameraY=Math.abs(p.y-p.cameraY)<.1?p.y:p.cameraY+(p.y-p.cameraY)*ease
  let t=goal(i)
- p.active=Math.hypot(p.x-t.x,p.y-t.y)<75&&p.done<count()
+ p.active=Math.hypot(p.x-t.x,p.y-t.y)<72&&(!t.help||!p.cool)
+ if(t.help){
+ p.work=p.active?p.work+dt:0
+ if(p.work>=2){let partner=players[1-i];partner.boost=12;partner.pop=1;partner.notice='Speed boost!';p.cool=12;p.pop=1;p.notice='Boost sent!';p.work=0}
+ return
+ }
  if(level===15)return
  if(!p.active){p.work=0;return}
- p.dir=t.x<p.x?-1:1
- p.work+=dt
- if(p.work>=(t.deliver?.7:duration())){
- if(t.deliver){p.done+=p.load;p.load=0}else p.load++
- p.work=0
+ if(!p.walk)p.facing=p.x<t.x?'right':'left'
+ p.work+=dt*(p.boost?1.6:1)
+ if(p.work>=duration(t)){
+ if(t.setup){p.prepared=true;p.notice='✓ '+t.action}
+ else if(t.deliver){p.done+=p.load;p.notice='+'+p.load+' delivered';p.load=0;p.stage=0}
+ else if(t.harvest){
+ p.load++;p.notice='+1 '+(t.site==='Coal'?'coal':t.site==='Ore'?'ore':t.type.toLowerCase())
+ if(p.load>=cap()||p.load+p.done>=count())p.stage=1
+ }else{p.stage++;p.notice='✓ '+t.action}
+ p.work=0;p.pop=1
  }
  })
  if(level===15){
  charge=players.every(p=>p.active)?charge+dt:0
- if(charge>=2){players.forEach(p=>p.done++);charge=0;$('#span').innerHTML=bridge(players[0].done)}
+ if(charge>=2){players.forEach(p=>p.done++);charge=0}
  }
  if(players.every(p=>p.done>=count()))next()
 }
@@ -360,13 +460,13 @@ onkeyup=e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key)
 onblur=()=>{stop();if(mode==='play')save()}
 window.addEventListener('pagehide',()=>{if(mode==='play')save()})
 document.onvisibilitychange=()=>{if(document.hidden)stop()}
-window.render_game_to_text=()=>JSON.stringify({mode,looks,ready,level,elapsed,fast,charge,project:jobs[level]?.[0],capacity:cap(),coordinates:'local 800x900 per bank, positive right/down',players:players.map((p,i)=>({...p,stick:!!sticks[i],target:level<16?goal(i):null}))})
+window.render_game_to_text=()=>JSON.stringify({mode,looks,ready,level,elapsed,fast,charge,project:jobs[level]?.[0],capacity:cap(),coordinates:'world 1780x1600 per bank, positive right/down',players:players.map((p,i)=>({...p,stick:!!sticks[i],target:level<16?goal(i):null}))})
 window.advanceTime=ms=>{while(ms>0&&mode==='play'){step(Math.min(ms,40)/1000);ms-=40}paint()}
 let last=performance.now()
 function frame(now){let dt=Math.min(.08,(now-last)/1000);last=now;if(mode==='play'){step(dt);paint()}requestAnimationFrame(frame)}
 fresh()
 try{let data=JSON.parse(localStorage.getItem(key));if(data){
- ;({players,level,elapsed,fast}=data);looks=data.looks||defaults();draw()
+ ;({players,level,elapsed,fast}=data);looks=data.looks||defaults();players.forEach((p,i)=>{if(p.version!==2)position(i,p)});draw()
  if(data.stage==='quiz')ask();else if(level===16)finish();else play()
 }}catch{fresh()}
 if(mode==='play')editBuilders()

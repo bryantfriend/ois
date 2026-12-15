@@ -1,0 +1,378 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Ironbridge • Gorge Builders</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#171b32;color:#fffae5;font:700 2cqw 'Trebuchet MS',Arial,sans-serif;display:grid;place-items:center;height:100dvh;overflow:hidden}main{container-type:inline-size;width:min(100vw,177.7778dvh);aspect-ratio:16/9;position:relative;touch-action:none;user-select:none}svg{width:100%;height:100%;display:block;font-family:'Trebuchet MS',Arial;font-weight:900}button{font:900 1.5cqw 'Trebuchet MS',Arial;background:#ffce54;color:#27223c;border:0;border-radius:1cqw;padding:.85cqw 1.4cqw;cursor:pointer;box-shadow:0 .28cqw #bc6932}button:hover{filter:brightness(1.12)}button:active{transform:translateY(3px)}#menu{position:absolute;right:1.2%;top:2.1%;display:flex;gap:.7cqw}#menu button{background:#484463;color:white;box-shadow:none;font-size:1.75cqw;min-width:4cqw}#overlay{position:absolute;inset:0;display:grid;place-items:center;background:#11102f99;backdrop-filter:blur(4px)}#overlay[hidden]{display:none}section{width:59%;text-align:center;background:#2a2545;border:.32cqw solid #ffe099;border-radius:2.2cqw;box-shadow:0 .7cqw #18152d;padding:2cqw 3cqw;font-size:1.68cqw;line-height:1.35}h1{font-size:3cqw;line-height:1.1;margin:.7cqw 0;color:#ffdc73}p{margin:1cqw 0}small{color:#70e8fc;letter-spacing:.14em}section button{margin:.55cqw}textarea{width:100%;height:10cqw;font:1.5cqw Arial;padding:1cqw;resize:none;border-radius:.7cqw;user-select:text;touch-action:auto}#feedback{color:#ffdb7a}.working .swing{animation:chop .75s infinite}.walking .body{animation:walk .28s alternate infinite}@keyframes chop{50%{transform:rotate(75deg)}}@keyframes walk{to{transform:translateY(-10px) rotate(5deg)}}.paused *{animation-play-state:paused!important}
+</style><style>#creator{position:absolute;inset:0;background:radial-gradient(ellipse at top,#504975,#201e38 87%);padding:0 1.4cqw 1.4cqw}
+#menu{z-index:3}#overlay{z-index:4}
+.titlebar{height:6cqw;display:grid;grid-template-columns:1fr 3fr 1fr;align-items:center;text-align:center}
+.titlebar small{font-size:1.43cqw;color:#ffdb74}.titlebar h1{color:#fff5d9;font-size:2.8cqw}
+.sides{display:flex;gap:1.5cqw;height:calc(100% - 6cqw)}
+.sides article{--accent:#55defb;flex:1;background:#312d50;border:.23cqw solid var(--accent);border-radius:1.7cqw;padding:1.2cqw;display:flex;flex-direction:column;justify-content:space-between}
+#side1{--accent:#ffcf59}
+.sides header{color:#cfcae4;font-size:1.45cqw;display:flex;gap:1cqw;align-items:center}
+.sides header b{font-size:2.1cqw;color:var(--accent)}
+.custom{display:grid;grid-template-columns:18.1cqw 1fr;gap:1.2cqw;align-items:center}
+.portrait{border-radius:1.4cqw;border:.25cqw solid #ffffffb0;height:auto}
+#creator button{padding:0;box-shadow:none;height:3.4cqw;background:#514d71;color:white;border-radius:.8cqw;min-width:3.35cqw;font-size:1.5cqw;touch-action:manipulation}
+#creator .random{margin-top:1cqw;width:100%}
+.choices{display:grid;gap:.65cqw}
+.field label{font-size:1.17cqw;color:#e0dcef;display:block;margin-bottom:.32cqw}
+.row{display:flex;align-items:center;justify-content:space-between;gap:.25cqw}
+.row strong{font-size:1.48cqw}
+#creator .field:first-child button{flex:1}
+#creator .row button[aria-pressed=true],#creator .confirm{background:var(--accent);color:#25223f}
+#creator .row button[aria-label^=Next],#creator .row button[aria-label^=Previous]{font-size:2.4cqw;line-height:1}
+#creator .row button.sample{min-width:0;width:3.03cqw;height:3.03cqw;border-radius:100%;border:.14cqw solid #ffffff40;color:white;text-shadow:0 1px 3px #111,1px 0 4px #111}
+#creator .sample[aria-pressed=true]{outline:.22cqw solid white;outline-offset:.06cqw}
+#creator .confirm{height:4.1cqw;font-size:1.72cqw;box-shadow:0 .25cqw #17162c}
+#creator .locked .confirm{background:#89edab}.locked .choices,.locked .random{opacity:.55}
+</style><main><svg id="scene" viewBox="0 0 1600 900"></svg><div id="menu"><button id="full" aria-label="Fullscreen">⛶</button><button id="pause" aria-label="Pause and help">Ⅱ</button></div><div id="overlay" hidden><section></section></div></main><script>let n,ink,grass,shade,leaf,light,deep,water,cream,edge,pixel,seed
+const rand=()=>((seed=seed*16807%2147483647)/2147483647)
+const rep=(k,f)=>Array.from({length:k},(_,i)=>f(i)).join('')
+const g=(x,y,s,body,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${body}</g>`
+const R=(x,y,w,h,c,r=0,b='none',t=4)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${pixel?0:r}" fill="${c}" stroke="${b}" stroke-width="${t}"/>`
+const E=(x,y,a,b,c,l='none',t=4)=>pixel?R(x-a,y-b,a*2,b*2,c,0,l,t):`<ellipse cx="${x}" cy="${y}" rx="${a}" ry="${b}" fill="${c}" stroke="${l}" stroke-width="${t}"/>`
+const P=(d,c,l='none',t=4,a='')=>`<path d="${d}" fill="${c}" stroke="${l}" stroke-width="${t}" ${a}/>`
+const L=(d,l,t,a)=>P(d,'none',l,t,a)
+const T=(x,y,v,size=24,c=cream,anchor='middle')=>`<text x="${x}" y="${y}" font-size="${size}" fill="${c}" text-anchor="${anchor}">${v}</text>`
+const anim=(body,type,values,d=2)=>`<g><animateTransform attributeName="transform" type="${type}" values="${values}" dur="${d}s" repeatCount="indefinite"/>${body}</g>`
+const bounce=b=>anim(b,'translate','0 0;0 -6;0 0',1.6)
+const sh=(w,h)=>E(0,0,w,h,'#17213645')
+const gold='#ffce54',snow='#fff9df',red='#f25742',wood='#ad603a',blue='#40dcfa'
+function tree(){
+let top=pixel?P('M-54 -37V-86H-38V-110H-16V-125H18V-110H40V-85H54V-37H32V-23H-34V-37Z',leaf,ink,6)+L('M-40 -70V-86H-24V-98H5',light,12):
+n===2||n===3?rep(3,i=>g(0,-40*i,.95-i*.13,P('M-65 -22L0 -111L65 -22L0 -9Z',leaf)+P('M-65 -22L0 -111V-9Z',light)+P('M0 -9V-111L12 -34L65 -22Z',deep))):
+P('M-60 -50Q-71 -80 -46 -94Q-42 -133 -8 -126Q21 -151 42 -110Q73 -105 61 -68Q86 -26 36 -23Q10 -4 -21 -23Q-63 -16 -60 -50Z',deep,ink,4)+E(-6,-79,56,48,leaf)+E(23,-62,36,29,leaf)+E(-17,-100,34,23,light)+L('M-42 -94q9 -15 25 -15',snow+'88',7)+rep(7,i=>E(Math.cos(i*3)*42,-74+Math.sin(i*4)*33,6,7,i%2?light:gold))
+return sh(60,16)+R(-13,-66,26,69,wood,7,ink)+L('M-5 -20V-6','#f6a762',5)+top}
+function rock(c=0){
+let fill=['#9ca6b3','#465070','#c66c49'][c],hi=['#e4e5d9','#8186a5','#ffa470'][c]
+return sh(49,13)+rep(3,i=>g([-25,20,1][i],[-4,-1,-18][i],i===2?1:.76,(pixel?P('M-32 0V-36H-16V-52H15V-40H32V0Z',fill,ink,5)+L('M-22 -17V-29H-10V-41H5',hi,8):P('M-37 -9L-25 -44L4 -60L27 -44L37 -14L18 0H-20Z',fill,ink)+P('M-35 -10L-25 -44L4 -57L14 -40L-12 -31Z',hi)+P('M-12 -31L14 -40L34 -14L18 -2Z','#0003'))))}
+function logs(){return rep(3,i=>g(i===2?0:i*31-16,i===2?-24:-4,1,R(-17,-53,34,53,wood,9,ink)+L('M-7 -43V-14','#ffae5f',5)+E(0,0,17,12,'#ffcd81',ink)+E(0,0,8,5,wood),56))}
+function tool(){
+return '<g class="swing">'+(R(-5,-54,10,79,'#e5954c',5,ink,3)+(n===0?P('M-13 -58L30 -68L35 -34L-13 -42Z','#d6f4ff',ink):n===3?P('M-15 -45V-66L0 -78L15 -66V-45Z',gold,ink):n===4?E(0,-42,22,22,gold,ink)+E(0,-42,10,10,ink):P('M-46 -37V-48H-29V-59H28V-48H45V-37L20 -44H-20Z','#dbf4ff',ink))+'</g>')}
+function flame(){
+return E(0,-28,130,130,'url(#glow)')+anim(P('M0 4Q-50 0 -32 -52L-19 -37Q-5 -54 -10 -95Q23 -78 21 -39L32 -55Q56 -1 0 4',red)+P('M0 3Q-34 -6 -9 -43L-5 -25L11 -62Q42 -7 0 3',gold)+E(1,-11,11,15,snow),'scale','1 1;.9 .8;1.1 1.1;1 1',.75)+rep(5,i=>anim(E(i*12-24,-64,3,5,gold),'translate','0 0;8 -50;0 0',1+i*.21))}
+function home(roof){
+return sh(111,24)+R(-87,-112,174,118,'#ffcf86',7,ink,6)+rep(5,i=>R(-87+i*42,-103,9,107,wood))+R(-24,-60,48,64,wood,7,ink)+E(12,-23,4,4,gold)+rep(2,i=>g(i*112-56,-42,1,R(-17,-22,34,40,n===3?gold:'#83e8fb',2,ink)+L('M0 -22V18M-17 -2H17',wood,5)))+R(53,-177,32,62,wood,3,ink)+rep(4,i=>P('M-'+(65+10*i)+' '+(-166+i*22)+'h'+(130+20*i)+'l14 31h-'+(158+20*i)+'Z',roof,ink,5))+R(-76,-177,152,13,'#ffe18c',5,ink)}
+function table(){return sh(72,16)+R(-58,-39,116,42,wood,4,ink)+R(-72,-74,144,53,'#e2944f',6,ink)+L('M-69 -47H70',wood,4)+g(10,-46,.55,R(-6,-40,12,81,wood,3,ink)+R(-28,-49,56,27,'#b1daea',3,ink),56)+R(-62,-64,40,30,snow,2,ink,2)}
+function mine(){return sh(119,24)+rep(7,i=>g((i-3)*32,-Math.sin(i*.52)*89,1.2,rock(0)))+R(-70,-104,140,112,ink,14)+L('M-68 5V-106H68V5',wood,22)+R(-95,-126,190,26,'#e29650',3,ink)+rep(6,i=>R(-37-i*5,-32+i*14,74+i*10,8,wood))+L('M-15 -40L-55 47M15 -40L55 47','#dee2f1',7)+R(38,-88,25,31,gold,5,ink)}
+function furnace(tall){return sh(113,24)+rep(4,i=>anim(E(5*i,-143-tall*99,24+i*5,24+i*5,'#cdfaff30'),'translate','0 0;'+(25+i*12)+' -'+(64+i*14)+';0 0',3+i))+R(-38,-146-99*tall,76,137+99*tall,'#80546b',7,ink,7)+rep(tall?4:1,i=>R(-47,-153-i*29,94,16,'#bc7380',4,ink))+P('M-95 0L-88 -82L-54 -137H54L88 -82L95 0Z','#ad5361',ink,7)+rep(4,i=>R(-88+i*6,-34-i*30,176-i*12,10,'#663953'))+R(-49,-87,98,99,ink,31,'#ed995b',9)+flame()}
+
+
+</script><script>const options={
+ gender:['Boy','Girl'],
+ style:['Sweep','Curls','Bob','Top knot','Braids','Spikes','Cropped','Bald'],
+ beard:['None','Goatee','Short','Full','Pointed','Forked'],
+ skin:['#ffe0be','#ffc18e','#e69b69','#c57c52','#955139','#60342d'],
+ hair:['#251e32','#70402d','#cf592a','#ffce5b','#ebe2d9','#9f62d7','#178998'],
+ clothes:['#36cffb','#ffbb29','#f25548','#37c682','#a17af6','#fa72ae','#3572e8']
+}
+const defaults=()=>[{gender:0,style:0,beard:0,skin:1,hair:1,clothes:0},{gender:1,style:4,beard:0,skin:4,hair:0,clothes:1}]
+let looks=defaults(),ready=[false,false]
+function builder(a,preview=false){
+ const c=options.clothes[a.clothes],h=options.hair[a.hair],s=options.skin[a.skin]
+ const shape=(d,color=h)=>P(d,color,ink,3,'stroke-linejoin="round"')
+ const hair=[
+ 'M-38 -59Q-50 -102 -18 -103L-23 -112Q2 -104 25 -111Q50 -106 37 -56L22 -81Q10 -63 -30 -66L-32 -54Z',
+ 'M-39 -57Q-58 -66 -43 -82Q-52 -98 -31 -99Q-28 -117 -9 -107Q5 -125 20 -108Q43 -112 41 -95Q59 -85 43 -72Q48 -55 33 -57L24 -73Q16 -63 5 -73Q-10 -64 -23 -74L-30 -58Z',
+ 'M-43 -34V-78Q-42 -108 0 -108Q43 -106 43 -78V-34L32 -29L26 -72H6L1 -83L-2 -72H-27L-32 -29Z',
+ 'M-36 -55Q-51 -102 0 -106Q49 -100 36 -55L24 -75Q2 -74 -9 -90Q-10 -76 -29 -73Z',
+ 'M-38 -54Q-49 -102 0 -107Q49 -102 38 -54L26 -73Q9 -76 0 -88Q-11 -74 -26 -73Z',
+ 'M-36 -56L-48 -94L-31 -88L-32 -111L-14 -100L0 -119L9 -101L29 -113L28 -97L46 -102L37 -57L24 -75L4 -69L-4 -80L-28 -70Z',
+ 'M-35 -60Q-44 -103 0 -102Q44 -101 35 -60L25 -79H-25Z']
+ let back=a.style===3?E(0,-111,22,17,h,ink)+R(-17,-105,34,9,c,4,ink,2):a.style===4?rep(2,i=>g(i?38:-38,-46,1,rep(4,j=>E(j%2?2:-2,j*11,10,10,h,ink,2))+R(-9,31,19,8,c,4,ink,2))):''
+ const beard=['','M-12 -25Q0 -18 12 -25L8 -12L0 -8L-9 -12Z','M-33 -49Q-19 -20 0 -26Q20 -20 33 -49Q35 -11 0 -13Q-35 -11 -33 -49Z','M-34 -49L-16 -33Q0 -42 16 -33L34 -49Q40 -4 0 -5Q-39 -4 -34 -49Z','M-33 -48Q0 -12 33 -48L28 -18L0 0L-27 -18Z','M-33 -48L-16 -31Q0 -40 16 -31L33 -48L28 -13L11 -2L0 -15L-12 -2L-27 -13Z']
+ let face=R(-36,-97,72,76,s,30,ink)+rep(2,i=>g(i?15:-15,-52,1,E(0,0,5,7,ink)+E(-1,-3,1.6,1.9,snow)+(a.gender?L(i?'M2 -3l6 -5':'M-2 -3l-6 -5',ink,2.8):L('M-6 -11h12',h,4))+E(i?7:-7,10,6,3,'#f55b554d')))
+ face+=(a.style===7?'':shape(hair[a.style]))+(a.beard?shape(beard[a.beard]):'')+L('M-6 -35Q0 -29 6 -35',ink,3)
+ if([3,5].includes(a.beard))face+=L('M-5 -29Q0 -25 5 -29',snow,2)
+ if(!preview&&n===3)face+=R(-35,-62,70,22,ink,10)+rep(2,i=>E(i*32-16,-51,13,9,'#ffb835',gold,3)+L('M'+(i*32-21)+' -50l6 -6',snow,3))
+ let body=R(-30,-32,60,53,c,14,ink)+rep(2,i=>g(i?17:-17,19,1,R(-13,-8,26,19,'#764435',7,ink)+R(-14,6,28,6,ink,2)))+
+ R(-28,-2,56,17,'#3a4a69',5,ink,3)+rep(2,i=>R(i?12:-20,-24,8,29,'#425578',3,ink,2)+E(i?16:-16,-2,3,3,gold))+
+ R(-10,5,20,7,'#7c9abf',3)+rep(2,i=>g(i?34:-34,-13,1,R(-10,-14,20,28,c,9,ink,3)+E(0,14,10,10,s,ink,3)))+back+face
+ return body+(preview?'':g(44,0,.83,tool(),18)+E(39,1,10,10,s,ink,3))
+}
+function hero(p,c){
+ return E(0,10,70,32,'#ffffff33',snow,4)+sh(49,17)+bounce(builder(looks[p]))+bounce(R(-36,-178,72,40,ink,19)+T(0,-149,'P'+(p+1),25,c)+P('M-9 -140L0 -128L9 -140Z',ink))
+}
+const names={skin:['Porcelain','Peach','Tan','Caramel','Brown','Deep brown'],hair:['Black','Brown','Copper','Blond','Silver','Purple','Teal'],clothes:['Sky','Gold','Red','Green','Purple','Pink','Blue']}
+const creator=document.createElement('div')
+creator.id='creator';creator.hidden=true;document.querySelector('main').append(creator)
+function landscape(i){
+ let sky=i?'#ffcc84':'#86e5fa'
+ return R(0,0,320,435,sky)+E(233,82,44,44,'#fff2a8')+rep(3,j=>g(j*125-15,54+(j%2)*57,.8,E(0,0,60,14,'#fff9')+E(6,-10,24,16,'#fff9')))+P('M0 173Q80 96 149 169T320 123V435H0Z','#63bc94')+P('M0 230Q218 134 320 224V435H0Z','#42a873')+R(0,247,320,133,'#41cced')+rep(7,j=>R((j*85)%290,262+j*11,66,5,'#fff9',3))+P('M0 331Q143 282 320 335V435H0Z','#96d956')+g(8,315,1.26,tree())+g(312,319,1.05,tree())+rep(14,j=>E(j*26,387+Math.cos(j)*23,5,5,j%2?gold:snow))+E(160,378,90,15,'#26553355')
+}
+function panel(i){
+ const a=looks[i],id='side'+i
+ let html='<header><b>Player '+(i+1)+'</b> '+(i?'East':'West')+' bank</header><div class="custom"><div><svg class="portrait" viewBox="0 0 320 435">'+landscape(i)+g(160,307,2.06,bounce(builder(a,true)))+'</svg><button class="random" data-action="random">⚄  Surprise me</button></div><div class="choices">'
+ for(let k of ['gender','style','beard','skin','hair','clothes']){
+ let label={gender:'Gender',style:'Hair style',beard:'Beard',skin:'Skin colour',hair:'Hair colour',clothes:'Clothes colour'}[k]
+ let vals=options[k],v=a[k]
+ html+='<div class="field"><label>'+label+'</label><div class="row">'
+ if(k==='gender')html+=vals.map((x,j)=>'<button data-action="'+k+'" data-value="'+j+'" aria-pressed="'+(v===j)+'">'+x+'</button>').join('')
+ else if(names[k])html+=vals.map((x,j)=>'<button class="sample" aria-label="'+label+' '+names[k][j]+'" title="'+names[k][j]+'" style="background:'+x+'" data-action="'+k+'" data-value="'+j+'" aria-pressed="'+(v===j)+'">'+(v===j?'✓':'')+'</button>').join('')
+ else html+='<button aria-label="Previous '+label+'" data-action="'+k+'" data-value="'+((v+vals.length-1)%vals.length)+'">‹</button><strong>'+vals[v]+'</strong><button aria-label="Next '+label+'" data-action="'+k+'" data-value="'+((v+1)%vals.length)+'">›</button>'
+ html+='</div></div>'
+ }
+ html+='</div></div><button class="confirm" data-action="ready">'+(ready[i]?'✓ Ready  ·  Tap to edit':'Ready to build  →')+'</button>'
+ const side=$('#'+id);side.innerHTML=html;side.classList.toggle('locked',ready[i]);side.querySelectorAll('.custom button').forEach(b=>b.disabled=ready[i])
+}
+function customise(callback){
+ stop();mode='create';ready=[false,false];overlay.hidden=true;scene.pauseAnimations();creator.hidden=false;$('#pause').hidden=true
+ creator.innerHTML='<div class="titlebar"><small>IRONBRIDGE</small><h1>Create your builders</h1><span></span></div><div class="sides"><article id="side0" aria-label="Player 1"></article><article id="side1" aria-label="Player 2"></article></div>'
+ panel(0);panel(1)
+ creator.onpointerup=e=>{if(e.pointerType==="touch")choose(e)}; creator.onclick=e=>{if(e.pointerType!=="touch" && !e.sourceCapabilities?.firesTouchEvents)choose(e)}; function choose(e){
+ let b=e.target.closest('button');if(!b||b.disabled)return
+ let i=Number(b.closest('article').id.slice(-1)),a=looks[i],action=b.dataset.action
+ if(action==='ready')ready[i]=!ready[i]
+ else if(action==='random')for(let k in a)a[k]=Math.floor(Math.random()*options[k].length)
+ else a[action]=Number(b.dataset.value)
+ if(ready.every(Boolean)){creator.hidden=true;$('#pause').hidden=false;creator.innerHTML='';callback();return}
+ let index=[...b.closest('article').querySelectorAll('button')].indexOf(b)
+ panel(i)
+ if(e.detail===0)$('#side'+i).querySelectorAll('button')[index]?.focus()
+ }
+}
+
+
+</script><script>'use strict'
+const $=s=>document.querySelector(s),scene=$('#scene'),overlay=$('#overlay')
+ink='#302642';cream=snow;pixel=false
+// One row per construction project, with parallel production orders.
+const jobs=[
+['Campfire','Wood','Wood',6,'Drag both sticks to the trees. Wait, then go to the flags.'],
+['Crafting table','Wood','Wood',12,'A campfire warms the camp. Build a table to craft stone picks.'],
+['Storage shed','Wood','Stone',16,'Stone picks unlocked! Build a store to carry bigger loads.'],
+['Quarry','Stone','Wood',24,'Your packs now hold six. Shore up the quarry with timber.'],
+['Workshop','Stone','Wood',30,'Build a workshop to make stronger picks for mining.'],
+['Coal mine','Wood','Stone',36,'Reinforce the entrance with timber and stone.'],
+['Iron ore mine','Coal','Wood',36,'Fuel the workshop and build supports for the ore mine.'],
+['River wharf','Wood','Stone',42,'Build a landing so barges can carry heavy loads.'],
+['Barge','Wood','Ore',48,'Fit out a barge to move larger loads along the Severn.'],
+['Coke ovens','Coal','Stone',56,'Build stone ovens to heat coal and make coke.'],
+['Blast furnace','Coke','Stone',56,'Make coke at the ovens and build the furnace walls.'],
+['Foundry','Coke','Ore',64,'Deliver fuel and ore so the furnace can produce cast iron.'],
+['West crane','Iron','Wood',64,'Cast fittings and cut timbers for the first crane.'],
+['East crane','Wood','Iron',64,'Build a second crane to lift from both banks.'],
+['Cast the ribs','Iron','Iron',72,'Use the foundry to cast the five arched ribs.'],
+['Raise the bridge','Hoist','Align',5,'Stand on both rings together to secure each rib.']]
+const quiz={
+2:['River Severn • Shropshire, England','The wooded gorge had coal, iron ore and a navigable river. Why did people settle here?',['Raw materials and a route to market','There were no steep slopes'],0,'How could the river help a new settlement?'],
+7:['From mine to market','How could workers move heavy cargo down the Severn?',['Carry everything in packs','Load it onto river barges'],1,'Why might transport costs affect where a factory opens?'],
+10:['Coalbrookdale • 1709','Abraham Darby I successfully smelted iron with coke. What was coke made from?',['Iron ore','Coal'],1,'Why could a plentiful local fuel help iron production grow?'],
+12:['A new material','Coke helped make large-scale cast-iron production affordable. What could the foundry now make?',['Cast-iron bridge parts','New coal deposits'],0,'Explain how a change in fuel could change the landscape.'],
+15:['Ironbridge • 1779','Abraham Darby III oversaw the bridge construction. Why build a permanent crossing?',['To stop the river flowing','To connect communities and trade'],1,'What had to happen before a bridge could be made of iron?'],
+16:['From industry to heritage','As heavy industry declined, people preserved historic sites. How did this give the gorge a new role?',['Visitors came to explore its history','The mines filled up with new coal'],0,'How could a former industrial site support new jobs?']}
+const key='gorge.builders.v1',colors=[blue,gold],keys=new Set(),sticks=[null,null]
+let level,players,elapsed,mode='play',charge=0,flash=0,saveTime=0,fast=false
+const cap=()=>level<3?4:level<9?6:8
+const count=()=>fast&&level!==15?Math.min(4,jobs[level][3]):jobs[level][3]
+const flip=(i,x)=>i?800-x:x
+const spots={Wood:[180,324],Stone:[370,607],Coal:[362,295],Ore:[167,548],Coke:[190,320],Iron:[352,338]}
+const rings=[[460,330],[246,530],[513,564],[300,272],[548,440]]
+function goal(i){
+ const p=players[i],job=jobs[level],type=job[1+i]
+ let [x,y]=level===15?rings[(p.done+(i?2:0))%5]:p.load===cap()||p.load+p.done>=count()?[575,458]:spots[type]
+ return {x:flip(i,x),y,type,deliver:level!==15&&x===575}
+}
+function fresh(){level=elapsed=charge=flash=0;players=[0,1].map(i=>({x:flip(i,372),y:452,done:0,load:0,work:0,dir:i?1:-1}));mode='play';draw()}
+function save(){try{localStorage.setItem(key,JSON.stringify({level,players,elapsed,fast,looks,stage:mode}))}catch{}}
+function stop(){keys.clear();sticks.fill(null);document.querySelectorAll('.knob').forEach(k=>k.removeAttribute('transform'))}
+function modal(title,body,buttons,label='IRONBRIDGE  /  GORGE BUILDERS'){
+ stop();scene.pauseAnimations();scene.classList.add('paused');overlay.hidden=false
+ $('section').innerHTML='<small>'+label+'</small><h1>'+title+'</h1>'+body+'<div id="feedback"></div>'+buttons.map(([s],i)=>'<button data-id="'+i+'">'+s+'</button>').join('')
+ $('section').querySelectorAll('button').forEach((b,i)=>b.onclick=buttons[i][1])
+}
+function play(){overlay.hidden=true;mode='play';scene.unpauseAnimations();scene.classList.remove('paused');save()}
+function pause(){
+ if(mode!=='play')return
+ mode='pause';modal('Gorge Builders','<p>Steer with the two sticks or WASD and arrow keys. Stand inside the glowing ring to gather. Follow the next ring to unload at the flag.</p><p>Each player fills one order. Finish both to build. The clock counts up with no time limit.</p><p>Project '+(level+1)+' of 16 • '+jobs[level][0]+'</p>',[['Resume',play],['Edit builders',editBuilders],['New game',()=>modal('Start again?','<p>This replaces your saved settlement.</p>',[['Keep playing',play],['Full lesson',()=>start(false)],['Quick tour',()=>start(true)]])]])
+}
+function editBuilders(){customise(()=>{draw();play()})}
+function start(short){try{localStorage.removeItem(key+'text')}catch{}fast=short;looks=defaults();fresh();customise(()=>{draw();play()})}
+function ask(){
+ mode='quiz';save()
+ const [title,q,opts,correct,prompt]=quiz[level]
+ modal(title,'<p>'+q+'</p>',opts.map((s,i)=>[s,()=>{if(i!==correct){$('#feedback').textContent='Think about the resources and jobs in the gorge. Try again.';return}
+ modal('Explain together','<p>'+prompt+'</p><p>Use “because” or “as a result” in your answer.</p>',[[level===16?'See the bridge':'Continue building',()=>level===16?finish():play()]],'DISCOVERY  /  '+title.toUpperCase())}]),'HISTORY QUEST  •  DISCUSS AND CHOOSE')
+}
+function finish(){
+ mode='won';save();overlay.hidden=true;scene.unpauseAnimations();scene.classList.remove('paused');draw()
+}
+function journal(){
+ modal('Our changing gorge','<p>The bridge was completed in 1779 and opened in 1781. Explain how resources, river trade, coke, the bridge and preservation changed the gorge.</p><textarea placeholder="First… Because… In 1709… As a result… Later…"></textarea>',[['Save writing',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('textarea').value],{type:'text/plain'}));a.download='Our-changing-gorge.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}],['View bridge',finish],['New game',()=>{start(false)}]],'CLASS JOURNAL  /  WRITE IN TIME ORDER')
+ try{$('textarea').value=localStorage.getItem(key+'text')||'';$('textarea').oninput=e=>{try{localStorage.setItem(key+'text',e.target.value)}catch{}}}catch{}
+}
+function next(){
+ level++;charge=0;flash=3;players.forEach(p=>{p.done=p.load=p.work=0});stop();draw()
+ if(quiz[level])ask();else save()
+}
+function worker(i){
+ const old=n,type=jobs[level][i+1]
+ n=level===15?4:type==='Wood'?0:type==='Coke'||type==='Iron'?3:1
+ let sprite=hero(i,colors[i])
+ if(level>=5)sprite=sprite.replaceAll('#dbf4ff','#77f0ff').replaceAll('#d6f4ff','#77f0ff').replaceAll('#e5954c','#95513a')
+ n=old;return sprite
+}
+function crane(){
+return R(-55,-17,110,32,ink,7)+R(-29,-139,58,137,gold,7,ink,6)+rep(3,i=>P('M-20 '+(-20-i*37)+'l41 -26h-41Z',wood))+R(-58,-157,235,24,gold,7,ink,6)+L('M-42 -158L0 -184L154 -158',ink,6)+L('M145 -133V-41',ink,4)+anim(R(113,-50,65,23,red,6,ink),'translate','0 0;0 15;0 0',2)+E(0,-144,22,22,wood,ink)}
+function boat(){return anim(P('M0 -106Q74 -50 42 102H-42Q-74 -50 0 -106Z',wood,ink,6)+R(-32,-55,64,140,'#703e3a',10,ink)+g(0,3,.68,rock(1))+g(0,62,.61,logs())+L('M0 -94V-29',snow,5)+P('M0 -94L41 -56H0Z',red),'translate','0 0;0 46;0 0',7)}
+function icon(type){
+ if(type==='Wood')return tree()
+ if(type==='Stone')return rock()
+ if(type==='Coal'||type==='Ore')return rock(type==='Coal'?1:2)
+ if(type==='Coke')return furnace(0)
+ return furnace(1)+g(61,5,.8,rep(3,i=>R(-33,-26*i,77,23,'#a9bcd5',6,ink)))
+}
+function world(i){
+ seed=1709+i;let night=level>=9&&level<15
+ ;[grass,shade,leaf,light,deep,water]=night?['#464164','#373453','#267276','#499783','#183856','#37599c']:['#a9dd69','#80c154','#49bb63','#bbee54','#238666','#42cbd9']
+ n=level>=12?4:night?3:level>=2?1:0
+ let a=R(0,0,800,900,grass)
+ const put=(x,y,s,z,r)=>a+=g(flip(i,x),y,s,z,r)
+ a+=rep(240,j=>g(rand()*800,rand()*900,.7+rand()*.6,j%5?L('M-4 0l-3 -6M0 0l4 -8',shade,3):E(0,0,6,3,'#fff3')))
+ const river=i?'M79 0Q175 221 69 468T145 940':'M721 0Q625 221 731 468T655 940'
+ a+=L(river,shade,217)+L(river,night?'#685781':'#ffe099',193)+L(river,'#b8fff1',166)+L(river,water,151)+L(river,'#165b9638',91)+L(river,'#ffffff80',5,'stroke-dasharray="35 76"')
+ put(726,374,.8,anim(rep(8,j=>L('M'+(j%2?-29:3)+' '+(j*92-290)+'q11 -7 25 0t24 0','#c0ffff95',5)),'translate','0 0;0 92',3))
+ let road=night?'#876070':'#f3c87f'
+ for(let d of ['M118 278Q278 487 571 458','M153 573Q288 458 420 281','M372 614Q447 462 571 458']){
+ let path=L(d,shade,90)+L(d,road,76)+L(d,'#fff3',6,'stroke-dasharray="5 36"')
+ path='<g stroke-linecap="round">'+path+'</g>'
+ a+=i?'<g transform="translate(800 0) scale(-1 1)">'+path+'</g>':path}
+ rep(34,j=>{put(rand()*590,620+rand()*248,.5+rand()*.6,rep(5,k=>E(Math.cos(k*1.257)*6,Math.sin(k*1.257)*6,5,5,j%2?'#ff9292':snow))+E(0,0,4,4,gold))})
+ ;[[28,191],[137,200],[241,163],[384,174],[544,173],[38,344],[25,491],[53,652],[276,795],[403,869],[555,810],[585,946]].forEach(([x,y],j)=>put(x,y,.82+rand()*.49,j%4===3?rock():tree()))
+ if(level>0)put(501,602,.65,logs()+flame())
+ if(level>1)put(249,675,.68,table())
+ if(level>2)put(527,254,.62,home(red))
+ if(level>3)put(425,682,.72,rock())
+ if(level>4)put(86,691,.7,home('#4988c0'))
+ if(level>5)put(319,225,.65,mine())
+ if(level>6)put(87,551,.6,mine())
+ if(level>7)put(634,477,.8,rep(8,j=>R(j*23-90,-65,23,130,'#dc894f',3,ink,3)))
+ if(level>8)put(714,level>=15?685:281,.77,boat())
+ if(level>9&&jobs[level][i+1]!=='Coke')put(190,320,.67,furnace(0))
+ if(level>10&&jobs[level][i+1]!=='Iron')put(352,338,.69,furnace(1))
+ if(level>11)put(568,686,.53,home('#943957'))
+ if(level>12+i)put(534,374,.71,i?'<g transform="scale(-1 1)">'+crane()+'</g>':crane())
+ if(level<15){
+ let type=jobs[level][i+1]
+ put(...spots[type],type==='Wood'?1.05:['Coke','Iron'].includes(type)?.7:1.2,icon(type))
+ if(type==='Wood')put(110,265,.77,tree())
+ put(575,458,1,sh(61,17)+R(-6,-111,12,113,wood,6,ink)+anim(P('M0 -113H70L53 -91L70 -68H0Z',colors[i],ink),'scale','1 1;.87 1;1 1',2)+g(-10,1,.74,logs()))
+ }else{
+ put(620,464,1,rep(4,j=>R(-46,-100+j*50,96,48,'#b1aabd',5,ink)))
+ }
+ if(night)a+=rep(44,j=>bounce(E(rand()*800,rand()*800,2,3,'#ffe886aa')))
+ return a
+}
+function bridge(k){
+ return rep(k,j=>g(0,395+j*34,1,L('M620 0H980','#702d32',26)+L('M620 -3H980','#f45936',13)+rep(11,m=>E(633+m*33,-3,4,4,gold))))
+}
+function stick(i){return g(i?662:138,763,1,E(0,0,112,112,'#1c183c99',snow,5)+rep(4,j=>g(0,0,1,P('M-14 -76L0 -93L14 -76Z',snow),90*j))+'<g class="knob">'+E(0,6,58,58,ink)+E(0,0,57,57,colors[i],snow,5)+E(-13,-17,23,12,'#ffffff80')+'</g>'+E(0,0,126,126,'transparent').replace('<ellipse','<ellipse id="joy'+i+'" style="cursor:grab"'))}
+function draw(){
+ if(level===16){victory();return}
+ const job=jobs[level]
+ scene.innerHTML='<defs><clipPath id="half"><rect width="800" height="900"/></clipPath><radialGradient id="glow"><stop stop-color="#ffa62b"/><stop offset="1" stop-color="#ff5620" stop-opacity="0"/></radialGradient></defs>'+
+ rep(2,i=>g(i*800,0,1,'<g clip-path="url(#half)">'+world(i)+'</g>'))+R(795,105,10,795,ink)+'<g id="span"/>'+
+ rep(2,i=>g(i*800,0,1,'<g id="target'+i+'">'+E(0,0,81,58,'#fff45547',snow,5)+E(0,0,72,51,'none',gold,6)+bounce(P('M-22 -113H22L0 -86Z',gold,ink))+'</g><g id="actor'+i+'"><g class="body">'+worker(i).replace('0 0;0 -6;0 0','0 0;0 -4;0 0')+'</g></g>'+stick(i)+'<g id="pack'+i+'"/>'+
+ g(flip(i,178),148,1,R(-154,-25,308,51,ink,25)+T(0,9,'P'+(i+1)+'  •  '+(i?'East bank':'West bank'),25,colors[i]))))+
+ R(0,0,1600,109,ink)+T(32,44,'IRONBRIDGE',33,gold,'start')+T(33,80,'GORGE BUILDERS',19,snow,'start')+T(795,45,(level+1)+' / 16    '+job[0],35,snow)+T(795,86,job[4],24,'#ffdd84')+'<g id="clock"/><g id="announcement"/>'
+ for(let i=0;i<2;i++){
+ let j=$('#joy'+i)
+ j.onpointerdown=e=>{if(sticks[i]||mode!=='play')return;j.setPointerCapture(e.pointerId);sticks[i]={id:e.pointerId};drag(i,e)}
+ j.onpointermove=e=>drag(i,e)
+ j.onlostpointercapture=j.onpointercancel=j.onpointerup=e=>{if(sticks[i]?.id===e.pointerId){sticks[i]=null;j.previousElementSibling.removeAttribute('transform')}}
+ }
+ paint()
+}
+function drag(i,e){
+ let s=sticks[i];if(s?.id!==e.pointerId)return
+ let q=new DOMPoint(e.clientX,e.clientY).matrixTransform(e.currentTarget.getScreenCTM().inverse()),m=Math.max(60,Math.hypot(q.x,q.y))
+ s.x=q.x/m;s.y=q.y/m;e.currentTarget.previousElementSibling.setAttribute('transform','translate('+s.x*50+' '+s.y*50+')')
+}
+function update(id,html){let e=$(id);if(e.last!==html){e.innerHTML=html;e.last=html}}
+function paint(){
+ if(level===16)return
+ update('#clock',T(1308,64,(fast?'Tour  ':'')+Math.floor(elapsed/60)+':'+String(Math.floor(elapsed%60)).padStart(2,'0'),26))
+ update('#span',level===15?bridge(players[0].done):'')
+ update('#announcement',flash>0?R(480,121,640,58,ink,25)+T(800,159,'✓  '+jobs[level-1][0]+' complete!',29,gold):'')
+ players.forEach((p,i)=>{
+ let t=goal(i),finished=p.done>=count(),lift=level===15,actor=$('#actor'+i),target=$('#target'+i)
+ target.setAttribute('transform','translate('+t.x+' '+t.y+')');target.style.display=finished?'none':''
+ actor.setAttribute('transform','translate('+p.x+' '+p.y+') scale(.79)')
+ actor.classList.toggle('walking',!!p.walk);actor.classList.toggle('working',!!p.active)
+ actor.firstElementChild.setAttribute('style','transform:scaleX('+p.dir+')')
+ let tag=actor.querySelector('text');tag.setAttribute('transform','scale('+p.dir+' 1)')
+ let c=colors[i],amount=lift?charge/2:p.active?p.work/(t.deliver?.7:duration()):0
+ let message=finished?'✓ Order ready':lift?(p.active?'Hold position':'Move to ring'):t.deliver?'Unload at flag':(p.active?'Gathering ':'Collect ')+t.type.toLowerCase()
+ let title=lift?'Ribs':t.type
+ update('#pack'+i,g(flip(i,519),791,1,R(-219,-80,438,157,ink,28)+T(-192,-39,title+'  '+p.done+' / '+count(),27,c,'start')+T(190,-39,lift?'Team lift':'Pack  '+p.load+' / '+cap(),24,snow,'end')+
+ rep(lift?count():cap(),j=>{let v=388/(lift?count():cap());return R(-192+j*v,-21,v-6,16,j<(lift?p.done:p.load)?c:'#ffffff38',5)})+T(0,34,message,27)+R(-181,49,362,8,'#ffffff22',4)+R(-181,49,362*Math.min(1,amount),8,gold,4)))
+ })
+}
+function duration(){return fast?.45:level<2?2.35:level<5?2.12:level<9?1.83:level<12?2.15:1.85}
+function step(dt){
+ if(mode!=='play')return
+ elapsed+=dt;flash-=dt;saveTime+=dt
+ if(saveTime>3){save();saveTime=0}
+ players.forEach((p,i)=>{
+ let a=i?['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']:['a','d','w','s'],x=sticks[i]?.x??(keys.has(a[1])-keys.has(a[0])),y=sticks[i]?.y??(keys.has(a[3])-keys.has(a[2])),m=Math.hypot(x,y)
+ p.walk=m>.12
+ if(p.walk){let speed=218*dt/Math.max(1,m);p.x=Math.max(i?196:61,Math.min(i?739:604,p.x+x*speed));p.y=Math.max(227,Math.min(665,p.y+y*speed));if(x)p.dir=Math.sign(x)}
+ let t=goal(i)
+ p.active=Math.hypot(p.x-t.x,p.y-t.y)<75&&p.done<count()
+ if(level===15)return
+ if(!p.active){p.work=0;return}
+ p.dir=t.x<p.x?-1:1
+ p.work+=dt
+ if(p.work>=(t.deliver?.7:duration())){
+ if(t.deliver){p.done+=p.load;p.load=0}else p.load++
+ p.work=0
+ }
+ })
+ if(level===15){
+ charge=players.every(p=>p.active)?charge+dt:0
+ if(charge>=2){players.forEach(p=>p.done++);charge=0;$('#span').innerHTML=bridge(players[0].done)}
+ }
+ if(players.every(p=>p.done>=count()))next()
+}
+function victory(){
+ scene.innerHTML=R(0,0,1600,900,'#89deed')+E(1230,254,119,119,'#ffdf77')+
+ rep(13,i=>E(i*151,535,235,104+145*Math.sin(i*1.4)**2,i%2?'#52ba81':'#8acc74'))+
+ rep(14,i=>g(i*123,565,.54,home(i%2?red:wood)))+R(0,570,1600,330,'#3bc0d9')+
+ rep(43,i=>anim(R(rand()*1590,590+rand()*310,20+rand()*134,6,'#fff6',3),'translate','0 0;60 0;0 0',5))+
+ rep(2,i=>R(i*1270,388,330,240,'#d7af86',7,ink,9)+rep(7,j=>R(i*1270,400+j*32,330,4,wood)))+
+ rep(3,i=>L('M320 '+(607+i*18)+'Q800 '+(119+i*20)+' 1280 '+(607+i*18),'#802e32',13))+
+ rep(25,i=>{let u=i/24,y=607-976*u*(1-u);return L('M'+(320+960*u)+' 350V'+y,'#94352e',9)})+
+ R(0,333,1600,27,'#af412a',3,ink)+L('M0 291H1600','#7d302c',9)+rep(66,j=>R(j*25,291,6,46,'#7d302c'))+
+ g(194,329,1,hero(0,blue))+g(1406,329,1,hero(1,gold))+
+ R(306,46,988,153,ink,39)+T(800,113,'You built the Iron Bridge!',55,gold)+T(800,162,'River Severn   •   Completed 1779   •   Opened 1781',30)+
+ '<g id="write" style="cursor:pointer">'+R(556,729,488,87,gold,35,ink,6)+T(800,784,'Write our story  →',35,ink)+'</g>'
+ $('#write').onclick=journal
+}
+$('#pause').onclick=()=>mode==='won'?journal():pause()
+function fullscreen(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>{})}
+$('#full').onclick=fullscreen
+onkeydown=e=>{if(e.target.tagName==='TEXTAREA')return
+ let k=e.key.length===1?e.key.toLowerCase():e.key
+ if(k==='f'&&!e.repeat)fullscreen()
+ if(k==='Escape'){if(mode==='play')pause()}
+ if(mode==='play'&&['a','s','w','d','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(k)){keys.add(k);e.preventDefault()}}
+onkeyup=e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key)
+onblur=()=>{stop();if(mode==='play')save()}
+window.addEventListener('pagehide',()=>{if(mode==='play')save()})
+document.onvisibilitychange=()=>{if(document.hidden)stop()}
+window.render_game_to_text=()=>JSON.stringify({mode,looks,ready,level,elapsed,fast,charge,project:jobs[level]?.[0],capacity:cap(),coordinates:'local 800x900 per bank, positive right/down',players:players.map((p,i)=>({...p,stick:!!sticks[i],target:level<16?goal(i):null}))})
+window.advanceTime=ms=>{while(ms>0&&mode==='play'){step(Math.min(ms,40)/1000);ms-=40}paint()}
+let last=performance.now()
+function frame(now){let dt=Math.min(.08,(now-last)/1000);last=now;if(mode==='play'){step(dt);paint()}requestAnimationFrame(frame)}
+fresh()
+try{let data=JSON.parse(localStorage.getItem(key));if(data){
+ ;({players,level,elapsed,fast}=data);looks=data.looks||defaults();draw()
+ if(data.stage==='quiz')ask();else if(level===16)finish();else play()
+}}catch{fresh()}
+if(mode==='play')editBuilders()
+requestAnimationFrame(frame)
+
+
+</script></html>
+
+

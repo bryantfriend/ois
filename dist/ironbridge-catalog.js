@@ -1,0 +1,2 @@
+FORMATS['ironbridge']={name:'Ironbridge Gorge Builders',icon:'🌉',emoji:'🌉',color:'#302642',accent:'#ffce54',mode:'DUEL',standalone:'./ironbridge/index.html',description:'Work together on two banks of the River Severn. Gather resources, smelt iron and build the Iron Bridge in 16 projects.'};
+GAMES.push({id:'ironbridge-gorge-builders',format:'ironbridge',grade:7,subject:'geography',title:'Ironbridge Gorge Builders',topic:'Change in Ironbridge Gorge · Shropshire · Industrial Revolution · Abraham Darby · heritage tourism · history',minutes:'30',items:[]});

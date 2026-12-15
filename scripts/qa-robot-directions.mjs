@@ -1,0 +1,6 @@
+import {pathToFileURL} from 'node:url';
+const {chromium}=await import(process.env.OXFORD_PLAYWRIGHT_MODULE?pathToFileURL(process.env.OXFORD_PLAYWRIGHT_MODULE).href:'playwright');
+
+const browser=await chromium.launch();const page=await browser.newPage({viewport:{width:1440,height:1000}});await page.goto((process.env.OXFORD_TEST_URL||'http://127.0.0.1:4190')+'/robot-rescue/index.html');await page.evaluate(()=>RobotStudio.setProgram(['U','R','D','L'].map(RobotStudio.move)));
+for(const direction of ['U','R','D','L']){await page.locator('#step').click();await page.waitForTimeout(130);let s=await page.evaluate(()=>JSON.parse(render_game_to_text()));if(s.facing!==direction||!s.walking)throw Error('Direction/walk '+direction);await page.screenshot({path:`output/robot-rescue/walking-${direction}.png`});await page.waitForTimeout(600);if(await page.locator('#pip').evaluate(p=>p.classList.contains('walking')))throw Error('Walk did not stop');}
+await page.locator('#reset').click();await page.locator('#motion').click();await page.locator('#step').click();if(await page.locator('.leg-near').evaluate(e=>getComputedStyle(e).animationName)!=='none')throw Error('Motion off');console.log('PASS all four directions, active/stopped gait, motion off');await browser.close();

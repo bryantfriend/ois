@@ -156,6 +156,19 @@
     ]
   },
   {
+    "file": "assets/block-builder/workshop.png",
+    "originalBytes": 1665274,
+    "webBytes": 36012,
+    "originalSize": [
+      1536,
+      1024
+    ],
+    "webSize": [
+      1280,
+      853
+    ]
+  },
+  {
     "file": "assets/chess/board-garden.png",
     "originalBytes": 2860165,
     "webBytes": 95178,
@@ -504,6 +517,32 @@
     "webSize": [
       1536,
       1024
+    ]
+  },
+  {
+    "file": "shape-detective/assets/dot.png",
+    "originalBytes": 1499078,
+    "webBytes": 248164,
+    "originalSize": [
+      1254,
+      1254
+    ],
+    "webSize": [
+      1254,
+      1254
+    ]
+  },
+  {
+    "file": "shape-detective/assets/garden.png",
+    "originalBytes": 3673365,
+    "webBytes": 462524,
+    "originalSize": [
+      1448,
+      1086
+    ],
+    "webSize": [
+      1280,
+      960
     ]
   },
   {

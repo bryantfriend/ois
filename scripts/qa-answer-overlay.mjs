@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
 import {pathToFileURL} from 'node:url';
-const {chromium}=await import(pathToFileURL(process.env.OXFORD_PLAYWRIGHT_MODULE).href);
+const {chromium}=await import(process.env.OXFORD_PLAYWRIGHT_MODULE?pathToFileURL(process.env.OXFORD_PLAYWRIGHT_MODULE).href:'playwright');
 const browser=await chromium.launch(),page=await browser.newPage({viewport:{width:1366,height:950}}),errors=[];
 const base=process.env.OXFORD_TEST_URL||'http://127.0.0.1:4201';
 page.on('pageerror',e=>errors.push(e.stack));
@@ -18,6 +18,16 @@ async function fly(good){
 async function next(){await modal.locator('[data-next],[data-mode-action$="-next"],[data-mode-action="lab-retry"]').first().click();await modal.waitFor({state:'hidden'});}
 try{
  await fs.mkdir('output/answer-overlay',{recursive:true});
+ await launch('airplane');await page.evaluate(()=>window.originalPlane=document.querySelector('#courier-canvas'));
+ await fly(true);assert.equal(await modal.getAttribute('data-good'),'true');assert.equal(await page.evaluate(()=>originalPlane===document.querySelector('#courier-canvas')),true);
+ assert.equal(await page.locator('.courier-world').count(),1);assert.equal(await page.locator('.answer-overlay-board').evaluate(el=>el.inert),true);
+ assert.ok(await modal.evaluate(el=>getComputedStyle(el).backgroundColor.match(/0\.(?:88|9)/)));
+ const before=await page.evaluate(()=>({attempts:game.attempts,score:game.score,time:arcade.time,round:game.session.round}));await page.evaluate(()=>advanceTime(3000));assert.deepEqual(await page.evaluate(()=>({attempts:game.attempts,score:game.score,time:arcade.time,round:game.session.round})),before);
+ await page.screenshot({path:'output/answer-overlay/airplane-correct.png'});await page.keyboard.press('Tab');assert.ok(await modal.evaluate(el=>el.contains(document.activeElement)));await page.keyboard.press('Escape');assert.equal(await modal.count(),1);
+ await next();assert.equal(await page.evaluate(()=>game.session.phase),'question');assert.equal(await page.evaluate(()=>game.session.round),1);
+ await fly(false);assert.equal(await modal.getAttribute('data-good'),'false');assert.equal(await page.evaluate(()=>game.session.lives),2);await page.screenshot({path:'output/answer-overlay/airplane-incorrect.png'});
+ await page.setViewportSize({width:390,height:844});await page.screenshot({path:'output/answer-overlay/mobile.png'});assert.ok(await modal.evaluate(el=>el.getBoundingClientRect().right<=innerWidth&&el.getBoundingClientRect().height<=innerHeight));await next();
+ await page.setViewportSize({width:1366,height:950});
  // The same shared behavior across button, text, template, primary and puzzle renderers.
  for(const [format,selector,score] of [
   ['balloon','.act-targets',()=>{actScore(true);renderGame();}],
@@ -44,5 +54,5 @@ try{
  await page.setViewportSize({width:1366,height:950});await launch('typed');
  while(!await page.evaluate(()=>game.done)){await page.locator('#act-answer').fill(await page.evaluate(()=>current().answer));await page.locator('#act-answer').press('Enter');await modal.waitFor({state:'visible'});await next();}
  assert.equal(await modal.count(),0);if(await page.locator('#skip-victory').count())await page.locator('#skip-victory').click();assert.equal(await page.locator('[data-replay]').count(),1);await page.locator('[data-replay]').click();assert.equal(await page.evaluate(()=>game.index),0);assert.equal(await modal.count(),0);
- assert.deepEqual(errors,[]);console.log('PASS: preserved DOM/playfield, transparency, input lock, paused clock, Continue/retry, 6 shared renderer families, mobile, keyboard, text submission, restart/navigation cleanup, timed sorting, inline-game exclusion, no browser errors.');
+ assert.deepEqual(errors,[]);console.log('PASS: real airplane correct/wrong flow, preserved DOM/playfield, transparency, input lock, paused clock, Continue/retry, 6 shared renderer families, mobile, keyboard, text submission, restart/navigation cleanup, timed sorting, inline-game exclusion, no browser errors.');
 }finally{await browser.close();}

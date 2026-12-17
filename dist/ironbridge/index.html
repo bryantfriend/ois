@@ -40,7 +40,15 @@ aside p{font-size:1.2cqw;line-height:1.4}
 aside small{font-size:1cqw;color:#79dcff}
 .topple{animation:fall .65s ease-in forwards}
 @keyframes fall{to{transform:rotate(83deg) scale(.7);opacity:0}}
-.tap{cursor:pointer}aside{max-height:82%;overflow:auto;touch-action:pan-y}aside .mini{width:95%;height:12cqw;margin:auto}aside .places,aside .stock{display:grid;grid-template-columns:1fr 1fr;gap:.35cqw}aside .places button{margin:0;font-size:1.07cqw;min-height:2.6cqw}aside .stock span{font-size:.95cqw}aside button{touch-action:manipulation}aside small{letter-spacing:0}#overlay section{width:66%}</style><main><svg id="scene" viewBox="0 0 1600 900"></svg><div id="menu"><button id="full" aria-label="Fullscreen">⛶</button><button id="pause" aria-label="Pause and help">Ⅱ</button></div><div id="overlay" hidden><section></section></div></main><script>let n,ink,grass,shade,leaf,light,deep,water,cream,edge,pixel,seed
+.tap{cursor:pointer}aside{max-height:82%;overflow:auto;touch-action:pan-y}aside .mini{width:95%;height:12cqw;margin:auto}aside .places,aside .stock{display:grid;grid-template-columns:1fr 1fr;gap:.35cqw}aside .places button{margin:0;font-size:1.07cqw;min-height:2.6cqw}aside .stock span{font-size:.95cqw}aside button{touch-action:manipulation}aside small{letter-spacing:0}#overlay section{width:66%}
+
+aside.planner{left:1%;width:48%;top:8%;padding:1cqw;max-height:91%;overflow:auto}
+#village1.planner{left:51%}
+.planner select{width:100%;font:inherit;background:#403961;color:#fff;border:2px solid #9283be;border-radius:.6cqw;padding:.55cqw;margin:.5cqw 0}
+.planner .town{height:auto;aspect-ratio:5/3;touch-action:none;cursor:crosshair}
+.planner small{display:block;font-size:1.22cqw;margin-top:.4cqw}
+.planner .place{justify-content:center;margin:.35cqw 0}
+.planner p{margin:0;font-size:1.02cqw}</style><main><svg id="scene" viewBox="0 0 1600 900"></svg><div id="menu"><button id="full" aria-label="Fullscreen">⛶</button><button id="pause" aria-label="Pause and help">Ⅱ</button></div><div id="overlay" hidden><section></section></div></main><script>let n,ink,grass,shade,leaf,light,deep,water,cream,edge,pixel,seed
 const rand=()=>((seed=seed*16807%2147483647)/2147483647)
 const rep=(k,f)=>Array.from({length:k},(_,i)=>f(i)).join('')
 const g=(x,y,s,body,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${body}</g>`
@@ -292,12 +300,12 @@ function districts(c=w.ch){
  a=districts(0)
  const yard=(x,y,width,height)=>R(x,y,width,height,'#886656',24,'#624a44',7)+R(x+8,y+8,width-16,height-16,fill('setts'),18)
  if(built('Boat'))a+=L('M1020 909L888 967H368','#d1a16c',63)+yard(948,845,142,122)
- if(built('Workshop'))a+=yard(296,358,228,216)+L('M421 545V624H890','#a38061',77)
- if(built('Ovens'))a+=yard(508,358,225,216)+track('M60 604H1085')+track('M240 605Q530 606 530 382V100')
- if(built('Furnace'))a+=yard(1314,195,605,348)+track('M1314 603H2460')+yard(285,744,226,160)
- if(built('Foundry'))a+=yard(1372,625,846,246)+track('M1690 603Q1880 605 1880 859V1320')+yard(730,358,242,216)
- if(built('Wharf'))a+=yard(1310,922,335,298)+track('M100 978H1090')+track('M1320 977H2350')
- if(built('Ship'))a+=yard(646,748,231,156)+L('M549 646V1440',fill('setts'),109)
+ if(built('Workshop')){const o=objects.find(v=>v.kind==='Pick');a+=L('M'+o.x+' '+o.y+'V624','#a38061',57)}
+ if(built('Ovens'))a+=track('M60 604H1085')+track('M240 605Q530 606 530 382V100')
+ if(built('Furnace'))a+=track('M1314 603H2460')
+ if(built('Foundry'))a+=track('M1690 603Q1880 605 1880 859V1320')
+ if(built('Wharf'))a+=track('M100 978H1090')+track('M1320 977H2350')
+ if(built('Ship'))a+=L('M549 646V1440',fill('setts'),109)
  for(let j=0;j<(w.done.Rib||0)&&j<5;j++){
  a+=g(113+j*167,148,1,terrace(j))+g(1360+j*167,148,1,terrace(j))
  for(let x of [1089,1311])a+=g(x,610-j*21,1,R(x<1200?0:-18*j-12,-7,18*j+12,14,fill('iron'),3,ink,2))
@@ -446,7 +454,7 @@ function plot(title){
 }
 
 const growthEvents={
- Workshop:'A workshop replaces part of the wheat field',
+ Workshop:'Your workshop is ready to make picks',
  Ovens:'Wagonways bring coal to the ovens',
  Furnace:'The furnace opens • warehouses rise',
  Foundry:'Iron goods bring a new exchange',
@@ -527,6 +535,7 @@ function start(ch=0,short=false){
 }
 // Numeric IDs shift when mines and visitor facilities are added. Match by kind and occurrence.
 function carryTimers(){
+ rememberSites()
  const timers=new Map()
  for(const o of objects){
  if(!['Field','Fence'].includes(o.kind))continue
@@ -548,12 +557,125 @@ function advanceChapter(){
  players.forEach((p,i)=>{
  const x=530+i*155
  Object.assign(p,{x,y:682,cameraX:x,cameraY:682,facing:'down',bank:0,aimX:0,aimY:-1,
- walk:false,stride:0,work:0,active:false,still:0,sail:0,pin:null,select:null,current:null,focus:null,pop:0})
+ destination:null,walk:false,stride:0,work:0,active:false,still:0,sail:0,pin:null,select:null,current:null,focus:null,pop:0})
  })
  carryTimers()
  folk=people()
  draw();save();intro()
 }
+// Sites use stable names because new chapters insert resources before the fields.
+const fixedSites=['Wood','Coal','Stone','Ore','Boat','Bridge']
+const movable=o=>!fixedSites.includes(o.kind)
+const siteName=o=>{
+ const label=o.kind==='House'?'P'+(o.owner+1)+' cottage':o.kind==='Field'?'Field '+(o.number+1):spec[type(o)][0]
+ return label+(!['Field','House'].includes(o.kind)&&o.number?' '+(o.number+1):'')
+}
+function rememberSites(){
+ w.sites=Object.fromEntries(objects.map(o=>[o.site,[o.x,o.y]]))
+}
+function footprint(o){
+ if(['Pick','Coke','Pots','Iron','Office','Cafe','Store','Trade','House','Bread','Bus','Flour'].includes(o.kind))return [Math.max(o.r,78),Math.max(o.sy,38)]
+ return [o.r,o.sy]
+}
+function conflict(a,b){
+ const [x,y]=footprint(a),[u,v]=footprint(b)
+ const tall=o=>['Pick','Pots','Coke','Iron','Store','House','Office','Cafe','Flour','Bread','Trade'].includes(o.kind)
+ const front=a.y>b.y?a:b
+ const clearance=front.kind==='Wood'?124:tall(front)?(a.kind==='Field'||b.kind==='Field'?155:122):y+v+23
+ return Math.abs(a.x-b.x)<x+u+14&&Math.abs(a.y-b.y)<Math.max(clearance,y+v+23)
+}
+function issue(o,others,checkPlayers=true){
+ const [r,h]=footprint(o)
+ if(o.x-r<65||o.x+r>2335||o.y-h<152||o.y+h>1350)return 'Stay inside the map'
+ if(Math.abs(o.x-1200)<110+r)return 'Keep the river clear'
+ if(Math.abs(o.x-1020)<r+55&&Math.abs(o.y-508)<h+42)return 'Keep the bridge works clear'
+ if(Math.abs(o.x-1200)<220+r&&[600,976].some(y=>Math.abs(o.y-y)<h+54))return 'Keep the crossing clear'
+ if(Math.abs(o.y-682)<h+30&&Math.abs(o.x-608)<r+109)return 'Keep the starting area clear'
+ if(o.kind==='Ship'&&Math.abs(o.x-1200)>340)return 'Place the wharf near the river'
+ if(checkPlayers&&!built('Boat')&&!built('Bridge')&&o.x>1200)return 'Build a boat to use the east bank'
+ if(checkPlayers&&players.some(p=>Math.abs(o.x-p.x)<r+22&&Math.abs(o.y-p.y)<h+20))return 'A builder is standing here'
+ const conflictSite=others.find(a=>conflict(o,a))
+ if(conflictSite)return 'Too close to '+siteName(conflictSite)
+ return ''
+}
+function restoreSites(){
+ const counts={}
+ for(const o of objects){
+ o.number=counts[o.kind]||0;counts[o.kind]=o.number+1;o.site=o.kind+'-'+o.number
+ const pos=w.sites?.[o.site]
+ if(pos)[o.x,o.y]=pos
+ }
+ if(!w.sites)return
+ // Give existing sites priority over new resources, plots and roadside props.
+ const placed=objects.filter(o=>w.sites[o.site]||['Bridge','Boat'].includes(o.kind))
+ for(const o of objects){
+ if(placed.includes(o))continue
+ if(issue(o,placed,false)){
+ let best=Infinity,pos
+ for(let x=100;x<=2300;x+=30)for(let y=190;y<=1320;y+=30){
+ const d=Math.hypot(x-o.x,y-o.y)
+ if(d>=best||(x>1200)!==east(o)||Math.abs(y-610)<75||issue({...o,x,y},placed,false))continue
+ best=d;pos={x,y}
+ }
+ if(pos)Object.assign(o,pos)
+ }
+ placed.push(o)
+ }
+ rememberSites()
+}
+function planner(i){
+ const box=$('#village'+i),p=players[i]
+ if(p.work||p.sail)return notify(p,'Finish your action first')
+ sticks[i]=null
+ box.hidden=false
+ box.classList.add('planner')
+ const can=o=>movable(o)&&(o.owner==null||o.owner===i)
+ const options=objects.filter(can).sort((a,b)=>Number(type(b)===route()?.[1])-Number(type(a)===route()?.[1])||Number(b.kind==='House')-Number(a.kind==='House'))
+ const rev=w.revision||0
+ box.innerHTML='<div><strong>P'+(i+1)+' · Plan your town</strong><button aria-label="Close planner">×</button></div>'+
+ '<select aria-label="Choose a site">'+options.map(o=>'<option value="'+o.id+'">'+siteName(o)+'</option>').join('')+'</select>'+
+ '<svg class="town" viewBox="0 0 2400 1440"></svg><small></small><button class="place">Choose a spot</button><p>Tap empty land to move, or another site to swap. Follow the arrow to work there.</p>'
+ const close=()=>{box.hidden=true;box.classList.remove('planner');box.onclick=null}
+ box.onclick=null;box.querySelector('button').onclick=close
+ const select=box.querySelector('select'),map=box.querySelector('svg'),ok=box.querySelector('.place')
+ let target
+ const paintPlan=(commit=false)=>{
+ const o=objects[+select.value],other=target?.other
+ const dest=target?{...o,x:target.x,y:target.y}:o
+ const swap=other&&{...other,x:o.x,y:o.y}
+ const rest=objects.filter(v=>v!==o&&v!==other)
+ const busy=v=>players.some(q=>q.work&&q.focus===v.id)
+ const error=rev!==(w.revision||0)?'Town changed. Reopen Build.':
+ !target?'Tap a new spot for '+siteName(o):
+ other&&!can(other)?'Choose an open spot or your own site':
+ busy(o)||other&&busy(other)?'Someone is working here':
+ issue(dest,rest)||(swap&&(issue(swap,rest)||conflict(dest,swap)&&'Sites need more room'))
+ if(commit&&!error){
+ if(other)Object.assign(other,{x:o.x,y:o.y})
+ Object.assign(o,{x:dest.x,y:dest.y})
+ rememberSites();w.revision=rev+1;lastScenery=null;dirty=true
+ p.pin=type(o);p.select=null;p.destination=o.site
+ close();notify(p,siteName(o)+' · Site saved');save();paint();return
+ }
+ const tone=error?'#ff575f':'#26dfaa'
+ const icon=v=>g(v.x,v.y,1,v.kind==='Wood'?E(0,0,34,34,'#287452'):R(-v.r,-v.sy,2*v.r,2*v.sy,v.kind==='Field'?gold:can(v)?'#a2533d':'#526476',14,ink,6))
+ map.innerHTML=R(0,0,2400,1440,'#abd681',55)+R(1100,0,200,1440,'#37a6cc')+R(1000,550,400,100,built('Bridge')?'#9f4940':'#fff5ca66')+
+ objects.map(icon).join('')+'<use href="#objects" pointer-events="none"/>'+players.map((q,j)=>E(q.x,q.y,44,44,colors[j],ink,7)+T(q.x,q.y+19,j+1,56,ink)).join('')+
+ E(o.x,o.y,106,81,'none',snow,17)+(!target?'':L('M'+o.x+' '+o.y+'L'+dest.x+' '+dest.y,ink,9,'stroke-dasharray="24 20"')+E(dest.x,dest.y,102,78,tone+'99',ink,12)+T(dest.x,dest.y+24,error?'×':'✓',79,ink))
+ box.querySelector('small').textContent=error||(other?'Swap with '+siteName(other)+'? Both will move.':'Clear site · '+(east(dest)?'East':'West')+' bank')
+ ok.disabled=!!error;ok.textContent=other?'Confirm swap':'Place here'
+ }
+ select.onchange=()=>{target=null;paintPlan()}
+ map.onpointerdown=e=>{
+ const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(map.getScreenCTM().inverse())
+ const other=objects.filter(v=>v.id!==+select.value&&movable(v)&&dist(pt,v)<=Math.max(52,v.r)).sort((a,b)=>dist(pt,a)-dist(pt,b))[0]
+ target=other?{other,x:other.x,y:other.y}:{x:Math.round(pt.x/10)*10,y:Math.round(pt.y/10)*10}
+ paintPlan()
+ }
+ ok.onclick=()=>paintPlan(true)
+ paintPlan()
+}
+
 function layout(){
  objects=[]
  function add(kind,x,y,r=36,sy=r){objects.push({kind,x,y,r,sy,id:objects.length})}
@@ -573,6 +695,7 @@ function layout(){
  if(w.ch===2){add('Office',937,819,49,27);add('Cafe',1646,899,58,29);add('Trail',1384,536,25,16)}
  eraLayout(add)
  objects.filter(o=>o.kind==='House').forEach((o,i)=>o.owner=i)
+ restoreSites()
 }
 function type(o){
  let k=o.kind
@@ -661,7 +784,7 @@ function hint(i){
  if(k==='Field'&&!objects.some(o=>type(o)==='Field'))k='Wheat'
  let list=objects.concat(folk).filter(o=>type(o)===k&&live(o)&&(!['House','Rest'].includes(k)||o.owner===i))
  const score=o=>dist(p,o)+(east(o)!==east(p)?1800:0)+(w.timers[o.id]>elapsed?500:0)
- let t=list.sort((a,b)=>score(a)-score(b))[0]
+ let t=list.find(o=>p.pin&&o.site===p.destination)||list.sort((a,b)=>score(a)-score(b))[0]
  if(!t&&['Wood','Ore','Coal','Stone'].includes(k))return objects.filter(o=>o.kind===k).sort((a,b)=>w.timers[a.id]-w.timers[b.id])[0]
  if(!t)return null
  if(east(t)!==east(p)){
@@ -748,7 +871,7 @@ function use(i,o){
  const [,verb,cost,products]=spec[k]
  if(Object.keys(cost).length)spend(cost)
  if(k==='Cart'||k==='Store'){stash(p);message='Goods in shared store'}
- if(k==='Bus'){p.boost=45;message='Museum east across the bridge • 45s boost'}
+ if(k==='Bus'){p.boost=45;message='Museum on the '+(east(objects.find(v=>v.kind==='Pots'))?'east':'west')+' bank • 45s boost'}
  if(k==='Rest'||k==='Fire'||k==='Well'){p.boost=35;message='Rested • 35s boost'}
  if(k==='Duck'){p.coins++;w.timers[o.id]=elapsed+15;message='Fed the duck • +1 coin'}
  if(k==='House'){w.homes[i]=true;message='Cottage complete'}
@@ -878,6 +1001,10 @@ function terrain(){
  a+=rep(1040,j=>g(rand()*2800-200,rand()*1800-220,rand()*.7+.4,j%5?L('M-7 0l-4 -8M-3 -2l3 -12M2 0l6 -7','#41834d69',3):rep(3,k=>E(k*9,Math.cos(k*3)*4,4,4,k===1?gold:snow))))
  }
  a+=districts()
+ for(const o of objects){
+ if(o.kind==='Field')a+=fieldPatch(o.x-66,o.y-52,132,104)
+ if(w.ch===1&&projects[o.kind]&&built(projects[o.kind]))a+=R(o.x-94,o.y-100,188,137,fill('setts'),14,'#674c40',5)
+ }
  a+=R(1098,-330,204,2250,'#ba8145')+R(1105,-330,190,2250,'#ffe39d')+R(1116,-330,168,2250,'#acf9de')+R(1121,-330,158,2250,fill(w.ch===1&&built('Furnace')?'soot':'stream'))+L('M1196 -350V1899','#087b962e',75)
  a+=anim(rep(110,k=>g(1137+rand()*117,k*17-270,.5+rand()*.6,L('M-13 0q6 -6 14 0t15 0','#b7ffffaa',3))),'translate','0 0;0 100',5)
  if(w.ch===2||w.ch===1&&built('Wharf')){for(let x of [1103,1297])a+=R(x-13,-300,26,2150,w.ch===1?fill("setts"):fill("paving"))+rep(15,j=>g(x,j*100+41,1,E(0,0,8,6,ink)+R(-6,-14,12,14,ink)+E(0,-14,9,5,gold,ink,2)))}
@@ -973,6 +1100,7 @@ function draw(){
  '</g><g id="pointer'+i+'"/>'+stick(i)+'<g id="hud'+i+'"/>'+
  g(i?667:133,106,1,'<g class="tap" id="pack'+i+'">'+R(-112,-25,224,50,ink,17,colors[i],3)+'<g id="summary'+i+'"/></g>')+
  g(i?495:305,106,1,'<g id="guideBtn'+i+'" class="tap">'+R(-50,-25,100,50,colors[i],17,ink,3)+T(0,7,'Map',20,ink)+'</g>')+
+ g(i?378:422,106,1,'<g id="plan'+i+'" class="tap">'+R(-56,-25,112,50,ink,17,colors[i],3)+T(0,7,'Build',20,colors[i])+'</g>')+
  g(i?92:708,797,1,'<g class="tap" id="action'+i+'">'+E(0,0,69,69,ink,snow,4)+E(0,0,57,57,colors[i])+'<g id="verb'+i+'"/></g>')+
  '</g>'))+R(797,64,6,836,ink)+R(0,0,1600,65,ink)+T(20,27,'IRONBRIDGE    /    '+(w.ch+1)+' of 3',18,gold,'start')+T(20,51,chapters[w.ch][0],19,snow,'start')+'<g id="task"/><g id="day"/>'
  redraw()
@@ -982,7 +1110,7 @@ function draw(){
  j.onpointermove=e=>drag(i,e)
  j.onlostpointercapture=j.onpointerup=j.onpointercancel=e=>{if(sticks[i]?.id===e.pointerId){sticks[i]=null;j.previousElementSibling.removeAttribute('transform')}}
  const tap=(selector,fn)=>{$(selector+i).onpointerdown=e=>{e.stopPropagation();if(mode==='play')fn()}}
- tap('#action',()=>act(i));tap('#pack',()=>panelMenu(i));tap('#guideBtn',()=>panelMenu(i,true))
+ tap('#plan',()=>planner(i));tap('#action',()=>act(i));tap('#pack',()=>panelMenu(i));tap('#guideBtn',()=>panelMenu(i,true))
  }
  scene.onpointerdown=e=>{
  if(mode!=='play'||e.target.closest('.tap,[id^=joy]'))return
@@ -992,7 +1120,7 @@ function draw(){
  if(o){
  const d=dist(p,o)||1;p.aimX=(o.x-p.x)/d;p.aimY=(o.y-p.y)/d
  if(d<=o.r+81)act(i,o.id)
- else{p.pin=type(o);notify(p,'Walk closer • '+spec[type(o)][0])}
+ else{p.destination=o.site;p.pin=type(o);notify(p,'Walk closer • '+spec[type(o)][0])}
  }
  }
  paint()
@@ -1046,6 +1174,7 @@ function recipe(k){
 
 function panelMenu(i,map=false){
  let box=$('#village'+i),p=players[i]
+ box.classList.remove('planner')
  if(!box.hidden){box.hidden=true;return}
  sticks[i]=null;box.hidden=false
  const row=(key,label,detail)=>'<button data-choice="'+key+'"><b>'+label+'</b><span>'+detail+'</span></button>'
@@ -1071,14 +1200,14 @@ function panelMenu(i,map=false){
  if(p.rank<4&&p.coins>=price){p.coins-=price;p.rank++;notify(p,'Pack +4');save()}else notify(p,p.rank===4?'Fully upgraded':'Earn more coins')
  return
  }
- p.pin=a==='main'?null:a;p.select=null
+ p.destination=null;p.pin=a==='main'?null:a;p.select=null
  }
 }
 function play(){mode='play';overlay.hidden=true;scene.unpauseAnimations();scene.classList.remove('paused');save()}
 function pause(){
  if(mode!=='play')return
  mode='pause'
- modal('Life on the Severn','<p>Steer with the sticks or WASD and arrow keys. Face a resource and stop to harvest. Tap a nearby object or press the action button (E / Enter). Open Map to choose a destination.</p><p>Use Pack to buy upgrades or find your cottage plot. Chapter progress and supplies are shared.</p>',[['Resume',play],...(w.answered&&w.ch<2?[['Next chapter',advanceChapter]]:[]),['Edit builders',()=>{overlay.hidden=true;customise(()=>{draw();play()})}],['Chapters',()=>choose(true)],['Journal',journal]])
+ modal('Life on the Severn','<p>Steer with the sticks or WASD and arrow keys. Face a resource and stop to harvest. Tap a nearby object or press the action button (E / Enter). Open Map to choose a destination.</p><p>Use Build to move a field or building. Select a site, then tap the map. Use Pack to buy upgrades. Chapter progress and supplies are shared.</p>',[['Resume',play],...(w.answered&&w.ch<2?[['Next chapter',advanceChapter]]:[]),['Edit builders',()=>{overlay.hidden=true;customise(()=>{draw();play()})}],['Chapters',()=>choose(true)],['Journal',journal]])
 }
 function choose(existing){
  mode='choose'
@@ -1098,8 +1227,8 @@ function intro(){
  mode='intro'
  const [title,time,blurb]=chapters[w.ch]
  const homes=w.homes.filter(Boolean).length
- const carried=w.continued?'<p>Back on the west bank with your boat'+(homes?' and '+homes+' cottage'+(homes===1?'':'s'):'')+'. '+(w.ch===2?'Your bridge and ironworks are still here. ':'')+'Your packs and shared supplies came with you.</p>':''
- modal(title,'<p>'+blurb+'</p>'+(carried||'<p>Steer to the arrow. Stop to harvest or tap a nearby object. Use Map to explore and Pack to see shared supplies.</p>'),[['Start together',play],['Chapters',()=>choose(!!w.continued)]],'CHAPTER '+(w.ch+1)+'   /   '+time)
+ const carried=w.continued?'<p>Back on the west bank with your boat'+(homes?' and '+homes+' cottage'+(homes===1?'':'s'):'')+'. '+(w.ch===2?'Your bridge and ironworks are still here. ':'')+'Use Build to choose sites. Your supplies came with you.</p>':''
+ modal(title,'<p>'+blurb+'</p>'+(carried||'<p>Steer to the arrow. Stop to harvest or tap a nearby object. Use Build to choose sites and Map to explore.</p>'),[['Start together',play],['Chapters',()=>choose(!!w.continued)]],'CHAPTER '+(w.ch+1)+'   /   '+time)
 }
 function lesson(){
  const questions=[

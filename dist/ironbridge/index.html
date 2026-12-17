@@ -278,8 +278,7 @@ function braid(width){
 function track(d){
  return L(d,'#312f39',49)+L(d,'#9d6954',45,'stroke-dasharray="6 12"')+L(d,'#281e29',30)+L(d,'#c7adb0',26)+L(d,'#473737',19)
 }
-function districts(){
- const c=w.ch
+function districts(c=w.ch){
  if(!c){
  let a=''
  for(let [x,y,dx,dy] of [[297,370,672,199],[112,951,367,241],[735,1035,337,236],[1350,350,365,189],[1780,654,483,224],[1368,1030,476,283],[1960,140,348,300],[54,140,273,188]])a+=fieldPatch(x,y,dx,dy)
@@ -289,19 +288,36 @@ function districts(){
  let a=R(-500,-380,3380,2220,c===1?'#52434a':fill('lawn'))
  const roads=['M-250 626H2650','M-250 975H2650','M548 -200V1760','M1822 -200V1700','M58 305H2320','M164 1275H2380']
  if(c===1){
+ if(!built('Bridge')){
+ a=districts(0)
+ const yard=(x,y,width,height)=>R(x,y,width,height,'#886656',24,'#624a44',7)+R(x+8,y+8,width-16,height-16,fill('setts'),18)
+ if(built('Boat'))a+=L('M1020 909L888 967H368','#d1a16c',63)+yard(948,845,142,122)
+ if(built('Workshop'))a+=yard(296,358,228,216)+L('M421 545V624H890','#a38061',77)
+ if(built('Ovens'))a+=yard(508,358,225,216)+track('M60 604H1085')+track('M240 605Q530 606 530 382V100')
+ if(built('Furnace'))a+=yard(1314,195,605,348)+track('M1314 603H2460')+yard(285,744,226,160)
+ if(built('Foundry'))a+=yard(1372,625,846,246)+track('M1690 603Q1880 605 1880 859V1320')+yard(730,358,242,216)
+ if(built('Wharf'))a+=yard(1310,922,335,298)+track('M100 978H1090')+track('M1320 977H2350')
+ if(built('Ship'))a+=yard(646,748,231,156)+L('M549 646V1440',fill('setts'),109)
+ for(let j=0;j<(w.done.Rib||0)&&j<5;j++){
+ a+=g(113+j*167,148,1,terrace(j))+g(1360+j*167,148,1,terrace(j))
+ for(let x of [1089,1311])a+=g(x,610-j*21,1,R(x<1200?0:-18*j-12,-7,18*j+12,14,fill('iron'),3,ink,2))
+ }
+ return a
+ }
  for(const d of roads)a+=L(d,'#332d34',164)+L(d,fill('setts'),154)
  for(let x of [96,1340])for(let y of [160,743,1080])a+=g(x,y,1,R(0,0,955,156,'#7d5e52',12,'#392f37',7)+rep(12,j=>R(j*80,4,4,149,'#47374166')))
  for(let d of ['M-80 603H1085','M1314 603H2490','M100 978H1090','M1320 977H2350','M240 605Q530 606 530 382V100','M1690 603Q1880 605 1880 859V1320'])a+=track(d)
  a+=rep(540,j=>E(rand()*2450,rand()*1450,rand()*13,rand()*7,'#150e1a33'))
  for(let x of [113,1360])a+=rep(6,j=>g(x+j*167,148,1,terrace(j)))
  }else{
+ if(!built('Museum'))a=R(-500,-380,3380,2220,'#846f65')+R(100,165,2200,1150,fill('setts'),30)
  for(let d of roads)a+=L(d,'#fff9e9',126)+L(d,'#778591',116)+L(d,'#fff6dc',4,'stroke-dasharray="24 20"')
  for(let x of [157,1305]){
- a+=R(x,352,940,553,fill('paving'),53,'#fffbef',12)+R(x+42,394,856,469,'none',36,'#b9a38a',5)
+ if(built('Museum'))a+=R(x,352,940,553,fill('paving'),53,'#fffbef',12)+R(x+42,394,856,469,'none',36,'#b9a38a',5)
  for(let j=0;j<6;j++)a+=g(x+82+j*149,148,.76,terrace(j))
  for(let j=0;j<6;j++)a+=g(x+68+j*153,1500,.76,terrace(j+1))
- for(let j=0;j<3;j++)a+=g(x+50+j*280,380,1,braid(280))
- for(let j=0;j<8;j++)a+=g(x+55+j*115,895,1,R(-46,-7,92,16,'#68844d',7)+rep(12,k=>E(k*7-40,Math.cos(k*4)*4,5,5,['#f45865','#ffe68b','#bd74ce'][k%3])))
+ if(built('Tour'))for(let j=0;j<3;j++)a+=g(x+50+j*280,380,1,braid(280))
+ if(built('Repair'))for(let j=0;j<8;j++)a+=g(x+55+j*115,895,1,R(-46,-7,92,16,'#68844d',7)+rep(12,k=>E(k*7-40,Math.cos(k*4)*4,5,5,['#f45865','#ffe68b','#bd74ce'][k%3])))
  }
  for(let x of [1083,1318])a+=R(x-16,120,32,1280,fill('paving'))+L('M'+x+' 140V1390','#435867',5,'stroke-dasharray="14 4"')
  }
@@ -391,6 +407,9 @@ function eraArt(o,k){
  const c=w.ch
  if(!c)return k==='Flour'?g(0,0,.88,mill())+g(0,26,1,sign('Windmill')):null
  if(c===1){
+ if(Object.values(projects).includes(k))return plot(spec[k][0].replace(' plot',''))
+ if(k==='Market'&&!built('Foundry')||k==='Bread'&&!built('Ship')||k==='Store'&&!built('Furnace')||k==='Cart'&&!built('Ovens'))return null
+ if(k==='Flour'&&!built('Furnace'))return g(0,0,.88,mill())+g(0,26,1,sign('Mill'))
  const labels={Pick:'TOOL WORKS',Coke:'COKE OVENS',Iron:'BLAST FURNACE',Pots:'FOUNDRY',Market:'EXCHANGE',Store:'WAREHOUSE',Bread:'BAKEHOUSE',Flour:'MILL'}
  if(k==='Market')return terrace(0)+R(-69,-54,138,32,ink,4,gold,2)+T(0,-32,'EXCHANGE',18,gold)
  if(k==='Bread')return g(0,0,.83,terrace(0)+R(-76,-63,152,30,wood,4,gold,2)+T(0,-42,'BAKEHOUSE',18,snow))
@@ -399,13 +418,51 @@ function eraArt(o,k){
  if(k==='Cart')return rep(2,j=>E(j?25:-25,-5,12,12,ink)+E(j?25:-25,-5,5,5,'#888394'))+g(0,-25,.82,rock(1))+P('M-46 -44H46L33 -13H-33Z',fill('slate'),ink,4)+rep(6,j=>E(j*12-30,-31,3,3,gold))
  return null
  }
- if(k==='Bus')return coach()
+ if(k==='Office'||k==='Cafe')return plot(k==='Cafe'?'Café':'Tickets')
+ if(k==='Bus')return built('Tickets')?coach():g(0,0,1,R(-5,-87,10,91,ink)+R(-44,-101,88,45,'#246494',7,ink)+T(0,-72,'BUS',21,snow)+R(-99,-2,198,10,'#fff4bf',3))
+ if(!built('Museum')&&['Bread','Store','Market','Pick','Ship','Flour'].includes(k))return g(0,0,.79,terrace(0)+g(0,14,1,sign(spec[k][0])))
+ if(!built('Cafe')&&k==='Fire')return g(0,0,.8,table())
+ if(!built('Repair')&&k==='Well')return null
  if(k==='Well')return fountain()
  if(k==='Fire')return parasols()
  if(k==='Cart')return R(-35,-39,70,32,'#127987',6,ink)+L('M-41 -49H-32L-29 -6H30',ink,6)+rep(2,j=>E(j?23:-23,0,8,8,ink))+T(0,-17,'BAGS',14,snow)
  const signs={Office:'TICKETS',Tickets:'TICKETS',Store:'LOCKERS',Market:'GIFT SHOP',Bread:'BAKERY',Cafe:'CAFÉ',Lunch:'CAFÉ',Pick:'CRAFT STUDIO',Flour:'MILL',Ship:'RIVER TOURS'}
  if(signs[k])return g(0,0,['Office','Tickets'].includes(k)?1:.81,visitorCentre(signs[k],o.id))
  if(k==='Coke'||k==='Iron'||k==='Rib')return g(0,0,.8,terrace(1)+R(-83,-64,166,31,'#114152',3,gold,2)+T(0,-43,k==='Iron'?'OLD FURNACE':k==='Rib'?'CASTING':'OLD OVENS',16,snow))
+}
+
+
+function plot(title){
+ return E(0,4,77,23,'#55312444')+R(-69,-29,138,47,'#bf8553',8,wood,3)+
+ rep(4,j=>g(j%2?63:-63,j<2?-20:12,1,R(-5,-28,10,32,'#ffd18a',2,ink,2)+R(-5,-26,10,8,red)))+
+ R(-7,-65,14,60,wood,3,ink,3)+R(-71,-86,142,56,'#235881',6,ink,4)+R(-65,-80,130,44,'none',3,'#8bd6ea',2)+
+ T(0,-62,'BUILD',13,gold)+T(0,-43,title,18,snow)
+}
+
+const growthEvents={
+ Workshop:'A workshop replaces part of the wheat field',
+ Ovens:'Wagonways bring coal to the ovens',
+ Furnace:'The furnace opens • warehouses rise',
+ Foundry:'Iron goods bring a new exchange',
+ Wharf:'The wharf connects the works to the river',
+ Ship:'River trade brings new shops',
+ Rib:'More ironworkers need homes',
+ Bridge:'The banks are joined • streets are paved',
+ Museum:'The old works become a visitor square',
+ Office:'The ticket office opens',Tickets:'The first tour bus arrives',
+ Tour:'The town puts up bunting',Repair:'The riverside gets flowers and fountains',
+ Cafe:'The café opens for outdoor dining'
+}
+function sceneryKey(){
+ if(!w.ch)return 'farm'
+ return [w.ch,...Object.keys(growthEvents).map(k=>k==='Rib'?Math.min(w.done[k]||0,5):+built(k)),+built('Boat')].join('/')
+}
+function growthMessage(k){
+ if(!w.ch||!growthEvents[k]||w.done[k]>(k==='Rib'?5:k==='Tickets'?2:1))return
+ w.banner=growthEvents[k];w.until=elapsed+4
+}
+function rising(body){
+ return '<g><animateTransform attributeName="transform" type="scale" values="1 .06;1 1.08;1 1" dur=".85s" begin="'+scene.getCurrentTime()+'s" fill="freeze"/>'+body+'</g>'
 }</script><script>'use strict'
 const $=s=>document.querySelector(s),scene=$('#scene'),overlay=$('#overlay'),colors=[blue,gold],sticks=[null,null],keys=new Set()
 const key='gorge.chapters.v2',clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
@@ -413,15 +470,21 @@ ink='#28233a';cream=snow;pixel=false;n=0;grass='#99ce64';leaf='#46a853';light='#
 let players=[],mode='create',w,objects=[],folk=[],fast=false,dirty=true,saveTimer=0,elapsed=0
 const chapters=[
  ['Farms by the Severn','Before the iron boom','Shropshire, England. Grow wheat, shear sheep and turn grain into bread. Trade your surplus and build a boat. Other trades already existed here too.'],
- ['The age of iron','1709 – 1781','In 1709 Abraham Darby I used coke to smelt iron at Coalbrookdale. Prepare fuel, cast iron goods and help his grandson Abraham Darby III build the Iron Bridge.'],
+ ['The age of iron','1709 – 1781','In 1709 Abraham Darby I used coke to smelt iron at Coalbrookdale. Bring wood and stone to the marked plots. Watch the fields give way to workshops, wagonways and workers’ homes as you build towards the Iron Bridge.'],
  ['A living museum','Today','As heavy industry declined, preserving the furnaces and bridge gave the gorge a new role. Open a museum, welcome visitors and spend ticket income on conservation.']
 ]
 const plans=[
  [['Sow wheat','Field',4],['Reap wheat','Wheat',8],['Shear sheep','Wool',4],['Grind flour','Flour',4],['Bake bread','Bread',4],['Sell at market','Trade',2],['Launch the boat','Boat',1],['Land on the east bank','Cross',1]],
- [['Build a river boat','Boat',1],['Craft stone picks','Pick',1],['Fire the coke oven','Coke',6],['Smelt cast iron','Iron',6],['Cast cooking pots','Pots',2],['Ship pots downriver','Ship',1],['Cast five ribs','Rib',5],['Raise the arch','Bridge',1],['Walk over the bridge','Walk',1]],
+ [['Build a river boat','Boat',1],['Build the workshop','Workshop',1],['Craft stone picks','Pick',1],['Build coke ovens','Ovens',1],['Fire the coke oven','Coke',6],['Build a blast furnace','Furnace',1],['Smelt cast iron','Iron',6],['Build the foundry','Foundry',1],['Cast cooking pots','Pots',2],['Build the wharf','Wharf',1],['Ship pots downriver','Ship',1],['Cast five ribs','Rib',5],['Raise the arch','Bridge',1],['Walk over the bridge','Walk',1]],
  [['Restore the foundry','Museum',1],['Open the ticket office','Office',1],['Welcome visitors','Tickets',6],['Lead museum tours','Tour',3],['Care for the bridge','Repair',2],['Open the riverside café','Cafe',1],['Serve lunches','Lunch',3],['Finish the heritage trail','Trail',1]]
 ]
+const projects={Pick:'Workshop',Coke:'Ovens',Iron:'Furnace',Pots:'Foundry',Ship:'Wharf'}
 const spec={
+ Workshop:['Workshop plot','Build workshop',{Wood:3,Stone:2},{}],
+ Ovens:['Oven plot','Build ovens',{Stone:3,Wood:2},{}],
+ Furnace:['Furnace plot','Build furnace',{Stone:4,Wood:2},{}],
+ Foundry:['Foundry plot','Build foundry',{Stone:3,Wood:3},{}],
+ Wharf:['Wharf plot','Build wharf',{Wood:4},{}],
  Bus:['Tour bus','Read map',{},{}],
  Field:['Wheat field','Sow wheat',{},{}],Wheat:['Golden wheat','Reap wheat',{}, {Wheat:2}],
  Wool:['Sheep','Shear wool',{}, {Wool:2}],Flour:['Watermill','Mill grain',{Wheat:2},{Flour:1}],Bread:['Bakehouse','Bake bread',{Flour:1},{Bread:1}],
@@ -478,6 +541,7 @@ function layout(){
 }
 function type(o){
  let k=o.kind
+ if(w.ch===1&&projects[k]&&!built(projects[k]))return projects[k]
  if(k==='Field')return !w.timers[o.id]?'Field':'Wheat'
  if(k==='House'&&w.homes[o.owner])return 'Rest'
  if(k==='Boat'&&built('Boat'))return 'Cross'
@@ -490,7 +554,7 @@ function type(o){
  }
  return k
 }
-function live(o){return !['Wood','Coal','Ore','Stone'].includes(o.kind)||!(w.timers[o.id]>elapsed)}
+function live(o){if(o.name==='Visitor')return built('Tickets');return !['Wood','Coal','Ore','Stone'].includes(o.kind)||!(w.timers[o.id]>elapsed)}
 const east=p=>p.x>1200
 function blocked(x,y,self){
  if(x<75||x>2325||y<(w.ch?163:146)||y>1350)return true
@@ -544,8 +608,13 @@ function hint(i){
  let k=p.pin||r?.[1]||'NPC'
  if(k==='Walk')return {x:Math.abs(p.y-600)>38?(east(p)?1350:1050):(p.bank===1?1020:1370),y:600,kind:'Walk',name:'Walk across',id:-1}
  for(let j=0;j<8;j++){
+ if(w.ch===1&&projects[k]&&!built(projects[k]))k=projects[k]
+ 
  if(k==='Trade'&&w.ch)k='Market'
  if(k==='Boat'&&built('Boat'))k='Cross'
+ if(k==='Office'&&built('Office'))k='Tickets'
+ if(k==='Cafe'&&built('Cafe'))k='Lunch'
+ if(k==='Museum'&&built('Museum'))k='Tour'
  if(k==='House'&&w.homes[i])k='Rest'
  if(k==='Wheat'&&!objects.some(o=>type(o)==='Wheat'))k='Field'
  if((k==='Coal'||k==='Ore')&&!built('Pick'))k='Pick'
@@ -592,6 +661,7 @@ function locked(i,o){
  if(k==='Trail'&&!built('Lunch'))return 'Serve lunch first'
  if(k==='Walk')return 'Walk over the deck'
  if(['Wood','Coal','Stone','Ore','Wheat','Wool'].includes(k)&&sum(p.bag)>=cap(i))return 'Unload at '+spec.Cart[0].toLowerCase()+' or '+spec.Store[0].toLowerCase()
+ if(w.ch===1&&k==='Ship'&&!built('Foundry'))return 'Build the foundry first'
  if(k==='Rib'&&!built('Ship'))return 'Ship iron pots first'
  if(k==='Office'&&!built('Museum'))return 'Restore the foundry'
  if(k==='Boat'&&east(o))return 'West boatyard'
@@ -654,13 +724,14 @@ function use(i,o){
  if(k==='Repair')message='Ironwork preserved'
  if(k==='Bridge')message='Bridge open • Walk across!'
  if(k==='Pick')message='Both picks equipped'
+ if(Object.values(projects).includes(k)){message=spec[k][0].replace(' plot','')+' built!'}
  for(let [m,v] of Object.entries(products))w.store[m]=(w.store[m]||0)+v
  log(k,k==='Tickets'||k==='Coke'?2:1);if(k==='Bridge')players.forEach(a=>a.bank=east(a)?1:0)
  }
  dirty=true
- if(p.pin===k)p.pin=null
+ for(const q of players)if(q.pin===k&&(!objects.some(v=>type(v)===k)||q===p))q.pin=null
  notify(p,message);p.select=null
- progress(before);save()
+ progress(before);growthMessage(k);save()
 }
 function progress(before){
  if(before&&before!==route()){players.forEach(p=>p.coins+=2);w.banner='+2 coins each • '+before[0];w.until=elapsed+3}
@@ -735,16 +806,16 @@ function tick(dt){
  p.cameraX+=(p.x-p.cameraX)*f;p.cameraY+=(p.y-p.cameraY)*f
  })
 }
-const actionTime=p=>['NPC','Well','Rest','Cart','Store'].includes(p.current)?.42:['House','Bridge','Boat','Museum'].includes(p.current)?2.2:1.12
+const actionTime=p=>['NPC','Well','Rest','Cart','Store'].includes(p.current)?.42:['House','Bridge','Boat','Museum',...Object.values(projects)].includes(p.current)?2.2:1.12
 
 function gradients(){
  const pairs={meadow:['#b2de76','#74b96b'],stream:['#138fa6','#53d9d2'],crown:['#c7ed59','#398f48'],elm:['#8ddf63','#19765b'],russet:['#ffca59','#cb5528'],wall:['#ffefbd','#db945e'],roof:['#ee7b44','#aa3540'],slate:['#729ca2','#354864'],brass:['#ffe5a1','#ee9a35'],iron:['#fe7746','#942b39'],soil:['#b97744','#83482f']}
- if(w.ch===1)Object.assign(pairs,{stream:['#454559','#88776a'],elm:['#92844c','#434737'],crown:['#b39e51','#4a4e38']})
+ pairs.soot=['#454559','#88776a'];pairs.dust=['#b39e51','#4a4e38']
  return Object.entries(pairs).map(([id,[a,b]])=>'<linearGradient id="'+id+'" x2="0.25" y2="1"><stop stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient>').join('')+'<radialGradient id="glow"><stop stop-color="#ffcf61"/><stop offset="1" stop-color="#f19629" stop-opacity="0"/></radialGradient>'
 }
 const fill=id=>'url(#'+id+')'
 function oak(j){
- const c=['crown','elm','crown','russet'][j%4],edge=c==='russet'?'#8e432f':'#205b42'
+ const c=w.ch===1&&built('Furnace')?'dust':['crown','elm','crown','russet'][j%4],edge=c==='russet'?'#8e432f':'#205b42'
  return E(3,3,49,16,'#27442d40')+P('M-17 2L-10 -54L-31 -77L-9 -62L0 -100L12 -49L33 -71L13 -40L17 2Z','#925034',ink,3)+L('M-6 -4L-3 -43','#e49b55',5)+
  rep(7,k=>{const x=[-29,33,2,-43,37,0,-10][k],y=[-99,-102,-58,-69,-65,-93,-121][k],r=[30,26,32,24,31,36,32][k];return E(x,y+6,r,r*.84,edge)+E(x,y,r,r*.84,fill(c))+E(x-9,y-12,12,6,'#fff79b69')})+
  rep(16,k=>g(Math.sin(k*49)*51,-89+Math.cos(k*4)*36,1,E(0,0,5,2.8,k%2?'#fff49d99':'#144c3d33'),k*61))+
@@ -763,7 +834,7 @@ function wheel(){return anim(E(0,0,44,44,'none','#62382c',12)+rep(10,k=>g(0,0,1,
 function terrain(){
  seed=409
  let a=''
- if(!w.ch){
+ if(!w.ch||w.ch===1&&!built('Bridge')){
  a=R(-500,-380,3380,2200,fill('meadow'))
  a+=rep(235,j=>g(rand()*2920-270,rand()*1910-220,rand()+.5,E(0,0,64,35,j%3?'#f1ec7129':'#30775318'),rand()*100))
  const paths=['M100 622Q615 593 1110 600','M1290 600Q1790 550 2300 620','M524 112Q619 410 605 583T591 1360','M250 350Q480 330 737 398T997 611L1000 978Q747 1178 315 1208','M137 965Q509 900 1099 974M1304 976Q1710 893 2224 1004','M1680 230Q1525 626 1720 1020T2064 1340','M1923 128L1898 1272']
@@ -771,9 +842,9 @@ function terrain(){
  a+=rep(1040,j=>g(rand()*2800-200,rand()*1800-220,rand()*.7+.4,j%5?L('M-7 0l-4 -8M-3 -2l3 -12M2 0l6 -7','#41834d69',3):rep(3,k=>E(k*9,Math.cos(k*3)*4,4,4,k===1?gold:snow))))
  }
  a+=districts()
- a+=R(1098,-330,204,2250,'#ba8145')+R(1105,-330,190,2250,'#ffe39d')+R(1116,-330,168,2250,'#acf9de')+R(1121,-330,158,2250,fill('stream'))+L('M1196 -350V1899','#087b962e',75)
+ a+=R(1098,-330,204,2250,'#ba8145')+R(1105,-330,190,2250,'#ffe39d')+R(1116,-330,168,2250,'#acf9de')+R(1121,-330,158,2250,fill(w.ch===1&&built('Furnace')?'soot':'stream'))+L('M1196 -350V1899','#087b962e',75)
  a+=anim(rep(110,k=>g(1137+rand()*117,k*17-270,.5+rand()*.6,L('M-13 0q6 -6 14 0t15 0','#b7ffffaa',3))),'translate','0 0;0 100',5)
- if(w.ch){for(let x of [1103,1297])a+=R(x-13,-300,26,2150,w.ch===1?fill("setts"):fill("paving"))+rep(15,j=>g(x,j*100+41,1,E(0,0,8,6,ink)+R(-6,-14,12,14,ink)+E(0,-14,9,5,gold,ink,2)))}
+ if(w.ch===2||w.ch===1&&built('Wharf')){for(let x of [1103,1297])a+=R(x-13,-300,26,2150,w.ch===1?fill("setts"):fill("paving"))+rep(15,j=>g(x,j*100+41,1,E(0,0,8,6,ink)+R(-6,-14,12,14,ink)+E(0,-14,9,5,gold,ink,2)))}
  else a+=rep(33,j=>g(j%2?1106:1296,j*48,.65,rep(5,k=>L('M0 0q'+(k-2)*4+' -12 '+(k-2)*9+' -23','#30795c',4))))
  for(let x of [1060,1340])a+=g(x,976,1,rep(7,j=>R(j*16-56,-34,16,68,wood,3,ink,2))+rep(4,j=>E(j%2?49:-49,j>1?28:-28,6,6,gold,ink,2)))
  a+=g(1200,303,1,T(0,0,'SEVERN',18,'#d7ffed'),90)
@@ -784,7 +855,7 @@ function terrain(){
  if(x>1000&&x<1400)continue
  a+=g(x,y,.7,rep(8,k=>g(Math.sin(k*4)*31,Math.cos(k*7)*16,1,L('M0 0q8 -4 9 -18','#448450',3)+rep(5,m=>E(8+Math.cos(m*1.257)*4,-18+Math.sin(m*1.257)*4,3,3,j%2?snow:'#ff8f60'))+E(8,-18,3,3,gold))))
  }
- if(w.ch!==1)for(let j=0;j<14;j++)a+=g(1140+rand()*117,140+j*85,.7,anim(P('M-15 0Q0 -12 16 0Q0 11 -15 0L-23 6V-6Z','#174d6f65')+E(7,-1,1.5,1.5,snow),'translate','0 0;20 -15;0 0',3+j%4))
+ if(w.ch!==1||!built('Furnace'))for(let j=0;j<14;j++)a+=g(1140+rand()*117,140+j*85,.7,anim(P('M-15 0Q0 -12 16 0Q0 11 -15 0L-23 6V-6Z','#174d6f65')+E(7,-1,1.5,1.5,snow),'translate','0 0;20 -15;0 0',3+j%4))
  return a
 }
 function crossing(){
@@ -832,12 +903,34 @@ function resident(f){
  return g(0,-12,.54,builder({gender:j%2,style:(j+2)%7,hair:j%5,skin:(j+2)%6,beard:j===1?2:0,clothes:(j+2)%7},true)+
  (w.ch===2?R(-47,-107,94,20,'#e85f40',8,ink):R(-52,-99,104,11,wood,4,ink)+R(-34,-130,68,32,fill('brass'),8,ink)))
 }
+let lastScenery,oldTypes
 function redraw(){
  dirty=false
- $('#objects').innerHTML=(built('Bridge')?crossing():'')+objects.slice().sort((a,b)=>a.y-b.y).map(o=>g(o.x,o.y,1,art(o))).join('')
+ const key=sceneryKey(),changed=key!==lastScenery
+ if(changed){
+ if(w.ch===1){
+ spec.Store[0]=built('Furnace')?'Warehouse':'Granary'
+ spec.Market[0]=built('Foundry')?'Exchange':'Market'
+ spec.Cart[0]=built('Ovens')?'Coal wagon':'Handcart'
+ }
+ if(w.ch===2){
+ spec.Bus[0]=built('Tickets')?'Tour bus':'Bus stop'
+ spec.Well[0]=built('Repair')?'Fountain':'Well'
+ }
+ $('#ground').innerHTML=terrain()
+ lastScenery=key
+ }
+ const show=o=>{
+ const k=type(o),body=art(o)
+ const rise=oldTypes&&((changed&&oldTypes[o.id]!==k&&!(k==='Cross'))||(k==='Rest'&&oldTypes[o.id]==='House'))
+ return g(o.x,o.y,1,rise?rising(body):body)
+ }
+ $('#objects').innerHTML=(built('Bridge')?crossing():'')+objects.slice().sort((a,b)=>a.y-b.y).map(show).join('')
+ oldTypes=objects.map(type)
 }
 function draw(){
- scene.innerHTML='<defs>'+gradients()+eraDefs()+'<clipPath id="half"><rect y="65" width="800" height="835"/></clipPath><g id="ground">'+terrain()+'</g><g id="objects"/></defs>'+
+ lastScenery=undefined;oldTypes=null
+ scene.innerHTML='<defs>'+gradients()+eraDefs()+'<clipPath id="half"><rect y="65" width="800" height="835"/></clipPath><g id="ground"/><g id="objects"/></defs>'+
  rep(2,i=>g(i*800,0,1,'<g clip-path="url(#half)"><g id="cam'+i+'"><use href="#ground"/><use href="#objects"/>'+
  folk.map(f=>'<g id="f'+i+f.id+'">'+resident(f)+'<g class="routine"/></g>').join('')+
  '<g id="guide'+i+'"/>'+rep(2,j=>'<g id="ship'+i+j+'"/><g id="actor'+i+j+'"/><g id="tag'+i+j+'"/>')+
@@ -878,6 +971,7 @@ function paint(){
  $('#cam'+i).setAttribute('transform','translate('+cx+' '+cy+')')
  for(let f of folk){
  let el=$('#f'+i+f.id)
+ el.style.display=live(f)?'':'none'
  el.setAttribute('transform','translate('+f.x+' '+(f.y+(f.state==='Walking'?Math.sin(elapsed*13)*3:0))+')')
  const label=el.lastElementChild
  label.style.display=dist(p,f)<128?'':'none';if(label.state!==f.state){label.innerHTML=g(0,25,1,sign(f.name+' · '+f.state,'#264951'));label.state=f.state}
@@ -888,7 +982,7 @@ function paint(){
  const el=$('#tag'+i+j)
  el.setAttribute('transform','translate('+q.x+' '+(q.y-103)+')')
  update('#tag'+i+j,R(-24,-17,48,28,colors[j],13,ink,2)+T(0,4,'P'+(j+1),17,ink))
- pose(j,q,{site:q.current||'Wood',harvest:['Stone','Ore','Wood','Coal'].includes(q.current),setup:['Boat','Bridge','House','Museum'].includes(q.current)},i)
+ pose(j,q,{site:q.current||'Wood',harvest:['Stone','Ore','Wood','Coal'].includes(q.current),setup:['Boat','Bridge','House','Museum',...Object.values(projects)].includes(q.current)},i)
  })
  const t=hint(i),o=focus(i),k=o&&type(o),block=o&&locked(i,o),c=colors[i]
  const guide=$('#guide'+i),pointer=$('#pointer'+i)
@@ -921,7 +1015,7 @@ function panelMenu(i,map=false){
  const row=(key,label,detail)=>'<button data-choice="'+key+'"><b>'+label+'</b><span>'+detail+'</span></button>'
  const goods=Object.keys({...w.store,...p.bag,...players[1-i].bag}).filter(k=>qty(k)>0)
  const price=3+p.rank*2
- let rows=map?'<svg viewBox="0 0 400 240" class="mini">'+R(0,0,400,240,['#99c865','#956f61','#dfdac7'][w.ch],14)+R(184,0,32,240,'#39a7c7')+(built('Bridge')?R(174,94,52,13,red):'')+
+ let rows=map?'<svg viewBox="0 0 400 240" class="mini">'+R(0,0,400,240,w.ch===1&&!built('Furnace')?'#99c865':['#99c865','#956f61','#dfdac7'][w.ch],14)+R(184,0,32,240,'#39a7c7')+(built('Bridge')?R(174,94,52,13,red):'')+
  objects.map(o=>E(o.x/6,o.y/6,o.r/7,o.sy/7,o.kind==='Wood'?'#2c7956':o.kind==='Field'?gold:ink)).join('')+players.map((q,j)=>E(q.x/6,q.y/6,8,8,colors[j],ink,2)+T(q.x/6,q.y/6+4,j+1,12,ink)).join('')+'</svg>':
  '<p>My pack  /  '+sum(p.bag)+' of '+cap(i)+'　 •　 '+p.coins+' coins</p><small>Shared supplies include both packs and the store. Crafting pools your materials.</small><div class="stock">'+goods.map(k=>'<span>'+k+'　'+(p.bag[k]||0)+' mine · '+qty(k)+' total</span>').join('')+'</div>'
  const list=map?[...new Set(objects.concat(folk).filter(o=>live(o)).map(type))]:[]
@@ -995,6 +1089,7 @@ try{saved=JSON.parse(localStorage.getItem(key))}catch{}
 start()
 if(saved){
  ;({w,players,looks,slots,folk,elapsed,fast}=saved)
+ if(w.ch===1)for(const [job,site] of Object.entries(projects))if(built(job))w.done[site]=1
  layout()
  if(!w.era){
  folk=people();w.era=1

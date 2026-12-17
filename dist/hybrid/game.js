@@ -20,6 +20,7 @@ function arrange(){
   board.splice(48,16,...'DDDDDDDDRNBQKBNR');
  }
  turn=players[first];
+ rights=[0,7,56,63].filter(i=>kind(board[i])==="R");
 }
 function reset(){
  phase=0;players=[true,false];first=0;selected=chain=null;last=[];result='';historyList=[];positions=[];
@@ -29,15 +30,38 @@ function offset(i,x,y){
  const a=i%8+x,b=(i>>3)+y;
  return a>=0&&a<8&&b>=0&&b<8?b*8+a:-1;
 }
-function moves(){
- const list=[],forward=white(turn)?-1:1;
+// A right belongs to an original rook square and is lost permanently on move or capture.
+let rights;
+function castleMoves(){
+ const home=white(turn)?60:4;
+ if(kind(board[home])!=='K'||sideOf(board[home])!==turn)return [];
+ function threatened(at){
+  const original=board;
+  board=original.slice();
+  board[home]='';
+  board[at]=original[home];
+  const attacked=moves(!turn,true).some(m=>m.take===at);
+  board=original;
+  return attacked;
+ }
+ const options=[];
+ for(const dir of [-1,1]){
+  const rook=home+(dir<0?-4:3),to=home+2*dir,via=home+dir;
+  if(!rights.includes(rook)||kind(board[rook])!=='R'||sideOf(board[rook])!==turn)continue;
+  if(board[via]||board[to]||(dir<0&&board[home-3]))continue;
+  if(![home,via,to].some(threatened))options.push({from:home,to,take:null,rook,via});
+ }
+ return options;
+}
+function moves(side=turn,probe=false){
+ const list=[],forward=white(side)?-1:1;
  board.forEach((token,i)=>{
   const p=kind(token);
-  if(!p||sideOf(token)!==turn||chain!==null&&chain!==i)return;
+  if(!p||sideOf(token)!==side||!probe&&chain!==null&&chain!==i)return;
   function add(to,take=board[to]?to:null){list.push({from:i,to,take})}
   for(let x=-2;x<=2;x++)for(let y=-2;y<=2;y++){
    const j=offset(i,x,y);
-   if(j<0||!x&&!y||board[j]&&sideOf(board[j])===turn)continue;
+   if(j<0||!x&&!y||board[j]&&sideOf(board[j])===side)continue;
    if(p==='N'){if(Math.abs(x*y)===2)add(j);continue}
    if(Math.max(Math.abs(x),Math.abs(y))>1)continue;
    if(!chess(p)){
@@ -57,25 +81,31 @@ function moves(){
    }else if(p==='K')add(j);
    else if(p==='Q'||(x*y!==0)===(p==='B')){
     for(let k=j;k>=0;k=offset(k,x,y)){
-     if(board[k]&&sideOf(board[k]))break;
+     if(board[k]&&sideOf(board[k])===side)break;
      add(k);
      if(board[k])break;
     }
    }
   }
  });
+ if(probe)return list;
  const jumps=list.filter(m=>m.take!==null&&!chess(kind(board[m.from])));
- return (chain!==null||jumps.length)?jumps:list;
+ return (chain!==null||jumps.length)?jumps:list.concat(castleMoves());
 }
 function record(){
- positions.push(JSON.stringify([board,turn]));
+ positions.push(JSON.stringify([board,turn,rights]));
 }
-function play({from,to,take}){
+function play({from,to,take,rook,via}){
  busy=true;
- if(chain===null)historyList.push({board:[...board],last,turn});
+ if(chain===null)historyList.push({board:[...board],last,turn,rights});
  const token=board[from],p=kind(token),cell=$('board').children[from],sprite=cell.querySelector('g');
  const dx=(to%8-from%8)*100,dy=((to>>3)-(from>>3))*100;
  const jump=!chess(p)||p==='N',duration=matchMedia('(prefers-reduced-motion: reduce)').matches?1:jump?490:235;
+ if(rook!=null){
+  const tower=$('board').children[rook];
+  tower.style.zIndex=1;
+  tower.querySelector('svg').animate([{translate:'0'},{translate:((via-rook)*50)+'% -55%'},{translate:((via-rook)*100)+'% 0'}],{duration,fill:'forwards'});
+ }
  cell.style.zIndex=2;
  const motion=document.createElementNS('http://www.w3.org/2000/svg','animateTransform');
  for(const [key,value] of Object.entries({attributeName:'transform',type:'translate',values:'0 0;'+dx/2+' '+(dy/2-(jump?60:0))+';'+dx+' '+dy,dur:duration+'ms',fill:'freeze',begin:'indefinite'}))motion.setAttribute(key,value);
@@ -85,11 +115,13 @@ function play({from,to,take}){
   busy=false;
   const king=kind(board[take])==='K';
   if(take!==null)board[take]='';
+  rights=rights.filter(i=>i!==from&&i!==take&&!(p==='K'&&(i>>3)===(from>>3)));
+  if(rook!=null){board[via]=board[rook];board[rook]=''}
   board[from]='';
   const promote=(to>>3)===(white(turn)?0:7);
   const next=promote&&p==='P'?'Q':promote&&p==='D'?'C':p;
   board[to]=mixed&&!turn?next.toLowerCase():next;
-  last=[from,to];
+  last=rook==null?[from,to]:[from,to,rook,via];
   if(!chess(p)&&take!==null&&!king&&next===p){
    chain=selected=to;
    if(moves().length)return render();
@@ -121,7 +153,7 @@ function render(){
  $('players').hidden=phase===0;
  $('status').innerHTML=phase===0?'Choose a mode':phase<2?['Draw teams','Who goes first?'][phase]+'<b>STEP '+(phase+1)+' / 2</b>':result||'Player '+(players.indexOf(turn)+1)+'’s turn<b>TURN '+(positions.length)+'</b>';
  $('players').innerHTML=players.map((side,i)=>`<div class="row ${phase===2&&!result&&side===turn?'on':''}"><div class="badge">${phase?piece(mixed||side?'N':'D',phase===1||white(side),'p'+i):'?'}</div><div>Player ${i+1}<small>${phase?team(side):'Unassigned'}</small></div><em>${phase===2?white(side)?'WHITE':'BLACK':''}</em></div>`).join('');
- $('action').innerHTML=phase<2?shuffleIcon+(mixed||phase?'Draw first player':'Randomise teams'):result?'Play again':chain!==null?'Jump again':selected!==null?'Choose a destination':legal[0]?.take!=null&&!chess(kind(board[legal[0].from]))?'Jump required':'Select a piece';
+ $('action').innerHTML=phase<2?shuffleIcon+(mixed||phase?'Draw first player':'Randomise teams'):result?'Play again':chain!==null?'Jump again':legal.some(m=>m.from===selected&&m.rook!=null)?'Move two squares to castle':selected!==null?'Choose a destination':legal[0]?.take!=null&&!chess(kind(board[legal[0].from]))?'Jump required':'Select a piece';
  $('action').disabled=phase===2&&!result;
  $('undo').disabled=!historyList.length;
  $('reset').disabled=!phase;
@@ -139,7 +171,7 @@ $('action').onclick=()=>{
 $('undo').onclick=()=>{
  if(busy||!historyList.length)return;
  if(chain===null)positions.pop();
- ({board,turn,last}=historyList.pop());
+ ({board,turn,last,rights}=historyList.pop());
  selected=chain=null;result='';render();
 };
 $('reset').onclick=()=>{if(!busy&&(!historyList.length||result||confirm('End this match and draw new teams?')))reset()};

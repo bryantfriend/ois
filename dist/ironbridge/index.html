@@ -40,7 +40,7 @@ aside p{font-size:1.2cqw;line-height:1.4}
 aside small{font-size:1cqw;color:#79dcff}
 .topple{animation:fall .65s ease-in forwards}
 @keyframes fall{to{transform:rotate(83deg) scale(.7);opacity:0}}
-</style><main><svg id="scene" viewBox="0 0 1600 900"></svg><div id="menu"><button id="full" aria-label="Fullscreen">⛶</button><button id="pause" aria-label="Pause and help">Ⅱ</button></div><div id="overlay" hidden><section></section></div></main><script>let n,ink,grass,shade,leaf,light,deep,water,cream,edge,pixel,seed
+.tap{cursor:pointer}aside{max-height:82%;overflow:auto;touch-action:pan-y}aside .mini{width:95%;height:12cqw;margin:auto}aside .places,aside .stock{display:grid;grid-template-columns:1fr 1fr;gap:.35cqw}aside .places button{margin:0;font-size:1.07cqw;min-height:2.6cqw}aside .stock span{font-size:.95cqw}aside button{touch-action:manipulation}aside small{letter-spacing:0}#overlay section{width:66%}</style><main><svg id="scene" viewBox="0 0 1600 900"></svg><div id="menu"><button id="full" aria-label="Fullscreen">⛶</button><button id="pause" aria-label="Pause and help">Ⅱ</button></div><div id="overlay" hidden><section></section></div></main><script>let n,ink,grass,shade,leaf,light,deep,water,cream,edge,pixel,seed
 const rand=()=>((seed=seed*16807%2147483647)/2147483647)
 const rep=(k,f)=>Array.from({length:k},(_,i)=>f(i)).join('')
 const g=(x,y,s,body,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${body}</g>`
@@ -70,10 +70,7 @@ function home(roof){
 return sh(111,24)+R(-87,-112,174,118,'#ffcf86',7,ink,6)+rep(5,i=>R(-87+i*42,-103,9,107,wood))+R(-24,-60,48,64,wood,7,ink)+E(12,-23,4,4,gold)+rep(2,i=>g(i*112-56,-42,1,R(-17,-22,34,40,n===3?gold:'#83e8fb',2,ink)+L('M0 -22V18M-17 -2H17',wood,5)))+R(53,-177,32,62,wood,3,ink)+rep(4,i=>P('M-'+(65+10*i)+' '+(-166+i*22)+'h'+(130+20*i)+'l14 31h-'+(158+20*i)+'Z',roof,ink,5))+R(-76,-177,152,13,'#ffe18c',5,ink)}
 function table(){return sh(72,16)+R(-58,-39,116,42,wood,4,ink)+R(-72,-74,144,53,'#e2944f',6,ink)+L('M-69 -47H70',wood,4)+g(10,-46,.55,R(-6,-40,12,81,wood,3,ink)+R(-28,-49,56,27,'#b1daea',3,ink),56)+R(-62,-64,40,30,snow,2,ink,2)}
 function mine(){return sh(119,24)+rep(7,i=>g((i-3)*32,-Math.sin(i*.52)*89,1.2,rock(0)))+R(-70,-104,140,112,ink,14)+L('M-68 5V-106H68V5',wood,22)+R(-95,-126,190,26,'#e29650',3,ink)+rep(6,i=>R(-37-i*5,-32+i*14,74+i*10,8,wood))+L('M-15 -40L-55 47M15 -40L55 47','#dee2f1',7)+R(38,-88,25,31,gold,5,ink)}
-function furnace(tall){return sh(113,24)+rep(4,i=>anim(E(5*i,-143-tall*99,24+i*5,24+i*5,'#cdfaff30'),'translate','0 0;'+(25+i*12)+' -'+(64+i*14)+';0 0',3+i))+R(-38,-146-99*tall,76,137+99*tall,'#80546b',7,ink,7)+rep(tall?4:1,i=>R(-47,-153-i*29,94,16,'#bc7380',4,ink))+P('M-95 0L-88 -82L-54 -137H54L88 -82L95 0Z','#ad5361',ink,7)+rep(4,i=>R(-88+i*6,-34-i*30,176-i*12,10,'#663953'))+R(-49,-87,98,99,ink,31,'#ed995b',9)+flame()}
-
-
-</script><script>const options={
+function furnace(tall){return sh(113,24)+rep(4,i=>anim(E(5*i,-143-tall*99,24+i*5,24+i*5,'#cdfaff30'),'translate','0 0;'+(25+i*12)+' -'+(64+i*14)+';0 0',3+i))+R(-38,-146-99*tall,76,137+99*tall,'#80546b',7,ink,7)+rep(tall?4:1,i=>R(-47,-153-i*29,94,16,'#bc7380',4,ink))+P('M-95 0L-88 -82L-54 -137H54L88 -82L95 0Z','#ad5361',ink,7)+rep(4,i=>R(-88+i*6,-34-i*30,176-i*12,10,'#663953'))+R(-49,-87,98,99,ink,31,'#ed995b',9)+flame()}</script><script>const options={
  gender:['Boy','Girl'],
  style:['Sweep','Curls','Bob','Top knot','Braids','Spikes','Cropped','Bald'],
  beard:['None','Goatee','Short','Full','Pointed','Forked'],
@@ -154,196 +151,19 @@ function customise(callback){
  panel(i)
  if(e.detail===0)$('#side'+i).querySelectorAll('button')[index]?.focus()
  }
-}
-
-
-</script><script>'use strict'
-const $=s=>document.querySelector(s),scene=$('#scene'),overlay=$('#overlay')
-ink='#302642';cream=snow;pixel=false
-// One row per construction project, with parallel production orders.
-const jobs=[
-['Campfire','Wood','Wood',6,'Aim at marked trees • Stop to chop • Village for upgrades'],
-['Crafting table','Wood','Wood',12,'A campfire warms the camp. Build a table to craft stone picks.'],
-['Storage shed','Wood','Stone',16,'Stone picks unlocked! Build a store to carry bigger loads.'],
-['Quarry','Stone','Wood',24,'Your packs now hold six. Shore up the quarry with timber.'],
-['Workshop','Stone','Wood',30,'Build a workshop to make stronger picks for mining.'],
-['Coal mine','Wood','Stone',36,'Reinforce the entrance with timber and stone.'],
-['Iron ore mine','Coal','Wood',36,'Fuel the workshop and build supports for the ore mine.'],
-['River wharf','Wood','Stone',42,'Build a landing so barges can carry heavy loads.'],
-['Barge','Wood','Ore',48,'Fit out a barge to move larger loads along the Severn.'],
-['Coke ovens','Coal','Stone',56,'Build stone ovens to heat coal and make coke.'],
-['Blast furnace','Coke','Stone',56,'Make coke at the ovens and build the furnace walls.'],
-['Foundry','Coke','Ore',64,'Deliver fuel and ore so the furnace can produce cast iron.'],
-['North crane','Iron','Wood',64,'Cast fittings and cut timbers for the first crane.'],
-['South crane','Wood','Iron',64,'Build a second crane to lift from both banks.'],
-['Casting yard','Iron','Iron',72,'Use the foundry to cast the five arched ribs.'],
-['Raise the bridge','Hoist','Align',5,'Stand on both rings together to secure each rib.']]
-const quiz={
-2:['River Severn • Shropshire, England','The wooded gorge had coal, iron ore and a navigable river. Why did people settle here?',['Raw materials and a route to market','There were no steep slopes'],0,'How could the river help a new settlement?'],
-7:['From mine to market','How could workers move heavy cargo down the Severn?',['Carry everything in packs','Load it onto river barges'],1,'Why might transport costs affect where a factory opens?'],
-10:['Coalbrookdale • 1709','Abraham Darby I successfully smelted iron with coke. What was coke made from?',['Iron ore','Coal'],1,'Why could a plentiful local fuel help iron production grow?'],
-12:['A new material','Coke helped make large-scale cast-iron production affordable. What could the foundry now make?',['Cast-iron bridge parts','New coal deposits'],0,'Explain how a change in fuel could change the landscape.'],
-15:['Ironbridge • 1779','Abraham Darby III oversaw the bridge construction. Why build a permanent crossing?',['To stop the river flowing','To connect communities and trade'],1,'What had to happen before a bridge could be made of iron?'],
-16:['From industry to heritage','As heavy industry declined, people preserved historic sites. How did this give the gorge a new role?',['Visitors came to explore its history','The mines filled up with new coal'],0,'How could a former industrial site support new jobs?']}
-const key='gorge.builders.v1',colors=[blue,gold],keys=new Set(),sticks=[null,null]
-let level,players,elapsed,mode='play',charge=0,flash=0,saveTime=0,fast=false
-const cap=(i=0)=>(level<3?8:level<9?10:12)+4*(players[i]?.rank||0)
-const count=()=>fast&&level!==15?Math.min(4,jobs[level][3]):jobs[level][3]
-const bankWidth=1780
-const flip=(i,x)=>i?bankWidth-x:x
-// Station feet, interaction radius is measured from the doorway.
-const places={
- Wood:[505,688,'Willow wood'], Grove:[872,1080,'Oak grove'], Rock:[728,965,'Stone outcrop'],
- Fire:[1015,758,'Campfire'], Table:[775,790,'Crafting table'], Store:[1115,1020,'Storehouse'],
- Quarry:[481,1174,'Quarry'], Shop:[825,510,'Workshop'], Coal:[335,385,'Coal mine'],
- Ore:[1043,241,'Iron mine'], Wharf:[1495,1106,'Wharf'], Boat:[1480,1390,'Barge'],
- Coke:[605,255,'Coke ovens'], Furnace:[1140,496,'Blast furnace'], Foundry:[1385,290,'Foundry'],
- West:[1470,622,'North crane'],East:[1470,897,'South crane'], Cast:[1280,767,'Casting yard']
-}
-const sites=Object.keys(places).slice(3)
-const prep=[null,['Fire','Light torch'],['Table','Craft pick'],['Store','Fit pack'],['Table','Make mallet'],['Shop','Forge pick'],['Shop','Fit drill'],['Store','Load cart'],['Wharf','Rig ropes'],['Boat','Ship fuel'],['Shop','Fit tongs'],['Furnace','Heat moulds'],['Foundry','Cast gears'],['Foundry','Cast gears'],['Shop','Make mould'],null]
-const rings=[[1460,625],[1460,895],[1290,765],[1440,690],[1440,840]]
-const clamp=(x,a,b)=>Math.max(a,Math.min(b,x))
-function route(i){
- const type=jobs[level][i+1],p=players[i]
- if(level===15)return []
- let source=type==='Stone'?(level>=4?'Quarry':'Rock'):type==='Wood'?(level>=3&&level%2?'Grove':'Wood'):type==='Iron'?'Ore':type==='Coke'?'Coal':type
- let steps=[[source,({Wood:'Chop timber',Stone:'Cut stone',Coal:'Mine coal',Ore:'Mine ore',Iron:'Mine ore',Coke:'Mine coal'})[type]]]
- if(type==='Iron')steps.push(['Furnace','Smelt ore'],['Foundry','Cast iron'])
- if(type==='Coke')steps.push(['Coke','Bake coal'])
- if(level===14)steps.push(['Shop','Shape a rib'])
- steps.push([sites[level],'Build '+jobs[level][0].toLowerCase()])
- return steps
-}
-function goal(i){
- const extra=villageGoal(i);if(extra)return extra
- const p=players[i],type=jobs[level][i+1]
- if(level<15&&p.done>=count()){
- const site=level>=3?'Store':level>=1?'Fire':'Wood'
- const [x,y,title]=places[site]
- return {x:flip(i,x),y,type,site,title,action:'Boost partner',help:true}
- }
- if(level===15){
- const j=(p.done+i)%5,[x,y]=rings[j]
- return {x:flip(i,x),y,type,action:['Hoist','Hoist','Attach','Align','Align'][j]+' rib '+(p.done+1),site:'Crane',lift:true}
- }
- const steps=route(i),first=!p.prepared&&prep[level],idx=p.stage||0
- const [site,action]=first||steps[idx], [x,y,title]=places[site]
- const t={x:flip(i,x),y,type,site,action,title,setup:!!first,deliver:!first&&idx===steps.length-1,harvest:!first&&!idx};return t.harvest&&type==='Wood'?woodGoal(i,t):t
-}
-function resetTrip(p){
- p.stage=0;p.prepared=false;p.active=p.walk=false;p.work=0;p.notice='';p.pop=0;p.boost=0;p.cool=0
-}
-function position(i,p){
- p.x=flip(i,760);p.y=690;p.facing=i?'right':'left';p.cameraX=p.x;p.cameraY=p.y;p.stride=0;p.version=2
- resetTrip(p)
- if(level<15&&p.load>0){p.prepared=true;p.stage=p.load>=cap(i)||p.load+p.done>=count()?1:0}
-}
-function fresh(){level=elapsed=charge=flash=0;players=[0,1].map(i=>{const p={done:0,load:0};position(i,p);return p});initPeople();mode='play';draw()}
-function save(){remember();try{localStorage.setItem(key,JSON.stringify({level,players,elapsed,fast,looks,slots,stage:mode}))}catch{}}
-function stop(){keys.clear();sticks.fill(null);document.querySelectorAll('.knob').forEach(k=>k.removeAttribute('transform'))}
+}</script><script>function stop(){keys.clear();sticks.fill(null);document.querySelectorAll('.knob').forEach(k=>k.removeAttribute('transform'))}
 function modal(title,body,buttons,label='IRONBRIDGE  /  GORGE BUILDERS'){
  document.querySelectorAll('aside').forEach(el=>el.hidden=true)
  stop();scene.pauseAnimations();scene.classList.add('paused');overlay.hidden=false
  $('section').innerHTML='<small>'+label+'</small><h1>'+title+'</h1>'+body+'<div id="feedback"></div>'+buttons.map(([s],i)=>'<button data-id="'+i+'">'+s+'</button>').join('')
  $('section').querySelectorAll('button').forEach((b,i)=>b.onclick=buttons[i][1])
 }
-function play(){overlay.hidden=true;mode='play';scene.unpauseAnimations();scene.classList.remove('paused');save()}
-function pause(){
- if(mode!=='play')return
- mode='pause';modal('Gorge Builders','<p>Steer with the two sticks or WASD and arrow keys. Aim towards several trees and stop to cut them together. Follow the arrow to process and deliver your load. Need shows how much more to gather.</p><p>Open Village for errands, bigger packs and your own cottage. After the barge, build a ferry to visit your partner. Return home to continue the project.</p><p>Project '+(level+1)+' of 16 • '+jobs[level][0]+'</p>',[['Resume',play],['Edit builders',editBuilders],['New game',()=>modal('Start again?','<p>This replaces your saved settlement.</p>',[['Keep playing',play],['Full lesson',()=>start(false)],['Quick tour',()=>start(true)]])]])
-}
-function editBuilders(){customise(()=>{draw();play()})}
-function start(short){try{localStorage.removeItem(key+'text')}catch{}fast=short;looks=defaults();fresh();players.forEach((p,i)=>applyRecord(i));customise(()=>{draw();play()})}
-function ask(){
- mode='quiz';save()
- const [title,q,opts,correct,prompt]=quiz[level]
- modal(title,'<p>'+q+'</p>',opts.map((s,i)=>[s,()=>{if(i!==correct){$('#feedback').textContent='Think about the resources and jobs in the gorge. Try again.';return}
- modal('Explain together','<p>'+prompt+'</p><p>Use “because” or “as a result” in your answer.</p>',[[level===16?'See the bridge':'Continue building',()=>level===16?finish():play()]],'DISCOVERY  /  '+title.toUpperCase())}]),'HISTORY QUEST  •  DISCUSS AND CHOOSE')
-}
-function finish(){
- mode='won';save();overlay.hidden=true;scene.unpauseAnimations();scene.classList.remove('paused');draw()
-}
 function journal(){
- modal('Our changing gorge','<p>The bridge was completed in 1779 and opened in 1781. Explain how resources, river trade, coke, the bridge and preservation changed the gorge.</p><textarea placeholder="First… Because… In 1709… As a result… Later…"></textarea>',[['Save writing',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('textarea').value],{type:'text/plain'}));a.download='Our-changing-gorge.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}],['View bridge',finish],['New game',()=>{start(false)}]],'CLASS JOURNAL  /  WRITE IN TIME ORDER')
+ modal('Our changing gorge','<p>The bridge was completed in 1779 and opened in 1781. Explain how resources, river trade, coke, the bridge and preservation changed the gorge.</p><textarea placeholder="First… Because… In 1709… As a result… Later…"></textarea>',[['Save writing',()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('textarea').value],{type:'text/plain'}));a.download='Our-changing-gorge.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}],['Return to town',play],['Chapters',()=>choose(true)]],'CLASS JOURNAL  /  WRITE IN TIME ORDER')
  try{$('textarea').value=localStorage.getItem(key+'text')||'';$('textarea').oninput=e=>{try{localStorage.setItem(key+'text',e.target.value)}catch{}}}catch{}
 }
-function next(){
- document.querySelectorAll("aside").forEach(el=>el.hidden=true)
- level++;charge=0;flash=3;players.forEach((p,i)=>{p.done=p.load=0;p.coins+=2;resetTrip(p);if(level>=15){if(p.visiting||p.sailing)position(i,p);p.task=null;p.visiting=false;p.sailing=0;p.swapped=false}});stop();draw()
- if(quiz[level])ask();else save()
-}
-function crane(){
-return R(-55,-17,110,32,ink,7)+R(-29,-139,58,137,gold,7,ink,6)+rep(3,i=>P('M-20 '+(-20-i*37)+'l41 -26h-41Z',wood))+R(-58,-157,235,24,gold,7,ink,6)+L('M-42 -158L0 -184L154 -158',ink,6)+L('M145 -133V-41',ink,4)+anim(R(113,-50,65,23,red,6,ink),'translate','0 0;0 15;0 0',2)+E(0,-144,22,22,wood,ink)}
 function boat(){return anim(P('M0 -106Q74 -50 42 102H-42Q-74 -50 0 -106Z',wood,ink,6)+R(-32,-55,64,140,'#703e3a',10,ink)+g(0,3,.68,rock(1))+g(0,62,.61,logs())+L('M0 -94V-29',snow,5)+P('M0 -94L41 -56H0Z',red),'translate','0 0;0 46;0 0',7)}
-function landscapeBank(i){
- seed=909+i*314
- const night=level>=9&&level<15
- ;[grass,shade,leaf,light,deep,water]=night?['#42577a','#344361','#2f8986','#7db286','#204164','#246391']:['#a2da69','#78bb56','#43be68','#aee95b','#248760','#32c3d7']
- let a=R(-600,-600,3000,2900,grass),x0=flip(i,1600)
- const put=(x,y,s,z,r)=>a+=g(flip(i,x),y,s,z,r)
- const mirror=b=>i?'<g transform="translate(1780 0) scale(-1 1)">'+b+'</g>':b
- const road=night?'#947367':'#f2ca82'
- a+=rep(140,j=>E(rand()*2200-210,rand()*2010-210,35+rand()*85,25+rand()*35,j%2?'#fff1':'#215e4110'))
- let river='M1800 -500V-50Q1700 310 1785 674T1803 1288L1750 2200'
- a+=mirror(L(river,shade,484)+L(river,'#f4d18a',446)+L(river,'#99fff4',403)+L(river,water,379)+L(river,'#1182b655',300)+L(river,'#175d9d33',199))
- for(let k=0;k<16;k++)put(1700,130*k-200,1,anim(rep(6,j=>L('M'+Math.floor(rand()*180-60)+' '+j*18+'q10 -6 21 0t24 0','#cbffff88',4)),'translate','0 0;0 104',3.5))
- let roads=['M317 380 Q530 578 505 688T481 1174Q705 1320 872 1080T1115 1020L1495 1106L1480 1390','M335 385L605 255L1043 241L1385 290Q1510 357 1470 622L1470 897L1495 1106','M505 688Q659 655 775 790T1015 758L1280 767L1470 622M1280 767L1470 897','M481 1174L728 965Q847 879 775 790L825 510L1140 496L1385 290M605 255L825 510M1043 241L1140 496L1015 758L1115 1020M728 965L872 1080']
- a+=mirror('<g stroke-linecap="round">'+roads.map(d=>L(d,shade,98)).join('')+roads.map(d=>L(d,road,85)+L(d,'#ffffff45',5,'stroke-dasharray="9 34"')).join('')+'</g>')
- a+=rep(920,j=>g(rand()*1930-100,rand()*1800-130,.5+rand()*.6,j%5?L('M-3 1l-5 -7M0 2l3 -10',night?'#a1d7d144':'#528b364d',3):E(0,0,5,3,'#fff5')))
- const grove=tree()
- let defs='<defs><g id="tree'+i+'">'+grove+'</g></defs>',oak='<use href="#tree'+i+'"/>'
- a+=defs
- for(let j=0;j<24;j++){
- put(j*75-185,30+rand()*86,1+rand()*.5,oak)
- put(j*75-185,1640+rand()*80,1+rand()*.5,oak)
- put(rand()*155-47,j*85-145,1+rand()*.6,j%4?oak:rock())
- }
- for(const [x,y] of [[203,677],[360,900],[1150,1329],[717,1430],[930,1373],[273,1348],[1299,534],[661,484],[941,398],[1000,611],[1243,990],[587,1028],[260,535],[1357,1288],[1280,110]]) {
-  put(x-58,y-21,.86,oak);put(x+30,y-40,1.07,oak);put(x,y+27,1.15,oak)
- }
- for(let j=0;j<50;j++){
- let x=185+rand()*1310,y=180+rand()*1280
- put(x,y,.6+rand()*.5,rep(4,k=>g(k*12,Math.sin(k*17)*10,1,rep(5,m=>E(Math.cos(m*1.256)*5,Math.sin(m*1.256)*5,4,4,j%2?'#ff8a73':snow))+E(0,0,4,4,gold))))
- }
- const sign=(x,y,title)=>put(x,y,1,R(-4,-26,8,31,wood,2,ink,2)+R(-72,-47,144,30,'#653d32',7,'#e4ab68',3)+T(0,-25,title,16,snow))
- sign(470,803,'Willow wood');sign(1240,1200,'River Severn');sign(484,273,'Coalbrookdale')
- for(let j=0;j<24;j++)put(1567+rand()*17,73*j,.45,rock())
- const wheel=anim(E(0,0,42,42,'none',wood,9)+rep(8,k=>g(0,0,1,L('M0 0V-44',ink,5)+R(-11,-49,22,9,'#f9ad57',3,ink,2),45*k))+E(0,0,9,9,gold,ink),'rotate','0;360',8)
- const structures=[logs()+flame(),table(),home('#e5613d'),rock()+g(-70,-19,.9,rock())+g(54,3,.86,rock()),home('#3889c6')+g(81,-30,.85,wheel),mine()+g(-66,3,.7,rock(1)),mine()+g(65,7,.72,rock(2)),rep(9,j=>R(j*24-58,-57,24,117,'#dc894f',4,ink,3))+g(30,-14,.8,wheel),boat(),furnace(0),furnace(1),home('#8e5067')+g(74,0,.7,flame()),crane(),crane(),table()+R(-68,-68,128,16,red,5,ink)]
- for(const name of ['Rock']){
- const [x,y]=places[name];put(x-63,y-73,.89,name==='Rock'?rock():oak);put(x+54,y-79,1,name==='Rock'?rock():oak);put(x,y-27,1.04,name==='Rock'?rock():oak)
- }
- for(let j=0;j<=Math.min(level,14);j++){
- const [x,y,title]=places[sites[j]]
- if(j<level){
- let obj=structures[j];if(i&&[7,12,13].includes(j))obj='<g transform="scale(-1 1)">'+obj+'</g>'
- put(x,y-43,j===8?.54:.72,obj)
- put(x,y+79,1,R(-71,-19,142,27,ink,10)+T(0,1,title,16))
- }else{
- put(x,y-36,1,E(0,0,78,39,'#8a533533',snow,3)+g(-21,0,.85,logs())+L('M0 0V-112',ink,8)+anim(P('M2 -111H69L52 -90L69 -69H2Z',colors[i],ink),'scale','1 1;.81 1;1 1',2))
- }
- }
- if(level>=8)put(1640,1054,.63,boat())
- if(level===15)put(1597,770,1,rep(5,k=>R(-71,k*44-108,142,44,'#bbac9d',6,ink)))
- if(night)a+=rep(70,k=>bounce(E(rand()*1600,rand()*1550,3,3,gold)))
- return a
-}
 function stick(i){return g(i?699:101,798,.68,E(0,0,112,112,'#1c183c9e',snow,5)+rep(4,j=>g(0,0,1,P('M-14 -76L0 -93L14 -76Z',snow),90*j))+'<g class="knob">'+E(0,5,58,58,ink)+E(0,0,57,57,colors[i],snow,5)+E(-13,-17,23,12,'#ffffff80')+'</g>'+E(0,0,139,139,'transparent').replace('<ellipse','<ellipse id="joy'+i+'" style="cursor:grab"'))}
-function draw(){
- if(level===16){victory();return}
- scene.innerHTML='<defs><clipPath id="half"><rect width="800" height="900"/></clipPath><radialGradient id="glow"><stop stop-color="#ffac2b"/><stop offset="1" stop-color="#ff6822" stop-opacity="0"/></radialGradient></defs>'+
- rep(2,i=>g(800*i,0,1,'<g clip-path="url(#half)"><g id="camera'+i+'"><g id="ground'+i+'"/><g id="ribs'+i+'"/><g id="target'+i+'">'+E(0,0,68,44,'#ffdc4533',snow,5)+E(0,0,59,37,'none',gold,5)+bounce(P('M-18 -96H18L0 -74Z',gold,ink))+'</g><g id="guest'+i+'"/><g id="ferry'+i+'"/><g id="actor'+i+'"/><g id="effect'+i+'"/></g><g id="pointer'+i+'"/>'+stick(i)+'<g id="pack'+i+'"/>'+g(flipHUD(i,129),102,1,R(-111,-25,222,50,ink,20)+'<g id="badge'+i+'"/>')+g(flipHUD(i,344),102,1,'<g id="town'+i+'" style="cursor:pointer">'+R(-89,-25,178,50,colors[i],18,ink,3)+T(0,7,'Village  +',21,ink)+'</g>')+'</g>'))+
- R(797,60,6,840,ink)+R(0,0,1600,59,ink)+T(23,38,'IRONBRIDGE',24,gold,'start')+T(262,37,(level+1)+' / 16    '+jobs[level][0],22,snow,'start')+T(965,36,jobs[level][4],18,'#ffe693')+'<g id="clock"/><g id="announcement"/>'
- for(let i=0;i<2;i++){
- $('#town'+i).onclick=()=>openVillage(i);let j=$('#joy'+i)
- j.onpointerdown=e=>{if(sticks[i]||mode!=='play')return;j.setPointerCapture(e.pointerId);sticks[i]={id:e.pointerId};drag(i,e)}
- j.onpointermove=e=>drag(i,e)
- j.onlostpointercapture=j.onpointercancel=j.onpointerup=e=>{if(sticks[i]?.id===e.pointerId){sticks[i]=null;j.previousElementSibling.removeAttribute('transform')}}
- }
- paint()
-}
-const flipHUD=(i,x)=>i?800-x:x
 function drag(i,e){
  let s=sticks[i];if(s?.id!==e.pointerId)return
  let q=new DOMPoint(e.clientX,e.clientY).matrixTransform(e.currentTarget.getScreenCTM().inverse()),m=Math.max(60,Math.hypot(q.x,q.y))
@@ -358,15 +178,15 @@ function sprite(i,p,t){
  let face=builder(a,true,p.facing)
  let gear=tool()
  if(t.deliver||t.setup)gear=R(-5,-55,10,74,wood,4,ink)+R(-27,-67,54,26,'#c9e2ef',4,ink)
- if(p.load&&!p.active)gear=g(14,0,1.6,item(contents(i)))
+ if(!p.active)gear=''
  n=old
  let arm=(j)=>'<g class="arm'+j+'">'+R(-10,0,20,25,c,8,ink,3)+E(0,26,10,10,s,ink,3)+(j===1?g(7,21,.72,gear,20):'')+'</g>'
  let leg=(j)=>'<g class="leg'+j+'">'+R(-9,0,18,20,'#44557b',5,ink,3)+R(-11,12,side?28:22,13,'#864930',5,ink,3)+'</g>'
  const bag=R(-22,-19,44,37,'#a75c34',8,ink)+R(-23,-20,46,18,'#f1984d',6,ink)+R(-4,-9,8,12,gold,2,ink,2)
  return sh(47,13)+'<g class="torso">'+leg(0)+leg(1)+arm(0)+R(-27,-36,54,48,c,12,ink)+R(-26,-6,52,17,'#43557a',5,ink,3)+rep(2,j=>R(j?12:-19,-20,8,23,'#465777',3,ink,2)+E(j?16:-15,-2,3,3,gold))+(side?g(-25,-6,.85,bag):'')+arm(1)+(up?bag:'')+face+'</g>'
 }
-function pose(i,p,t){
- let e=$('#actor'+i),side=p.facing==='left'||p.facing==='right',key=p.facing+t.site+!!p.load+!!p.active
+function pose(i,p,t,view){
+ let e=$('#actor'+view+i),side=p.facing==='left'||p.facing==='right',key=p.facing+t.site+!!p.active+looks[i].style
  if(e.pose!==key){
  e.innerHTML=sprite(i,p,t);e.pose=key
  e.parts=['torso','arm0','arm1','leg0','leg1'].map(k=>e.querySelector('.'+k))
@@ -381,124 +201,6 @@ function pose(i,p,t){
  e.parts[j+3].setAttribute('transform','translate('+((j?1:-1)*(side?6:15))+' '+(3-(side?0:Math.max(0,v)*12))+') rotate('+(side?-v*50:v*8)+')')
  }
 }
-function paint(){
- if(level===16)return
- update('#clock',T(1380,37,(fast?'Tour  ':'')+Math.floor(elapsed/60)+':'+String(Math.floor(elapsed%60)).padStart(2,'0'),20))
- update('#announcement',flash>0?R(581,73,438,41,ink,20)+T(800,100,'✓  '+jobs[level-1][0]+' complete!',21,gold):'')
- players.forEach((p,i)=>{
- const t=goal(i),finished=p.done>=count(),lift=level===15,c=colors[i]
- showForest(i,t);let ferry=$('#ferry'+i);ferry.setAttribute('transform','translate('+p.x+' '+p.y+')');update('#ferry'+i,p.sailing?g(0,0,.74,boat(),90):'');let ox=400-p.cameraX,oy=466-p.cameraY
- $('#camera'+i).setAttribute('transform','translate('+ox+' '+oy+')')
- if(lift)update('#ribs'+i,rep(p.done,j=>g(flip(i,1590),687+j*42,1,R(i?-440:0,-10,440,26,'#a8382e',6,ink)+R(i?-440:0,-6,440,8,'#ff8854',4)+rep(14,k=>E((i?-1:1)*(k*30+18),0,4,4,gold)))))
- let ring=$('#target'+i)
- ring.style.display=p.sailing||p.cool&&t.help?'none':''
- ring.setAttribute('transform','translate('+t.x+' '+t.y+')')
- let dx=t.x-p.x,dy=t.y-p.y,dist=Math.hypot(dx,dy),r=Math.min(1,315/Math.max(1,Math.abs(dx)),253/Math.max(1,Math.abs(dy)))
- let marker=$('#pointer'+i)
- marker.style.display=p.sailing||p.cool&&t.help||dist<102?'none':''
- marker.setAttribute('transform','translate('+(p.x+ox+dx*r)+' '+(p.y+oy+dy*r)+')')
- let angle=Math.atan2(dy,dx)*180/Math.PI
- update('#pointer'+i,r<1?g(0,0,1,E(0,0,26,26,ink,snow,3)+P('M-11 -13L17 0L-11 13L-4 0Z',gold),Math.round(angle))+R(-52,30,104,28,ink,12)+T(0,50,Math.round(dist/10)+' m',17):'')
- pose(i,p,t)
- let effect=$('#effect'+i)
- effect.setAttribute('transform','translate('+p.x+' '+(p.y-104-(1-p.pop)*18)+')')
- update('#effect'+i,p.pop>0?R(-90,-23,180,32,ink,12)+T(0,0,p.notice,17,gold)+T(91,0,'✦',25,snow):'')
- let amount=lift&&!t.side?charge/2:p.active?p.work/duration(t):0
- dashboard(i,p,t,amount)
- })
-}
-function duration(t){return t.side?1.3:t.help?2:fast?.42:t.harvest?(level<2?1.8:level<5?1.45:level<9?1.2:.98):t.deliver?.85:1.65}
-function step(dt){
- if(mode!=='play')return
- elapsed+=dt;flash-=dt;saveTime+=dt
- if(saveTime>3){save();saveTime=0}
- players.forEach((p,i)=>{
- if(!$('#village'+i).hidden){p.walk=p.active=false;return}
- if(p.sailing){sailing(i,p,dt);return}
- let a=i?['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']:['a','d','w','s'],x=sticks[i]?.x??(keys.has(a[1])-keys.has(a[0])),y=sticks[i]?.y??(keys.has(a[3])-keys.has(a[2])),m=Math.hypot(x,y)
- p.boost=Math.max(0,(p.boost||0)-dt);p.cool=Math.max(0,(p.cool||0)-dt);p.pop=Math.max(0,p.pop-dt);p.walk=m>.13
- if(p.walk){
- p.aimX=x/m;p.aimY=y/m
- let speed=(p.boost?1.32:1)*(level>=9?310:265)*dt/Math.max(1,m)
- p.x=clamp(p.x+x*speed,bankOf(i)?253:153,bankOf(i)?1627:1527);p.y=clamp(p.y+y*speed,147,1495)
- p.facing=Math.abs(x)>Math.abs(y)?(x<0?'left':'right'):(y<0?'up':'down')
- p.stride+=dt*13*Math.min(1,m)
- }
- let ease=1-Math.exp(-10*dt)
- p.cameraX=Math.abs(p.x-p.cameraX)<.1?p.x:p.cameraX+(p.x-p.cameraX)*ease;p.cameraY=Math.abs(p.y-p.cameraY)<.1?p.y:p.cameraY+(p.y-p.cameraY)*ease
- let t=goal(i)
- p.active=Math.hypot(p.x-t.x,p.y-t.y)<72&&(!t.help||!p.cool)
- if(t.side||t.social){activity(i,t,dt);return}
- if(t.patch!==undefined){
- const hits=aim(i,p,t)
- p.active=hits.length>0&&!p.walk; if(p.active&&hits.length===1){const [u,v]=trunks[hits[0]%3],dx=t.x+u-p.x,dy=t.y+v-p.y;p.facing=Math.abs(dx)>Math.abs(dy)?(dx<0?'left':'right'):(dy<0?'up':'down')}
- if(!p.active){p.work=0;return}
- p.work+=dt*(p.boost?1.6:1)*(hits.length===1?.83:1)
- if(p.work>=duration(t)){
- let taken=hits.slice(0,Math.min(cap(i)-p.load,count()-p.done-p.load))
- taken.forEach(k=>p.trees[k]=elapsed+8)
- p.load+=taken.length;tell(p,'+'+taken.length+' timber');p.work=0
- if(p.load>=cap(i)||p.done+p.load>=count())p.stage=1
- }
- return
- }
- if(t.help){
- p.work=p.active?p.work+dt:0
- if(p.work>=2){let partner=players[1-i];partner.boost=12;partner.pop=1;partner.notice='Speed boost!';p.cool=12;p.pop=1;p.notice='Boost sent!';p.work=0}
- return
- }
- if(level===15||t.action==='Trees regrowing')return
- if(!p.active){p.work=0;return}
- if(!p.walk)p.facing=p.x<t.x?'right':'left'
- p.work+=dt*(p.boost?1.6:1)
- if(p.work>=duration(t)){
- if(t.setup){p.prepared=true;p.notice='✓ '+t.action}
- else if(t.deliver){p.done+=p.load;p.notice='+'+p.load+' delivered';p.load=0;p.stage=0}
- else if(t.harvest){
- p.load++;p.notice='+1 '+(t.site==='Coal'?'coal':t.site==='Ore'?'ore':t.type.toLowerCase())
- if(p.load>=cap(i)||p.load+p.done>=count())p.stage=1
- }else{p.stage++;p.notice='✓ '+t.action}
- p.work=0;p.pop=1
- }
- })
- if(level===15){
- charge=players.every(p=>p.active&&!p.task&&!p.sailing&&!p.visiting)?charge+dt:0
- if(charge>=2){players.forEach(p=>p.done++);charge=0}
- }
- if(players.every(p=>p.done>=count()))next()
-}
-function victory(){
- scene.innerHTML=R(0,0,1600,900,'#89deed')+E(1230,254,119,119,'#ffdf77')+
- rep(13,i=>E(i*151,535,235,104+145*Math.sin(i*1.4)**2,i%2?'#52ba81':'#8acc74'))+
- rep(14,i=>g(i*123,565,.54,home(i%2?red:wood)))+R(0,570,1600,330,'#3bc0d9')+
- rep(43,i=>anim(R(rand()*1590,590+rand()*310,20+rand()*134,6,'#fff6',3),'translate','0 0;60 0;0 0',5))+
- rep(2,i=>R(i*1270,388,330,240,'#d7af86',7,ink,9)+rep(7,j=>R(i*1270,400+j*32,330,4,wood)))+
- rep(3,i=>L('M320 '+(607+i*18)+'Q800 '+(119+i*20)+' 1280 '+(607+i*18),'#802e32',13))+
- rep(25,i=>{let u=i/24,y=607-976*u*(1-u);return L('M'+(320+960*u)+' 350V'+y,'#94352e',9)})+
- R(0,333,1600,27,'#af412a',3,ink)+L('M0 291H1600','#7d302c',9)+rep(66,j=>R(j*25,291,6,46,'#7d302c'))+
- g(194,329,1,hero(0,blue))+g(1406,329,1,hero(1,gold))+
- R(306,46,988,153,ink,39)+T(800,113,'You built the Iron Bridge!',55,gold)+T(800,162,'River Severn   •   Completed 1779   •   Opened 1781',30)+
- '<g id="write" style="cursor:pointer">'+R(556,729,488,87,gold,35,ink,6)+T(800,784,'Write our story  →',35,ink)+'</g>'
- $('#write').onclick=journal
-}
-$('#pause').onclick=()=>mode==='won'?journal():pause()
-function fullscreen(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>{})}
-$('#full').onclick=fullscreen
-onkeydown=e=>{if(e.target.tagName==='TEXTAREA')return
- if(e.target.tagName==='SELECT')return
- let k=e.key.length===1?e.key.toLowerCase():e.key
- if(k==='f'&&!e.repeat)fullscreen()
- if(k==='Escape'){if(mode==='play')pause()}
- if(mode==='play'&&['a','s','w','d','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(k)){keys.add(k);e.preventDefault()}}
-onkeyup=e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key)
-onblur=()=>{stop();if(mode==='play')save()}
-window.addEventListener('pagehide',()=>{if(mode==='play')save()})
-document.onvisibilitychange=()=>{if(document.hidden)stop()}
-window.render_game_to_text=()=>JSON.stringify({mode,looks,ready,level,elapsed,fast,charge,project:jobs[level]?.[0],capacity:players.map((_,i)=>cap(i)),coordinates:'world 1780x1600 per bank, positive right/down',players:players.map((p,i)=>({...p,stick:!!sticks[i],target:level<16?goal(i):null}))})
-window.advanceTime=ms=>{while(ms>0&&mode==='play'){step(Math.min(ms,40)/1000);ms-=40}paint()}
-let last=performance.now()
-function frame(now){let dt=Math.min(.08,(now-last)/1000);last=now;if(mode==='play'){step(dt);paint()}requestAnimationFrame(frame)}
-// Player records are separate from the shared settlement.
 const profileKey='gorge.builders.profiles.v1'
 const aliases=['Otter','Finch','Badger','Robin','Fox','Hare','Owl','Wren','Pine','Beech','Hazel','Ash','Oak','Willow','Birch','Elm','Reed','Fern','Ivy','Holly','Maple','Rose','Poppy','Clover','Apple','Pear','Plum','Cherry','Acorn','Thistle','Rowan','Moss']
 let profiles={},slots=[0,1],storageOK=true
@@ -532,7 +234,7 @@ function chooseProfile(i){
  let id=Number(select.value)
  if(id===slots[1-i])return
  slots[i]=id;applyRecord(i)
- if(players[i].load>=cap(i)&&players[i].stage===0)players[i].stage=1
+ 
  panel(0);panel(1)
  }
  $('#side'+i+' header').append(select)
@@ -556,222 +258,584 @@ function transfer(i,load){
  };input.click()
  }
 }
-const bays=[[595,903,'Cottage'],[945,890,'Market'],[1240,1150,'Boatwright'],[1480,1390,'Landing'],[690,579,'Shepherd'],[580,535,'Lamb'],[1350,1010,'Boatman'],[445,1090,'Quarryman'],[907,321,'Ironworker']]
-const errands=[
- [4,'Nell • Shepherd','My lamb wandered off. Find it near the woodland fence.',5,'Find the lamb',0],
- [6,'Tom • Boatman','The river carries bulky stone. Ask the quarryman to send a load.',7,'Order stone',4],
- [8,'Meg • Ironworker','We heat coal to make coke for the furnace. Check the ovens for me.',-1,'Check ovens',10]
-]
-function bankOf(i){return players[i].visiting?1-i:i}
-function villageGoal(i){
- const p=players[i],a=p.task
- let id,title,action
- if(a==='home'){id=0;action='Raise cottage'}
- if(a==='boat'){id=2;action='Build ferry'}
- if(a==='visit'||a==='return'){id=3;action='Board ferry'}
- if(a==='pack'){id=1;action='Fit larger pack'}
- if(a==='rest'){id=0;action='Rest at home'}
- if(a==='quest'){
- const [who,name,story,dest,verb]=errands[p.quest]
- id=p.part===1?dest:who;action=p.part===1?verb:p.part===2?'Claim reward':'Meet '+name.split(' ')[0]
- }
- if(p.visiting&&a!=='return'){
- const friend=players[1-i]
- if(!friend.visiting)return {x:friend.x,y:friend.y,action:'Meet '+aliases[slots[1-i]],type:'Visit',site:'Visit',social:true,title:'Friend'}
- id=0;action='Visit cottage'
- }
- if(id===undefined)return null
- const [x,y,place]=id===-1?places.Coke:bays[id]
- return {x:flip(bankOf(i),x),y,action,title:place,site:place,type:'Village',side:true}
-}
-function tell(p,str){p.notice=str;p.pop=1.8}
-function activity(i,t,dt){
- const p=players[i]
- if(t.social){if(p.active&&!p.met){p.met=true;tell(p,'Together!');p.boost=18;players[1-i].boost=18;tell(players[1-i],'Together!')}return}
- if(!p.active){p.work=0;return}
- p.work+=dt
- if(p.work<1.3)return
- p.work=0
- if(p.task==='quest'){
- const q=errands[p.quest]
- if(!p.part){p.part=1;openVillage(i,q[2]);return}
- if(p.part===1){p.part=2;tell(p,'Return to '+q[1].split(' ')[0]);return}
- p.quest++;p.part=0;p.coins+=5;tell(p,'+5 coins')
- }else if(p.task==='pack'){if(p.coins>=price(i)&&p.rank<4){p.coins-=price(i);p.rank++;tell(p,'Pack +4 slots')}}
- else if(p.task==='home'){p.coins-=4;p.house=true;tell(p,'Home built!')}
- else if(p.task==='rest'){p.boost=45;tell(p,'Rested • 45s')}
- else if(p.task==='boat'){p.coins-=6;p.ferry=true;tell(p,'Ferry ready!')}
- else if(p.task==='visit'||p.task==='return'){p.sailing=3;p.walk=false;tell(p,'Crossing…')}
- p.task=null;refreshBank(i);if(players[1-i].visiting)refreshBank(1-i);save()
-}
-const price=i=>3+players[i].rank*2
-function openVillage(i,story=''){
- if(mode!=='play')return
- const p=players[i],box=$('#village'+i)
- if(p.sailing)return
- if(!box.hidden&&!story){box.hidden=true;return}
- box.hidden=false;sticks[i]=null;$('#joy'+i).previousElementSibling.removeAttribute('transform')
- const row=(action,name,info,enabled=true)=>'<button data-task="'+action+'" '+(enabled?'':'disabled')+'><b>'+name+'</b><span>'+info+'</span></button>'
- const q=errands[p.quest]
- const order=level===15?'Raised '+p.done+' of 5 ribs':jobs[level][i+1]+' order · '+p.done+' delivered · '+p.load+' in pack · '+Math.max(0,count()-p.load-p.done)+' to gather'
- box.innerHTML='<div><strong>'+aliases[slots[i]]+' · '+p.coins+' coins</strong><button data-task="close">×</button></div><small>'+order+'</small><p>'+(story|| (p.visiting?'Explore the other bank and walk to your partner.':'Earn 2 coins per project and 5 per errand. Pick a route and follow the ring.'))+'</p>'+
- (p.visiting?row('return','Take ferry home','Return to your project'):
- row('main','Bridge project',jobs[level][0])+
- row('pack','Pack  '+cap(i)+' → '+(p.rank===4?'MAX':cap(i)+4),p.rank===4?'Fully upgraded':price(i)+' coins • Market',p.rank<4&&p.coins>=price(i))+
- (p.house?row('rest','Rest at home','45s speed boost'):row('home','Build cottage','4 coins',p.coins>=4))+
- (p.ferry?row('visit','Visit partner',players[1-i].visiting?'Partner is here':'Walk to the landing',!players[1-i].visiting&&!players[1-i].sailing):row('boat','Build ferry',level<9?'Unlock after barge':'6 coins',level>=9&&p.coins>=6))+
- (q?row('quest',q[1],level<q[5]?'Project '+(q[5]+1):p.part===1?q[4]:p.part===2?'Return for reward':'Errand • +5 coins',level>=q[5]):row('done','All errands complete','✓',false)))+
- '<small>'+(storageOK?'Saved on this board • '+aliases[slots[i]]:'Storage unavailable • export your builder')+'</small>'
- box.onclick=e=>{
- const b=e.target.closest('button');if(!b||b.disabled)return
- const a=b.dataset.task;box.hidden=true
- if(a==='close')return
- if(a==='visit'&&(players[1-i].visiting||players[1-i].sailing||players[1-i].task==='visit')){tell(p,'Partner en route');return}
- p.task=a==='main'?null:a;p.work=0;save()
- }
-}
-function initVillage(){
- for(let i=0;i<2;i++){
- const box=document.createElement('aside');box.id='village'+i;box.hidden=true;$('main').append(box)
- }
-}
-function initPeople(){
- players.forEach((p,i)=>{
- p.rank??=0;p.coins??=0;p.quest??=0;p.part??=0;p.trees??={};p.slot??=i
- p.aimX??=i?1:-1;p.aimY??=0
- })
-}
 function sheep(){
  return sh(27,8)+rep(2,j=>R(-16+j*25,-19,8,19,ink,4))+E(0,-25,30,19,snow,ink,3)+rep(5,j=>E(-22+11*j,-37-Math.sin(j*.8)*7,10,9,snow))+E(21,-28,14,15,'#52415a',ink,3)+E(18,-30,3,4,snow)+E(31,-29,3,3,snow)+E(10,-38,8,5,ink)
+}</script><script>'use strict'
+const $=s=>document.querySelector(s),scene=$('#scene'),overlay=$('#overlay'),colors=[blue,gold],sticks=[null,null],keys=new Set()
+const key='gorge.chapters.v2',clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
+ink='#28233a';cream=snow;pixel=false;n=0;grass='#99ce64';leaf='#46a853';light='#cde75d';deep='#176248';shade='#72ac54'
+let players=[],mode='create',w,objects=[],folk=[],fast=false,dirty=true,saveTimer=0,elapsed=0
+const chapters=[
+ ['Farms by the Severn','Before the iron boom','Shropshire, England. Grow wheat, shear sheep and turn grain into bread. Trade your surplus and build a boat. Other trades already existed here too.'],
+ ['The age of iron','1709 – 1781','In 1709 Abraham Darby I used coke to smelt iron at Coalbrookdale. Prepare fuel, cast iron goods and help his grandson Abraham Darby III build the Iron Bridge.'],
+ ['A living museum','Today','As heavy industry declined, preserving the furnaces and bridge gave the gorge a new role. Open a museum, welcome visitors and spend ticket income on conservation.']
+]
+const plans=[
+ [['Sow wheat','Field',4],['Reap wheat','Wheat',8],['Shear sheep','Wool',4],['Grind flour','Flour',4],['Bake bread','Bread',4],['Sell at market','Trade',2],['Launch the boat','Boat',1],['Land on the east bank','Cross',1]],
+ [['Build a river boat','Boat',1],['Craft stone picks','Pick',1],['Fire the coke oven','Coke',6],['Smelt cast iron','Iron',6],['Cast cooking pots','Pots',2],['Ship pots downriver','Ship',1],['Cast five ribs','Rib',5],['Raise the arch','Bridge',1],['Walk over the bridge','Walk',1]],
+ [['Restore the foundry','Museum',1],['Open the ticket office','Office',1],['Welcome visitors','Tickets',6],['Lead museum tours','Tour',3],['Care for the bridge','Repair',2],['Open the riverside café','Cafe',1],['Serve lunches','Lunch',3],['Finish the heritage trail','Trail',1]]
+]
+const spec={
+ Field:['Wheat field','Sow wheat',{},{}],Wheat:['Golden wheat','Reap wheat',{}, {Wheat:2}],
+ Wool:['Sheep','Shear wool',{}, {Wool:2}],Flour:['Watermill','Mill grain',{Wheat:2},{Flour:1}],Bread:['Bakehouse','Bake bread',{Flour:1},{Bread:1}],
+ Trade:['Market','Sell produce',{Bread:2,Wool:2},{}],Boat:['Boat yard','Build boat',{Wood:6},{}],Cross:['Landing','Sail across',{},{}],
+ Pick:['Workshop','Make picks',{Wood:3,Stone:3},{}],Coke:['Coke oven','Bake coal',{Coal:2},{Coke:2}],Iron:['Blast furnace','Smelt iron',{Coke:1,Ore:1},{Iron:1}],
+ Pots:['Foundry','Cast pots',{Iron:1},{Pots:1}],Ship:['Wharf','Ship pots',{Pots:2},{}],Rib:['Rib mould','Cast rib',{Iron:1},{Rib:1}],
+ Bridge:['Bridge works','Build bridge',{Stone:6,Rib:5,Wood:4},{}],Walk:['Iron Bridge','Cross on foot',{},{}],
+ Museum:['Old foundry','Restore museum',{Wood:4,Stone:4},{}],Office:['Ticket office','Open office',{Wood:3},{}],
+ Tickets:['Ticket office','Admit group',{}, {Guests:2,Funds:6}],Tour:['Museum','Guide visitors',{Guests:2},{Funds:4}],
+ Repair:['Iron Bridge','Conserve iron',{Funds:6,Stone:2},{}],Cafe:['Riverside café','Open café',{Funds:8},{}],
+ Lunch:['Riverside café','Serve lunch',{Bread:1},{Funds:3}],Trail:['Trail sign','Open trail',{Funds:8,Wood:3},{}],
+ Wood:['Oak','Chop wood',{}, {Wood:1}],Stone:['Stone','Quarry stone',{}, {Stone:2}],Coal:['Coal','Mine coal',{}, {Coal:2}],Ore:['Iron ore','Mine ore',{}, {Ore:2}],
+ House:['Cottage plot','Build home',{Wood:3},{}],Rest:['Cottage','Rest',{},{}],Well:['Well','Drink water',{},{}],
+ Market:['Market','Sell a load',{},{}],Fence:['Fence','Mend fence',{Wood:1},{}],Cart:['Handcart','Unload packs',{},{}],
+ NPC:['Neighbour','Talk',{},{}],Duck:['Duck','Feed duck',{Wheat:1},{}],Fire:['Campfire','Warm hands',{},{}],Store:['Granary','Unload packs',{},{}]
 }
-function props(i){
- let a=''
- const put=(x,y,s,z)=>a+=g(flip(i,x),y,s,z)
- const fence=rep(5,j=>R(j*36,-42,10,46,'#ad603a',3,ink,2))+R(-7,-34,169,12,'#f7bd70',4,ink,2)+R(-7,-15,169,10,'#e39b53',4,ink,2)
- const cart=R(-43,-52,86,36,wood,5,ink)+rep(3,j=>R(-38,-46+j*10,76,5,'#e69b54'))+rep(2,j=>E(-28+j*56,-11,14,14,'#503844',ink)+E(-28+j*56,-11,6,6,gold))
- for(const [x,y] of [[480,515],[260,1290],[1065,1320],[1160,370],[222,795]])put(x,y,.85,fence)
- for(const [x,y] of [[898,724],[374,1230],[1210,349],[1377,1263]])put(x,y,.92,cart)
- for(const [x,y] of [[1300,680],[776,1280],[209,596],[997,1192]])put(x,y,.76,rep(4,j=>g(j*30,0,1,E(0,0,17,14,shade)+P('M0 0q-34 -17 -6 -25l6 18q18 -41 23 -11Z','#36a766',ink,2)+E(-5,-3,8,6,red))))
- put(580,515,.87,anim(sheep(),'translate','0 0;28 -7;0 0',5))
- put(347,800,.72,anim(sheep(),'translate','0 0;-34 12;0 0',6))
- for(let j=0;j<4;j++)put(1650,720+j*165,.87,anim(E(0,0,24,12,snow,ink,2)+E(-15,-12,11,11,'#2f9172',ink,2)+E(-19,-14,2,2,snow)+E(-30,-9,7,3,gold)+E(5,-3,14,8,'#c99a58'),'translate','0 0;30 65;0 0',6+j))
- for(let [x,y] of [[849,620],[703,1124],[1250,898]])put(x,y,.8,anim(rep(2,j=>E(j?9:-9,0,9,13,j?gold:'#ff9240',ink,2))+R(-2,-9,4,20,ink,2),'translate','0 0;30 -40;65 6;0 0',6))
- for(const j of [4,6,7,8]){
- const [x,y,name]=bays[j]
- put(x,y-19,.64,bounce(builder({gender:j%2,style:j-3,skin:j-4,clothes:j-4,hair:j-3,beard:j===6?3:0},true)+R(-49,-103,98,12,wood,5,ink)+R(-31,-127,62,28,wood,6,ink)))
- put(x,y+26,1,R(-61,-20,122,28,ink,12)+T(0,0,name,16,gold))
+const cap=i=>8+players[i].rank*4+(w.ch?4:0)
+const sum=a=>Object.values(a).reduce((a,b)=>a+b,0)
+const qty=k=>(w.store[k]||0)+players.reduce((a,p)=>a+(p.bag[k]||0),0)
+const need=k=>Object.entries(spec[k][2]).find(([m,v])=>qty(m)<v)?.[0]
+const route=()=>plans[w.ch].find(([_,k,num])=>(w.done[k]||0)<num)
+const built=k=>!!w.done[k]
+function stash(p){for(let [k,v] of Object.entries(p.bag))w.store[k]=(w.store[k]||0)+v;p.bag={}}
+function spend(recipe){players.forEach(stash);for(let [k,v] of Object.entries(recipe))w.store[k]-=v}
+function save(){remember();try{localStorage.setItem(key,JSON.stringify({players,w,looks,slots,fast,elapsed,folk}))}catch{storageOK=false}}
+function start(ch=0,short=false){
+ if(ch===false)ch=0
+ fast=short;elapsed=0
+ w={ch:+ch,done:{},store:{},timers:{},homes:[false,false],period:0,answered:false,quest:{},crossed:false}
+ if(ch===2){Object.assign(w.done,{Bridge:1,Pick:1,Boat:1});w.store.Bread=3}
+ players=[0,1].map(i=>({x:530+i*155,y:682,cameraX:530+i*155,cameraY:682,facing:'down',stride:0,bag:{},coins:0,rank:0,slot:slots[i],work:0,boost:0,pop:0,aimX:0,aimY:-1}))
+ players.forEach((p,i)=>applyRecord(i))
+ layout();folk=people();draw()
+}
+function layout(){
+ objects=[]
+ function add(kind,x,y,r=36,sy=r){objects.push({kind,x,y,r,sy,id:objects.length})}
+ for(let [x,y] of [[250,440],[940,410],[265,850],[912,1070],[540,1260],[2160,425],[1600,1050],[2040,1200],[488,210],[1880,210],[187,1250],[1440,270],[2230,760]]){
+ for(let [dx,dy] of [[-54,-36],[0,-73],[58,-20]])add('Wood',x+dx,y+dy,25)
  }
- put(948,875,.69,R(-67,-68,134,68,wood,6,ink)+R(-61,-127,122,75,'#763d34',3,ink)+rep(7,j=>R(-77+j*22,-137,22,46,j%2?snow:red,6,ink,2))+rep(6,j=>E(-49+j*19,-73,12,12,j%2?gold:'#82cc54',ink,2))+T(0,-24,'MARKET',20,snow))
- put(1240,1115,.86,table()+g(-36,-57,.7,logs()))
+ for(let [x,y] of [[155,620],[430,1030],[972,240],[2020,655]])add('Stone',x,y,37,26)
+ if(w.ch)for(let [k,x,y] of [['Coal',328,243],['Coal',865,1220],['Coal',1740,420],['Ore',1480,480],['Ore',1790,1140],['Ore',2150,920]])add(k,x,y,42,27)
+ for(let x of [410,555,700,845])add('Field',x,515,51,30)
+ for(let [k,x,y,r,h] of [
+ ['Flour',970,661,71,45],['Bread',730,864,63,34],['Trade',426,815,66,32],['Boat',1054,906,54,33],['Boat',1346,906,54,33],
+ ['Store',700,289,57,38],['Cart',811,667,32,19],['Well',316,682,32,23],['Fire',581,841,26,18],
+ ['House',290,1107,56,33],['House',643,1086,56,33],['Fence',380,355,72,13],['Fence',677,1187,71,14],
+ ['Fence',2006,386,71,14],['Well',1850,921,30,25],['Cart',1564,625,38,19],['Fire',1990,820,29,16]
+ ])add(k,x,y,r,h)
+ if(w.ch)for(const row of [['Pick',600,358,55,25],['Coke',810,329,57,36],['Iron',1620,340,62,43],['Pots',1790,681,66,40],['Rib',1503,802,54,29],['Ship',1410,1150,55,27],['Bridge',1020,508,41,23]])add(...row)
+ if(w.ch===2){add('Office',937,819,49,27);add('Cafe',1646,899,58,29);add('Trail',1384,536,25,16)}
+ objects.filter(o=>o.kind==='House').forEach((o,i)=>o.owner=i)
+}
+function type(o){
+ let k=o.kind
+ if(k==='Field')return !w.timers[o.id]?'Field':'Wheat'
+ if(k==='House'&&w.homes[o.owner])return 'Rest'
+ if(k==='Boat'&&built('Boat'))return 'Cross'
+ if(k==='Trade'&&w.ch!==0)return 'Market'
+ if(k==='Bridge'&&built('Bridge'))return w.ch===2?'Repair':'Walk'
+ if(w.ch===2){
+ if(k==='Pots')return built('Museum')?'Tour':'Museum'
+ if(k==='Office'&&built('Office'))return 'Tickets'
+ if(k==='Cafe'&&built('Cafe'))return 'Lunch'
+ }
+ return k
+}
+function live(o){return !['Wood','Coal','Ore','Stone'].includes(o.kind)||!(w.timers[o.id]>elapsed)}
+const east=p=>p.x>1200
+function blocked(x,y,self){
+ if(x<75||x>2325||y<146||y>1350)return true
+ if(x>1100&&x<1300&&(!built('Bridge')||Math.abs(y-600)>45))return true
+ for(const o of objects){
+ if(!live(o))continue
+ if(((x-o.x)/(o.r+16))**2+((y-o.y)/(o.sy+14))**2<1)return true
+ }
+ return players.some(p=>p!==self&&!p.sail&&Math.hypot(x-p.x,y-p.y)<36)
+}
+function move(p,x,y){
+ if(!blocked(p.x+x,p.y,p))p.x+=x
+ if(!blocked(p.x,p.y+y,p))p.y+=y
+}
+function people(){
+ const paths=[
+ ['Nell','NPC',[[334,584,'Tending sheep'],[465,620,'Checking crops'],[479,718,'Trading'],[341,765,'Going home']]],
+ ['Tom','NPC',[[825,756,'Loading'],[1001,814,'Mooring'],[931,940,'Fishing'],[838,899,'Resting']]],
+ ['Meg','NPC',[[1730,572,'Inspecting'],[1840,550,'Working'],[1886,726,'Trading'],[1712,786,'Resting']]],
+ ['Lamb','Wool',[[279,525,'Grazing'],[371,594,'Walking'],[201,550,'Resting']]],
+ ['Ewe','Wool',[[552,963,'Grazing'],[674,957,'Resting'],[451,938,'Grazing']]],
+ ['Mallard','Duck',[[1085,1054,'Swimming'],[1092,1208,'Diving'],[1084,1157,'Preening']]]
+ ]
+ if(w.ch===2){
+ paths[1][2]=[[818,752,'Guiding'],[861,839,'Serving'],[896,941,'Checking maps'],[805,943,'On break']]
+ paths[2][2]=[[1682,573,'Welcoming'],[1840,550,'Conserving'],[1886,758,'Teaching'],[1698,782,'On break']]
+ paths.push(['Visitor','NPC',[[940,753,'Waiting'],[866,683,'Map reading'],[867,597,'Walking'],[1061,596,'Photographing'],[1234,596,'Crossing'],[1390,596,'Sightseeing'],[1670,606,'Museum tour'],[1390,596,'Returning'],[1060,596,'Crossing'],[867,598,'Walking'],[866,700,'Returning']]])
+ }
+ return paths.map(([name,kind,path],j)=>({name,kind,path,id:500+j,r:19,x:path[0][0],y:path[0][1],index:0,wait:3+j,state:path[0][2]}))
+}
+function routines(dt){
+ for(const f of folk){
+ if(players.some(p=>p.focus===f.id&&p.work))continue
+ if(f.name==='Visitor'&&f.index===0&&!qty('Guests')){f.state='Waiting';continue}
+ if(f.wait>0){f.wait-=dt;continue}
+ const next=(f.index+1)%f.path.length,[x,y,label]=f.path[next],d=Math.hypot(x-f.x,y-f.y)
+ if(d<4){f.index=next;f.state=label;f.wait=f.name==='Visitor'?1.8:6+f.id%5;continue}
+ f.state='Walking';let stride=dt*(f.kind==='Duck'?24:42)
+ const dx=(x-f.x)/d*stride,dy=(y-f.y)/d*stride
+ f.left=dx<0
+ f.x+=dx;f.y+=dy
+ }
+}
+function hint(i){
+ const p=players[i],r=route()
+ let k=p.pin||r?.[1]||'NPC'
+ if(k==='Walk')return {x:Math.abs(p.y-600)>38?(east(p)?1350:1050):(p.bank===1?1020:1370),y:600,kind:'Walk',name:'Walk across',id:-1}
+ for(let j=0;j<8;j++){
+ if(k==='Trade'&&w.ch)k='Market'
+ if(k==='Boat'&&built('Boat'))k='Cross'
+ if(k==='House'&&w.homes[i])k='Rest'
+ if(k==='Wheat'&&!objects.some(o=>type(o)==='Wheat'))k='Field'
+ if((k==='Coal'||k==='Ore')&&!built('Pick'))k='Pick'
+ if(['Wood','Ore','Coal','Stone','Wool','Wheat'].includes(k)&&sum(p.bag)>=cap(i)){k='Cart';break}
+ let missing=need(k)
+ if(!missing)break
+ k=missing==='Funds'||missing==='Guests'?'Tickets':missing
+ }
+ if(k==='Field'&&!objects.some(o=>type(o)==='Field'))k='Wheat'
+ let list=objects.concat(folk).filter(o=>type(o)===k&&live(o)&&(k!=='House'||o.owner===i))
+ const score=o=>dist(p,o)+(east(o)!==east(p)?1800:0)+(w.timers[o.id]>elapsed?500:0)
+ let t=list.sort((a,b)=>score(a)-score(b))[0]
+ if(!t)return null
+ if(east(t)!==east(p)){
+ if(!built('Bridge'))return objects.find(o=>o.kind==='Boat'&&east(p)===east(o))
+ if(Math.abs(p.y-600)>36||Math.abs(p.x-1200)>155)return {x:east(p)?1330:1070,y:600,kind:'Walk',name:'Bridge path',id:-1}
+ return {x:east(p)?1070:1330,y:600,kind:'Walk',name:'Cross bridge',id:-1}
+ }
+ return t
+}
+
+function candidates(i){
+ const p=players[i],target=hint(i)
+ const score=o=>{
+ const d=dist(p,o),dot=((o.x-p.x)*p.aimX+(o.y-p.y)*p.aimY)/(d||1)
+ return d-o.r+32*(1-dot)-(target?.id===o.id?32:0)+(w.timers[o.id]>elapsed?100:0)
+ }
+ return [...objects,...folk].filter(o=>live(o)&&dist(p,o)<=o.r+81&&east(o)===east(p)).sort((a,b)=>score(a)-score(b))
+}
+function focus(i){
+ const p=players[i],list=candidates(i)
+ return list.find(o=>o.id===p.select)||list[0]
+}
+function notify(p,msg){p.notice=msg;p.pop=2.1}
+function locked(i,o){
+ const p=players[i],k=type(o)
+ if(w.timers[o.id]>elapsed)return 'Ready in '+Math.ceil(w.timers[o.id]-elapsed)+'s'
+ if(['Ore','Coal'].includes(k)&&!built('Pick'))return 'Make picks at workshop'
+ if(k==='Boat'&&w.ch===0&&!built('Trade'))return 'Trade before launching'
+ if(k==='Bridge'&&!built('Ship'))return 'Ship iron pots first'
+ if(k==='Tickets'&&!built('Museum'))return 'Restore the foundry'
+ if(k==='House'&&o.owner!==i)return 'Your partner’s plot'
+ if(k==='Pick'&&built('Pick'))return 'Picks already equipped'
+ if(k==='Trail'&&!built('Lunch'))return 'Serve lunch first'
+ if(k==='Walk')return 'Walk over the deck'
+ if(['Wood','Coal','Stone','Ore','Wheat','Wool'].includes(k)&&sum(p.bag)>=cap(i))return 'Unload at cart or granary'
+ if(k==='Rib'&&!built('Ship'))return 'Ship iron pots first'
+ if(k==='Office'&&!built('Museum'))return 'Restore the foundry'
+ if(k==='Boat'&&east(o))return 'West boatyard'
+ const missing=need(k)
+ if(missing)return 'Need '+(spec[k][2][missing]-qty(missing))+' '+missing.toLowerCase()
+ return ''
+}
+function collect(p,k,v){p.bag[k]=(p.bag[k]||0)+v}
+function log(k,amount=1){
+ w.done[k]=(w.done[k]||0)+amount
+ if(k==='Wheat')w.done.Field=Math.max(w.done.Field||0,w.done.Wheat/2)
+}
+function fell(i,o){
+ let p=players[i],count=0
+ for(let other of [o,...objects]){
+ if(other.kind!=='Wood'||!live(other)||dist(p,other)>135||sum(p.bag)>=cap(i)||count>=3)continue
+ if(other!==o&&(other.x-p.x)*p.aimX+(other.y-p.y)*p.aimY<dist(p,other)*.44)continue
+ collect(p,'Wood',1);count++;w.timers[other.id]=elapsed+32
+ }
+ return '+'+count+' timber'
+}
+function talk(p,o){
+ const id=o.name,requests={Nell:['Wool',1,'I need wool for warm clothes.'],Tom:['Wood',2,'My boat needs two logs.'],Meg:['Stone',1,'I need stone for repairs.'],Visitor:['Bread',1,'Where can I buy bread?']}
+ const [k,num,line]=requests[id]
+ if(w.quest[id]===2)return id+' • '+o.state
+ if(!w.quest[id]||qty(k)<num){w.quest[id]=1;return id+' • '+line}
+ spend({[k]:num});w.quest[id]=2;p.coins+=5;return id+' • Thank you! +5 coins'
+}
+function use(i,o){
+ const p=players[i],k=type(o),block=locked(i,o)
+ if(block||!live(o))return notify(p,block||'Already gathered')
+ let message=spec[k][1],before=route()
+ if(k==='NPC')message=talk(p,o)
+ else if(k==='Wood')message=fell(i,o)
+ else if(k==='Cross'){
+ p.sail=2.6;p.from=p.x;p.sign=east(p)?-1:1;p.y=976;message='River Severn'
+ }else if(k==='Market'){
+ const sale=Object.keys(p.bag).find(k=>p.bag[k])
+ if(!sale)return notify(p,'Bring goods to sell')
+ p.bag[sale]--;p.coins++;message='Sold '+sale+' • +1 coin'
+ }else if(['Wheat','Wool','Stone','Coal','Ore'].includes(k)){
+ const amount=Math.min(2,cap(i)-sum(p.bag))
+ collect(p,k,amount);log(k,amount)
+ if(k==='Wheat')delete w.timers[o.id]
+ else w.timers[o.id]=elapsed+(k==='Wool'?15:22)
+ message='+'+amount+' '+k
+ }else{
+ const [,verb,cost,products]=spec[k]
+ if(Object.keys(cost).length)spend(cost)
+ if(k==='Cart'||k==='Store'){stash(p);message='Goods in shared store'}
+ if(k==='Rest'||k==='Fire'||k==='Well'){p.boost=35;message='Rested • 35s boost'}
+ if(k==='Duck'){p.coins++;w.timers[o.id]=elapsed+15;message='Fed the duck • +1 coin'}
+ if(k==='House'){w.homes[i]=true;message='Cottage complete'}
+ if(k==='Field'){w.timers[o.id]=elapsed+(fast?2:12);message='Seedlings planted'}
+ if(k==='Fence'){p.coins++;w.timers[o.id]=elapsed+40;message='Fence mended'}
+ if(k==='Trade'||k==='Ship')p.coins+=3
+ if(k==='Tickets'){w.timers[o.id]=elapsed+6;message='2 visitors • +£6'}
+ if(k==='Tour')message='Guided tour • +£4'
+ if(k==='Repair')message='Ironwork preserved'
+ if(k==='Bridge')message='Bridge open • Walk across!'
+ if(k==='Pick')message='Both picks equipped'
+ for(let [m,v] of Object.entries(products))w.store[m]=(w.store[m]||0)+v
+ log(k,k==='Tickets'||k==='Coke'?2:1);if(k==='Bridge')players.forEach(a=>a.bank=east(a)?1:0)
+ }
+ dirty=true
+ if(p.pin===k)p.pin=null
+ notify(p,message);p.select=null
+ progress(before);save()
+}
+function progress(before){
+ if(before&&before!==route()){players.forEach(p=>p.coins+=2);w.banner='+2 coins each • '+before[0];w.until=elapsed+3}
+ if(!route()&&!w.answered&&mode==='play')lesson()
+}
+function act(i,id){
+ if(mode!=='play'||!$('#village'+i).hidden)return
+ let p=players[i]
+ if(p.sail||p.work)return
+ if(id!=null)p.select=id
+ let o=focus(i)
+ if(!o)return panelMenu(i,true);if(id!=null&&o.id!==id)return notify(p,'Move closer')
+ const reason=locked(i,o)
+ if(reason)return notify(p,reason)
+ p.focus=o.id;p.current=type(o);p.active=true;p.work=.01;p.walk=false
+ p.facing=o.x<p.x?'left':'right'
+}
+function tick(dt){
+ if(mode!=='play')return
+ elapsed+=dt;saveTimer+=dt
+ if(saveTimer>4){save();saveTimer=0}
+ for(const o of objects){
+ const time=w.timers[o.id]
+ if(time&&time<=elapsed&&time>elapsed-dt-.001)dirty=true
+ if(time&&time<=elapsed&&['Stone','Wood','Ore','Coal'].includes(o.kind)){
+ if(players.some(p=>dist(p,o)<o.r+24))w.timers[o.id]=elapsed+1
+ else delete w.timers[o.id]
+ }
+ }
+ routines(dt)
+ players.forEach((p,i)=>{
+ p.pop=Math.max(0,p.pop-dt);p.boost=Math.max(0,p.boost-dt)
+ if(!$('#village'+i).hidden)return
+ if(p.sail){
+ p.sail=Math.max(0,p.sail-dt)
+ let f=1-p.sail/2.6
+ p.x=p.from+(1200+p.sign*191-p.from)*f
+ if(!p.sail){p.bank=east(p)?1:0;if(dist(p,players[1-i])<38)p.y+=48;const before=route();log('Cross');progress(before);save()}
+ }else if(p.work){
+ const o=objects.concat(folk).find(o=>o.id===p.focus)
+ p.work+=dt*(fast?3:1)
+ if(p.work>=actionTime(p)){
+ p.work=0;p.active=false
+ if(o&&p.current===type(o)&&dist(o,p)<o.r+85)use(i,o)
+ else notify(p,'Try again')
+ }
+ }else{
+ const a=i?['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']:['a','d','w','s']
+ let x=sticks[i]?.x??(keys.has(a[1])-keys.has(a[0])),y=sticks[i]?.y??(keys.has(a[3])-keys.has(a[2])),m=Math.hypot(x,y)
+ p.walk=m>.16
+ if(p.walk){
+ p.select=null;p.aimX=x/m;p.aimY=y/m
+ p.facing=Math.abs(x)>Math.abs(y)?(x<0?'left':'right'):(y<0?'up':'down')
+ p.stride+=dt*13
+ let speed=dt*(p.boost?285:213)/Math.max(1,m)
+ move(p,x*speed,y*speed)
+ if(built('Bridge')){
+ if(p.x<1100||p.x>1300){
+ const side=east(p)?1:0
+ if(p.bank!=null&&p.bank!==side){let prior=route();p.bank=side;log('Walk');progress(prior);save()}
+ p.bank=side
+ }
+ }
+ }
+ let o=focus(i)
+ if(!p.walk&&o&&['Wood','Coal','Ore','Stone','Wheat','Wool'].includes(type(o))&&!locked(i,o)){
+ p.still=(p.still||0)+dt
+ if(p.still>.55){act(i);p.still=0}
+ }else p.still=0
+ }
+ let f=1-Math.exp(-dt*10)
+ p.cameraX+=(p.x-p.cameraX)*f;p.cameraY+=(p.y-p.cameraY)*f
+ })
+}
+const actionTime=p=>['NPC','Well','Rest','Cart','Store'].includes(p.current)?.42:['House','Bridge','Boat','Museum'].includes(p.current)?2.2:1.12
+
+function gradients(){
+ const pairs={meadow:['#b2de76','#74b96b'],stream:['#138fa6','#53d9d2'],crown:['#c7ed59','#398f48'],elm:['#8ddf63','#19765b'],russet:['#ffca59','#cb5528'],wall:['#ffefbd','#db945e'],roof:['#ee7b44','#aa3540'],slate:['#729ca2','#354864'],brass:['#ffe5a1','#ee9a35'],iron:['#fe7746','#942b39'],soil:['#b97744','#83482f']}
+ return Object.entries(pairs).map(([id,[a,b]])=>'<linearGradient id="'+id+'" x2="0.25" y2="1"><stop stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient>').join('')+'<radialGradient id="glow"><stop stop-color="#ffcf61"/><stop offset="1" stop-color="#f19629" stop-opacity="0"/></radialGradient>'
+}
+const fill=id=>'url(#'+id+')'
+function oak(j){
+ const c=['crown','elm','crown','russet'][j%4],edge=c==='russet'?'#8e432f':'#205b42'
+ return E(3,3,49,16,'#27442d40')+P('M-17 2L-10 -54L-31 -77L-9 -62L0 -100L12 -49L33 -71L13 -40L17 2Z','#925034',ink,3)+L('M-6 -4L-3 -43','#e49b55',5)+
+ rep(7,k=>{const x=[-29,33,2,-43,37,0,-10][k],y=[-99,-102,-58,-69,-65,-93,-121][k],r=[30,26,32,24,31,36,32][k];return E(x,y+6,r,r*.84,edge)+E(x,y,r,r*.84,fill(c))+E(x-9,y-12,12,6,'#fff79b69')})+
+ rep(16,k=>g(Math.sin(k*49)*51,-89+Math.cos(k*4)*36,1,E(0,0,5,2.8,k%2?'#fff49d99':'#144c3d33'),k*61))+
+ (j%4===0?rep(6,k=>E(Math.cos(k*5)*44,-75+Math.sin(k*5)*30,5,6,'#f45c3e','#af4330',1.5)):'')
+}
+function building(j){
+ const r=fill(['roof','slate','brass'][j%3])
+ return E(4,1,100,25,'#422e3d42')+R(-84,-99,168,110,fill('wall'),6,ink,4)+R(-86,-5,172,15,'#67505a',3,ink,3)+
+ rep(4,k=>R(-82+52*k,-102,7,100,'#7f4630'))+rep(2,k=>g(k?53:-53,-48,1,R(-17,-22,34,46,'#7c482e',4,ink,3)+R(-12,-17,24,34,'#89d6d9',2)+L('M0 -17V16M-12 0H12',snow,3)+R(-23,17,46,8,'#be6136',2,ink,2)+rep(6,m=>E(m*7-18,13+Math.cos(m)*2,4,5,['#f76d51','#ffd059','#358653'][m%3]))))+
+ R(-21,-63,42,70,'#6a423b',12,ink)+R(-16,-54,32,59,'#9b5843',7)+L('M-6 -49V1M6 -49V1','#703835',2)+E(11,-21,4,4,gold)+R(-31,3,62,10,'#aaa097',4,ink,2)+
+ R(37,-175,29,68,'#ab5c42',4,ink)+R(31,-180,41,11,'#e59a60',3,ink,3)+
+ P('M-105 -89L-68 -158H68L105 -89Z',r,ink,5)+rep(4,k=>g(0,-148+k*16,1,L('M-'+(69+k*8)+' 0h'+(138+k*16),'#45203766',3)+rep(8,m=>L('M'+((m-3.5)*(17+2*k))+' -9v8','#fff9c53b',2))))+
+ P('M-40 -82V-117L0 -149L40 -117V-82Z',fill('wall'),ink,3)+L('M-46 -113L0 -155L46 -113',ink,9)+L('M-46 -116L0 -158L46 -116','#ea9658',5)+E(0,-110,14,14,'#60b6c0',ink,4)+L('M-11 -110H11M0 -121V-99',snow,3)
+}
+function wheel(){return anim(E(0,0,44,44,'none','#62382c',12)+rep(10,k=>g(0,0,1,L('M0 0V-42','#a05c34',6)+R(-12,-51,24,12,'#f6ab5e',3,ink,2),36*k))+E(0,0,12,12,gold,ink),'rotate','0;360',8)}
+function terrain(){
+ seed=409
+ let a=R(-500,-380,3380,2200,fill('meadow'))
+ a+=rep(235,j=>g(rand()*2920-270,rand()*1910-220,rand()+.5,E(0,0,64,35,j%3?'#f1ec7129':'#30775318'),rand()*100))
+ const paths=['M100 622Q615 593 1110 600','M1290 600Q1790 550 2300 620','M524 112Q619 410 605 583T591 1360','M250 350Q480 330 737 398T997 611L1000 978Q747 1178 315 1208','M137 965Q509 900 1099 974M1304 976Q1710 893 2224 1004','M1680 230Q1525 626 1720 1020T2064 1340','M1923 128L1898 1272']
+ a+=paths.map(d=>L(d,'#79964c',94)).join('')+paths.map(d=>L(d,'#edd092',84)).join('')+paths.map(d=>L(d,'#fff1b99a',6,'stroke-dasharray="8 29"')).join('')
+ a+=rep(1040,j=>g(rand()*2800-200,rand()*1800-220,rand()*.7+.4,j%5?L('M-7 0l-4 -8M-3 -2l3 -12M2 0l6 -7','#41834d69',3):rep(3,k=>E(k*9,Math.cos(k*3)*4,4,4,k===1?gold:snow))))
+ a+=R(1098,-330,204,2250,'#ba8145')+R(1105,-330,190,2250,'#ffe39d')+R(1116,-330,168,2250,'#acf9de')+R(1121,-330,158,2250,fill('stream'))+L('M1196 -350V1899','#087b962e',75)
+ a+=anim(rep(110,k=>g(1137+rand()*117,k*17-270,.5+rand()*.6,L('M-13 0q6 -6 14 0t15 0','#b7ffffaa',3))),'translate','0 0;0 100',5)
+ a+=rep(33,j=>g(j%2?1106:1296,j*48,.65,rep(5,k=>L('M0 0q'+(k-2)*4+' -12 '+(k-2)*9+' -23','#30795c',4))))
+ for(let x of [1060,1340])a+=g(x,976,1,rep(7,j=>R(j*16-56,-34,16,68,wood,3,ink,2))+rep(4,j=>E(j%2?49:-49,j>1?28:-28,6,6,gold,ink,2)))
+ a+=g(1200,303,1,T(0,0,'SEVERN',18,'#d7ffed'),90)
+ for(let x of [40,2360])a+=rep(21,j=>g(x,77*j-40,1.1,rock(j%2)))
+ for(let y of [87,1440])a+=rep(29,j=>j===14||j===15?'':g(j*83,y,.95+rand()*.4,rock(j%2)))
+ for(let j=0;j<36;j++){
+ const x=150+rand()*2070,y=141+rand()*1150
+ if(x>1000&&x<1400)continue
+ a+=g(x,y,.7,rep(8,k=>g(Math.sin(k*4)*31,Math.cos(k*7)*16,1,L('M0 0q8 -4 9 -18','#448450',3)+rep(5,m=>E(8+Math.cos(m*1.257)*4,-18+Math.sin(m*1.257)*4,3,3,j%2?snow:'#ff8f60'))+E(8,-18,3,3,gold))))
+ }
+ for(let j=0;j<14;j++)a+=g(1140+rand()*117,140+j*85,.7,anim(P('M-15 0Q0 -12 16 0Q0 11 -15 0L-23 6V-6Z','#174d6f65')+E(7,-1,1.5,1.5,snow),'translate','0 0;20 -15;0 0',3+j%4))
  return a
 }
-const timber=[[505,688],[872,1080],[324,913],[1212,686],[622,1264],[987,470]]
-const trunks=[[-48,-62],[0,-89],[48,-62]]
-function woodGoal(i,t){
- let p=players[i],bank=bankOf(i),nearest=Infinity,best
- timber.forEach(([x,y],j)=>{
- let dist=Math.hypot(flip(bank,x)-p.x,y-p.y)
- if(dist<nearest&&trunks.some((_,k)=>!(players[bank].trees[3*j+k]>elapsed))){
- nearest=dist;best={...t,x:flip(bank,x),y,patch:j,action:'Aim at trees'}
+function crossing(){
+ return R(1070,533,260,134,fill('iron'),8,ink)+rep(20,k=>R(1082+12*k,549,12,100,'#bc7863',1,'#8e5047',1.5))+
+ rep(2,j=>g(1076,538+j*119,1,R(0,-14,248,19,fill('iron'),5,ink,3)+rep(13,k=>E(6+k*19,-5,3,3,gold))+L('M0 -7Q124 -91 248 -7','#a03a33',8)+rep(11,k=>L('M'+(k*21+19)+' -7v-'+(42-1.16*(k-5)**2),'#8c322a',4))))+
+ rep(2,j=>R(1054+j*261,544,31,106,'#c1aca5',5,ink,2))
+}
+function sign(text,c=ink){
+ let width=text.length*8.6+28
+ return R(-width/2,-17,width,26,c,10)+T(0,2,text,15,snow)
+}
+function art(o){
+ let k=type(o),r=w.timers[o.id]>elapsed
+ if(!live(o))return o.kind==='Wood'?R(-14,-16,28,17,wood,4,ink,3)+E(0,-15,15,7,'#f9c378',ink,2):E(0,0,29,9,'#53424866')
+ if(k==='Wood')return g(0,0,.81+(o.id%3)*.08,oak(o.id))
+ if(['Coal','Ore','Stone'].includes(k))return g(0,0,1.09,rock(k==='Coal'?1:k==='Ore'?2:0)+rep(4,j=>L('M'+(j*13-23)+' '+(-32-j%2*15)+'l5 -6','#fff9',3)))+g(0,21,1,sign(k))
+ let z=''
+ if(k==='Museum'||k==='Tour'){
+ z=g(0,0,.82,building(1)+R(-103,-93,206,32,'#194252',4,gold,3)+T(0,-71,k==='Museum'?'IRONWORKS':'MUSEUM',20,gold)+rep(2,j=>g(j?96:-96,0,1,R(-9,-57,18,62,'#5b4846',4,ink)+E(0,-62,15,18,fill('brass'),ink)))+ (k==='Tour'?rep(7,j=>P('M'+(j*28-98)+' -56h24l-12 22Z',j%2?red:gold)):L('M-20 -48L20 -10M-20 -10L20 -48',wood,8)))
+ }else if(k==='Field'||k==='Wheat'){
+ z=R(-61,-46,122,88,fill('soil'),14,'#884627',3)+rep(4,j=>L('M-51 '+(j*20-30)+'h102','#61372d66',8))
+ if(k==='Wheat')z+=rep(20,j=>g((j%5)*22-44,Math.floor(j/5)*20-24,r?.46:1,L('M0 0q-4 -16 0 -39',r?'#88de56':'#efc443',3)+rep(6,m=>E(m%2?3:-4,-19-m*4,4,6,r?'#acd337':m%2?'#ffed80':'#e99822'))))
+ }else if(k==='Fence')z=rep(5,j=>R(-73+j*34,-44,12,50,wood,4,ink,2))+rep(2,j=>R(-78,-38+j*22,160,11,'#eaa05a',3,ink,2))
+ else if(k==='Cart')z=R(-41,-45,82,36,wood,6,ink)+rep(3,j=>R(-39,-40+10*j,78,5,'#ebae6b'))+rep(2,j=>E(j?23:-23,-8,13,13,ink)+E(j?23:-23,-8,6,6,gold))
+ else if(k==='Well')z=E(0,-7,34,20,'#9a93a0',ink)+E(0,-22,34,20,'#5acbe0',ink)+L('M-29 -18V-78H29V-18',wood,8)+P('M-45 -63L0 -101L45 -63Z',fill('roof'),ink)
+ else if(k==='Fire')z=g(0,0,.6,logs()+flame())
+ else if(k==='Trade'||k==='Market'||k==='Tickets'||k==='Office')z=R(-58,-68,116,68,wood,6,ink)+R(-56,-113,112,66,'#623537',5,ink)+rep(7,j=>R(-70+j*20,-130,20,49,j%2?snow:k==='Tickets'?'#168daf':red,7,ink,2))+rep(6,j=>E(-48+j*19,-63,10,11,j%2?gold:'#80c554',ink,2))+T(0,-21,['Office','Tickets'].includes(k)?'TICKETS':'MARKET',18)
+ else if(k==='Iron'||k==='Coke')z=g(0,0,.62,furnace(k==='Iron')+rep(2,j=>g(j?72:-72,0,1,R(-7,-115,14,120,'#663438',4,ink)+rep(6,m=>E(0,-16*m-11,3,3,gold))))+g(-92,9,.73,rock(1)))
+ else if(k==='Cafe')z=g(0,0,.8,building(0)+rep(7,j=>R(-70+20*j,-91,20,26,j%2?snow:'#408982',5,ink,2))+g(84,5,.7,table()))
+ else if(k==='Ship')z=g(0,0,.69,logs()+R(-10,-131,20,127,wood,3,ink)+L('M0 -116L76 -137',ink,12)+L('M67 -132V-52',wood,4)+anim(R(42,-57,52,47,fill('wall'),4,ink)+L('M44 -55l47 42M44 -13l47 -42',wood,6),'translate','0 0;0 -14;0 0',3))
+ else if(k==='Rib')z=g(0,0,.78,table()+L('M-71 -54Q0 -160 71 -54','#b93329',14)+L('M-71 -59Q0 -165 71 -59',gold,3))
+ else if(k==='Pick'||k==='Rib'||k==='Boat'||k==='House')z=g(0,0,.76,k==='House'?logs():table()+g(-22,-65,.55,logs()))
+ else if(k==='Cross')z=g(o.x<1200?104:-104,50,.5,boat())+g(0,0,.74,table())
+ else if(k==='Bridge'||k==='Walk'||k==='Repair'||k==='Trail')z=R(-6,-75,12,78,wood,4,ink)+R(-48,-77,96,43,fill('iron'),5,ink)+T(0,-48,k==='Bridge'?'1779':k==='Trail'?'TRAIL':'1781',20)
+ else z=g(0,0,.79,building(o.id)+(k==='Flour'?g(77,-33,.93,wheel()):'')+(k==='Rest'?R(-40,-90,80,11,colors[o.owner],4):''))
+ return z+(['Fence','Cart','Fire','Field','Wheat','Well'].includes(k)?'':g(0,26,1,sign(k==='Wheat'&&r?'Growing':k==='House'?'P'+(o.owner+1)+' plot':spec[k][0])))
+}
+
+function resident(f){
+ let k=f.kind
+ if(k==='Wool')return g(0,0,1,w.timers[f.id]>elapsed?g(0,0,.75,sheep()):sheep())
+ if(k==='Duck')return E(0,0,24,12,snow,ink,2)+E(-15,-12,11,11,'#2f9172',ink,2)+E(-19,-14,2,2,snow)+E(-30,-9,7,3,gold)+E(5,-3,14,8,'#c99a58')
+ const j=f.id-500
+ return g(0,-12,.54,builder({gender:j%2,style:(j+2)%7,hair:j%5,skin:(j+2)%6,beard:j===1?2:0,clothes:(j+2)%7},true)+
+ (w.ch===2?R(-47,-107,94,20,'#e85f40',8,ink):R(-52,-99,104,11,wood,4,ink)+R(-34,-130,68,32,fill('brass'),8,ink)))
+}
+function redraw(){
+ dirty=false
+ $('#objects').innerHTML=(built('Bridge')?crossing():'')+objects.slice().sort((a,b)=>a.y-b.y).map(o=>g(o.x,o.y,1,art(o))).join('')
+}
+function draw(){
+ scene.innerHTML='<defs>'+gradients()+'<clipPath id="half"><rect y="65" width="800" height="835"/></clipPath><g id="ground">'+terrain()+'</g><g id="objects"/></defs>'+
+ rep(2,i=>g(i*800,0,1,'<g clip-path="url(#half)"><g id="cam'+i+'"><use href="#ground"/><use href="#objects"/>'+
+ folk.map(f=>'<g id="f'+i+f.id+'">'+resident(f)+'<g class="routine"/></g>').join('')+
+ '<g id="guide'+i+'"/>'+rep(2,j=>'<g id="ship'+i+j+'"/><g id="actor'+i+j+'"/><g id="tag'+i+j+'"/>')+
+ '</g><g id="pointer'+i+'"/>'+stick(i)+'<g id="hud'+i+'"/>'+
+ g(i?667:133,106,1,'<g class="tap" id="pack'+i+'">'+R(-112,-25,224,50,ink,17,colors[i],3)+'<g id="summary'+i+'"/></g>')+
+ g(i?495:305,106,1,'<g id="guideBtn'+i+'" class="tap">'+R(-50,-25,100,50,colors[i],17,ink,3)+T(0,7,'Map',20,ink)+'</g>')+
+ g(i?92:708,797,1,'<g class="tap" id="action'+i+'">'+E(0,0,69,69,ink,snow,4)+E(0,0,57,57,colors[i])+'<g id="verb'+i+'"/></g>')+
+ '</g>'))+R(797,64,6,836,ink)+R(0,0,1600,65,ink)+T(20,27,'IRONBRIDGE    /    '+(w.ch+1)+' of 3',18,gold,'start')+T(20,51,chapters[w.ch][0],19,snow,'start')+'<g id="task"/><g id="day"/>'
+ redraw()
+ for(let i=0;i<2;i++){
+ const j=$('#joy'+i)
+ j.onpointerdown=e=>{if(sticks[i]||mode!=='play')return;j.setPointerCapture(e.pointerId);sticks[i]={id:e.pointerId};drag(i,e)}
+ j.onpointermove=e=>drag(i,e)
+ j.onlostpointercapture=j.onpointerup=j.onpointercancel=e=>{if(sticks[i]?.id===e.pointerId){sticks[i]=null;j.previousElementSibling.removeAttribute('transform')}}
+ const tap=(selector,fn)=>{$(selector+i).onpointerdown=e=>{e.stopPropagation();if(mode==='play')fn()}}
+ tap('#action',()=>act(i));tap('#pack',()=>panelMenu(i));tap('#guideBtn',()=>panelMenu(i,true))
  }
+ scene.onpointerdown=e=>{
+ if(mode!=='play'||e.target.closest('.tap,[id^=joy]'))return
+ const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(scene.getScreenCTM().inverse()),i=Number(point.x>=800),p=players[i]
+ let cursor={x:point.x-i*800-400+p.cameraX,y:point.y-465+p.cameraY}
+ const o=[...objects,...folk].filter(l=>live(l)&&Math.abs(cursor.x-l.x)<Math.max(35,l.r+10)&&cursor.y<=l.y+25&&cursor.y>=l.y-(l.kind==='Wood'?113:90)).sort((a,b)=>Math.abs(a.x-cursor.x)-Math.abs(b.x-cursor.x))[0]
+ if(o){
+ const d=dist(p,o)||1;p.aimX=(o.x-p.x)/d;p.aimY=(o.y-p.y)/d
+ if(d<=o.r+81)act(i,o.id)
+ else{p.pin=type(o);notify(p,'Walk closer • '+spec[type(o)][0])}
+ }
+ }
+ paint()
+}
+function paint(){
+ if(dirty)redraw()
+ const r=route(),iStep=plans[w.ch].indexOf(r),progressText=r?(iStep+1)+' / '+plans[w.ch].length+'     '+r[0]+'   '+Math.min(r[2],w.done[r[1]]||0)+' / '+r[2]:'Chapter complete'
+ update('#task',T(786,29,progressText,23,snow)+T(786,52,w.until>elapsed?w.banner:w.ch===2?'£'+qty('Funds')+' fund   •   '+qty('Guests')+' waiting    /    '+(r?recipe(r[1]):'Heritage trail open'):r?recipe(r[1]):'Explore together',17,gold))
+ update('#day',T(1343,39,['Morning','Midday','Afternoon','Dusk'][Math.floor(elapsed/30)%4],19))
+ players.forEach((p,i)=>{
+ const cx=400-p.cameraX,cy=465-p.cameraY
+ $('#cam'+i).setAttribute('transform','translate('+cx+' '+cy+')')
+ for(let f of folk){
+ let el=$('#f'+i+f.id)
+ el.setAttribute('transform','translate('+f.x+' '+(f.y+(f.state==='Walking'?Math.sin(elapsed*13)*3:0))+')')
+ const label=el.lastElementChild
+ label.style.display=dist(p,f)<128?'':'none';if(label.state!==f.state){label.innerHTML=g(0,25,1,sign(f.name+' · '+f.state,'#264951'));label.state=f.state}
+ }
+ players.forEach((q,j)=>{
+ const sh=$('#ship'+i+j)
+ sh.setAttribute('transform','translate('+q.x+' '+q.y+')');update('#ship'+i+j,q.sail?g(0,0,.75,boat(),90):'')
+ const el=$('#tag'+i+j)
+ el.setAttribute('transform','translate('+q.x+' '+(q.y-103)+')')
+ update('#tag'+i+j,R(-24,-17,48,28,colors[j],13,ink,2)+T(0,4,'P'+(j+1),17,ink))
+ pose(j,q,{site:q.current||'Wood',harvest:['Stone','Ore','Wood','Coal'].includes(q.current),setup:['Boat','Bridge','House','Museum'].includes(q.current)},i)
  })
- return best?{...best,title:best.patch===0?'Willow wood':best.patch===1?'Oak grove':'Timber grove'}:{...t,action:'Trees regrowing'}
-}
-function aim(i,p,t){
- let hits=[]
- if(t.patch===undefined)return hits
- trunks.forEach(([x,y],k)=>{
- const dx=t.x+x-p.x,dy=t.y+y-p.y,d=Math.hypot(dx,dy),id=3*t.patch+k
- if(!(players[i].trees[id]>elapsed)&&d<152&&(d<61||dx*p.aimX+dy*p.aimY>d*.51))hits.push(id)
+ const t=hint(i),o=focus(i),k=o&&type(o),block=o&&locked(i,o),c=colors[i]
+ const guide=$('#guide'+i),pointer=$('#pointer'+i)
+ guide.style.display=pointer.style.display=t&&!p.sail?'':'none'
+ if(t){
+ const dx=t.x-p.x,dy=t.y-p.y,scale=Math.min(1,315/Math.max(1,Math.abs(dx)),220/Math.max(1,Math.abs(dy)))
+ guide.setAttribute('transform','translate('+t.x+' '+(t.y-112)+')')
+ update('#guide'+i,scale===1?bounce(P('M-18 -18H18L0 3Z',gold,ink,4)):'')
+ pointer.setAttribute('transform','translate('+(p.x+cx+dx*scale)+' '+(p.y+cy+dy*scale)+')')
+ update('#pointer'+i,scale<1?g(0,0,1,E(0,0,24,24,ink,snow,3)+P('M-9 -12L15 0L-9 12L-4 0Z',gold),Math.round(Math.atan2(dy,dx)*180/Math.PI)):'')
+ }
+ let target=t?.name|| (t?spec[type(t)][0]:'Explore')
+ let prompt=p.pop>0?p.notice:p.sail?'Sailing the Severn':o?(block||spec[k][1]):'Walk to '+target
+ let action=p.work?'Busy':!o?'Map':block?'Info':spec[k][1].split(' ')[0]
+ update('#verb'+i,T(0,6,action,action.length>6?15:19,ink))
+ update('#summary'+i,T(0,7,'P'+(i+1)+'   Pack '+sum(p.bag)+'/'+cap(i)+'   •   '+p.coins+'c',18,c))
+ const bag=Object.entries(p.bag).filter(([,v])=>v).map(([m,v])=>v+' '+m).join('   ')||'Pack empty'
+ update('#hud'+i,g(i?405:395,816,1,R(-202,-58,404,115,'#201d35f5',19)+T(-183,-30,'›  '+target,19,c,'start')+T(-183,0,prompt,prompt.length>36?14:18,snow,'start')+T(-183,29,bag.length>41?bag.slice(0,37)+'…':bag,16,gold,'start')+R(-181,41,362,5,'#ffffff40',3)+R(-181,41,362*Math.min(1,p.work/actionTime(p)),5,c,3)))
  })
- if(!hits.length&&Math.hypot(p.x-t.x,p.y-t.y)<76){const k=trunks.findIndex((_,k)=>!(p.trees[3*t.patch+k]>elapsed));if(k>=0)hits.push(3*t.patch+k)}
- return hits
 }
-function forest(i){
- return timber.map(([x,y],j)=>trunks.map(([u,v],k)=>g(flip(i,x)+u,y+v,.78,'<g data-log="'+(j*3+k)+'"/>')).join('')).join('')
+function recipe(k){
+ const cost=Object.entries(spec[k][2])
+ return cost.length?cost.map(([m,v])=>m+'  '+qty(m)+' / '+v).join('    •    '):({Cross:'Use the landing on the west bank',Walk:'Walk east across the open deck',Field:'Plant all four plots',Wheat:'Harvest when the stalks turn gold',Wool:'Find the grazing sheep'})[k]||spec[k][0]
 }
-function refreshBank(i){
- const b=bankOf(i),p=players[b]
- let a=p.house?g(flip(b,595),872,.88,home(options.clothes[looks[b].clothes])+g(-78,4,.52,logs())):g(flip(b,595),899,.73,logs()+R(-13,-94,111,33,ink,7)+T(42,-71,'House plot',18))
- if(p.ferry)a+=g(flip(b,1530),1390,.54,boat())
- $('#extras'+i).innerHTML=a
-}
-function bankView(i){
- let b=bankOf(i)
- return landscapeBank(b)+props(b)+forest(b)+'<g id="extras'+i+'"/>'
-}
-function showForest(i,t){
- let p=players[i],b=bankOf(i),owner=players[b]
- const bank=$('#ground'+i)
- if(bank.bank!==b){
- bank.bank=b;bank.innerHTML=bankView(i);bank.logs=[...bank.querySelectorAll('[data-log]')];refreshBank(i)
+
+function panelMenu(i,map=false){
+ let box=$('#village'+i),p=players[i]
+ if(!box.hidden){box.hidden=true;return}
+ sticks[i]=null;box.hidden=false
+ const row=(key,label,detail)=>'<button data-choice="'+key+'"><b>'+label+'</b><span>'+detail+'</span></button>'
+ const goods=Object.keys({...w.store,...p.bag,...players[1-i].bag}).filter(k=>qty(k)>0)
+ const price=3+p.rank*2
+ let rows=map?'<svg viewBox="0 0 400 240" class="mini">'+R(0,0,400,240,'#99c865',14)+R(184,0,32,240,'#39a7c7')+(built('Bridge')?R(174,94,52,13,red):'')+
+ objects.map(o=>E(o.x/6,o.y/6,o.r/7,o.sy/7,o.kind==='Wood'?'#2c7956':o.kind==='Field'?gold:ink)).join('')+players.map((q,j)=>E(q.x/6,q.y/6,8,8,colors[j],ink,2)+T(q.x/6,q.y/6+4,j+1,12,ink)).join('')+'</svg>':
+ '<p>My pack  /  '+sum(p.bag)+' of '+cap(i)+'　 •　 '+p.coins+' coins</p><small>Shared supplies include both packs and the store. Crafting pools your materials.</small><div class="stock">'+goods.map(k=>'<span>'+k+'　'+(p.bag[k]||0)+' mine · '+qty(k)+' total</span>').join('')+'</div>'
+ const list=map?[...new Set(objects.concat(folk).filter(o=>live(o)).map(type))]:[]
+ rows+=row('main','Follow chapter',route()?.[0]||'Free play')
+ if(!map){
+ rows+=row('pack','Upgrade pack',p.rank>=4?'Maximum':price+' coins • +4 slots')+
+ row(w.homes[i]?'Rest':'House',w.homes[i]?'Rest at home':'Build a cottage',w.homes[i]?'Speed boost':'3 Wood')+
+ row('Cart','Unload goods','Nearest cart')+row('NPC','Village errands','Talk to neighbours')
+ rows+='<small>Tools • Axe • Stone hammer'+(built('Pick')?' • Mining pick':'')+'</small>'
+ }else rows+='<div class="places">'+list.map(k=>row(k,spec[k][0],'')).join('')+'</div>'
+ box.innerHTML='<div><strong>'+aliases[slots[i]]+' / '+(map?'Map':'Inventory')+'</strong><button data-choice="close">×</button></div>'+rows
+ box.onclick=e=>{
+ const a=e.target.closest('button')?.dataset.choice;if(!a)return
+ box.hidden=true
+ if(a==='close')return
+ if(a==='pack'){
+ if(p.rank<4&&p.coins>=price){p.coins-=price;p.rank++;notify(p,'Pack +4');save()}else notify(p,p.rank===4?'Fully upgraded':'Earn more coins')
+ return
  }
- const hits=t.patch===undefined?[]:aim(i,p,t)
- for(let j=0;j<bank.logs.length;j++){
- let node=bank.logs[j],time=(owner.trees[j]||0)-elapsed
- let state=time>7.3?'fall':time>0?'stump':hits.includes(j)?'hit':'tree'
- if(node.kind===state)continue
- node.kind=state
- const stump=R(-16,-17,32,19,wood,4,ink,3)+E(0,-17,17,7,'#f4c17d',ink,2)
- const crown='<use href="#tree'+b+'"/>'
- node.innerHTML=state==='tree'?crown:state==='hit'?E(0,0,38,16,'#ffff7799',snow,4)+crown+T(0,-60,'✦',34,snow):stump+(state==='fall'?'<g class="topple">'+crown+'</g>':'')
+ p.pin=a==='main'?null:a;p.select=null
  }
- const partner=players[1-i]
- const guest=$('#guest'+i)
- if(bankOf(1-i)===b){
- const gap=Math.hypot(p.x-partner.x,p.y-partner.y);guest.setAttribute('transform','translate('+(partner.x+(gap<55?(i?-1:1)*(60-gap):0))+' '+partner.y+')')
- update('#guest'+i,g(0,0,.61,hero(1-i,colors[1-i])))
- }else update('#guest'+i,'')
 }
-function sailing(i,p,dt){
- p.sailing=Math.max(0,p.sailing-dt)
- const f=1-p.sailing/3
- if(f>=.5&&!p.swapped){p.visiting=!p.visiting;p.swapped=true}
- p.x=flip(bankOf(i),1480+Math.sin(f*Math.PI)*293);p.y=1390;p.cameraX=p.x;p.cameraY=p.y
- if(!p.sailing){p.swapped=false;p.met=false;tell(p,p.visiting?'Welcome!':'Home again');save()}
+function play(){mode='play';overlay.hidden=true;scene.unpauseAnimations();scene.classList.remove('paused');save()}
+function pause(){
+ if(mode!=='play')return
+ mode='pause'
+ modal('Life on the Severn','<p>Steer with the sticks or WASD and arrow keys. Face a resource and stop to harvest. Tap a nearby object or press the action button (E / Enter). Open Map to choose a destination.</p><p>Use Pack to buy upgrades or find your cottage plot. Chapter progress and supplies are shared.</p>',[['Resume',play],['Edit builders',()=>{overlay.hidden=true;customise(()=>{draw();play()})}],['Chapters',()=>choose(true)],['Journal',journal]])
 }
-function item(name){
- if(name==='Wood')return g(0,12,.43,logs())
- if(name==='Ribs')return R(-18,-7,36,14,red,4,snow,2)
- if(name==='Iron'||name==='Molten')return g(0,4,.45,rep(2,j=>R(-36,-28+j*23,72,22,name==='Iron'?'#cadaeb':'#ff891c',4,ink)))
- return g(0,13,.37,rock(name==='Stone'?0:name==='Ore'?2:1))
+function choose(existing){
+ mode='choose'
+ modal('Three ages of Ironbridge','<p>Start together on the west bank of the River Severn. A new chapter replaces this settlement. Your builder profiles stay on this device.</p>',[...(existing?[['Resume saved chapter',play]]:[]),...chapters.map(([name],i)=>[(i+1)+'  '+name,()=>{start(i);intro()}])],'SHROPSHIRE  /  ENGLAND')
 }
-function contents(i){
- let p=players[i],type=jobs[level][i+1]
- if(level===15)return 'Ribs'
- if(type==='Coke'&&p.stage<2)return 'Coal'
- if(type==='Iron')return ['Ore','Ore','Molten','Iron','Iron'][p.stage]||type
- return type
+function intro(){
+ mode='intro'
+ const [title,time,blurb]=chapters[w.ch]
+ modal(title,'<p>'+blurb+'</p><p>Steer to the arrow. Stop to harvest or tap a nearby object. Use Map to explore and Pack to see shared supplies.</p>',[['Start together',play],['Chapters',()=>choose(false)]],'CHAPTER '+(w.ch+1)+'   /   '+time)
 }
-function dashboard(i,p,t,amount){
- const c=colors[i],lift=level===15,name=lift?'Ribs':jobs[level][i+1],mat=contents(i),total=count(),needed=Math.max(0,total-p.done-p.load)
- let status=p.sailing?'Crossing the Severn':p.cool&&!p.task?'Partner boosted':t.help?'Boost partner':t.lift&&p.active?'Hold together':t.action
- if(t.patch!==undefined&&p.active)status='Chop ×'+Math.min(aim(i,p,t).length,cap(i)-p.load,needed);if(t.social&&p.met)status='Village → Take ferry home'
- let countText=lift?'Together':p.load+' / '+cap(i)
- let x=flipHUD(i,477)
- update('#pack'+i,g(x,821,1,
- R(-283,-63,566,123,'#211e39',20,'#ffffff55',2)+
- R(-274,-54,255,60,'#383659',14)+g(-244,-23,1.16,item(name))+
- T(-212,-30,name.toUpperCase(),17,c,'start')+T(-212,-7,p.done+' / '+total+' sent',19,snow,'start')+
- T(-32,-16,needed?'Need '+needed:'✓ Have all',16,gold,'end')+
- R(-10,-54,284,60,'#383659',14)+g(22,-23,1.16,item(mat))+
- T(52,-30,lift?'TEAM LIFT':'PACK  •  '+mat.toUpperCase(),17,c,'start')+
- T(52,-7,countText,20,snow,'start')+
- rep(8,j=>R(142+15*j,-28,11,21,j<Math.ceil((lift?p.done/5:p.load/cap(i))*8)?gold:'#59597c',3))+
- T(-258,37,'›  '+status,21,snow,'start')+T(254,36,p.boost?Math.ceil(p.boost)+'s boost':t.title||'Crane',17,c,'end')+
- R(-252,46,504,5,'#ffffff25',3)+R(-252,46,504*Math.min(1,amount),5,gold,3)))
- update('#badge'+i,T(0,6,'P'+(i+1)+'  '+aliases[slots[i]]+'  •  '+p.coins+' coins',17,colors[i]))
+function lesson(){
+ const questions=[
+ ['Why settle on the Severn?',['Fields supplied food and boats carried goods.','The Iron Bridge already carried traffic.'],0,'How could a family sell more than it could carry?'],
+ ['What helped iron production expand?',['Tourists brought iron ore.','Abraham Darby I used coke made from coal.'],1,'The bridge was completed in 1779 and opened in 1781. Why did a permanent crossing matter?'],
+ ['How can a declining industrial area support new jobs?',['Preserve historic sites and welcome visitors.','Remove every trace of its history.'],0,'How would you divide ticket income between visitors and conservation?']
+ ]
+ const [q,choices,id,why]=questions[w.ch];mode='quiz'
+ modal(q,'<p>Discuss the choices together.</p>',choices.map((text,j)=>[text,()=>{
+ if(j!==id){$('#feedback').textContent='Think about what changed during this chapter.';return}
+ w.answered=true;save()
+ modal('Explain together','<p>'+why+'</p>',[w.ch<2?['Next chapter',()=>{start(w.ch+1,fast);intro()}]:['Write our story',journal],['Keep exploring',play]],'CHAPTER COMPLETE')
+ }]),'HISTORY CHECK')
 }
-
-initVillage();fresh()
-try{let data=JSON.parse(localStorage.getItem(key));if(data){
- ;({players,level,elapsed,fast}=data);slots=data.slots||[0,1];looks=data.looks||defaults();initPeople();players.forEach((p,i)=>{if(p.version!==2)position(i,p)});draw()
- if(data.stage==='quiz')ask();else if(level===16)finish();else play()
-}}catch{fresh()}
-if(mode==='play')editBuilders()
-requestAnimationFrame(frame)
-
-
-</script></html>
-
-
+function frame(now){let dt=Math.min(.09,(now-last)/1000);last=now;if(mode==='play'){advanceTime(dt*1000)}requestAnimationFrame(frame)}
+function fullscreen(){if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen?.().catch(()=>{})}
+$('#full').onclick=fullscreen;$('#pause').onclick=pause
+onkeydown=e=>{
+ if(['TEXTAREA','SELECT','INPUT'].includes(e.target.tagName))return
+ const k=e.key.length===1?e.key.toLowerCase():e.key
+ if(k==='f'&&!e.repeat)fullscreen()
+ if(mode!=='play')return
+ if(k==='Escape')pause()
+ if(['e','Enter'].includes(k)&&!e.repeat){e.preventDefault();act(k==='e'?0:1)}
+ if(['a','s','d','w','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(k)){e.preventDefault();keys.add(k)}
+}
+onkeyup=e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key)
+onblur=()=>{stop();if(mode==='play')save()}
+window.addEventListener('pagehide',()=>{if(mode==='play')save()})
+window.advanceTime=ms=>{while(ms>0&&mode==='play'){tick(Math.min(ms,25)/1000);ms-=25}if(mode==='play')paint()}
+window.render_game_to_text=()=>JSON.stringify({mode,chapter:w.ch+1,task:route(),world:w,slots,looks,elapsed,coordinates:'2400 × 1440, east positive x, south positive y',players:players.map((p,i)=>({...p,stick:!!sticks[i],target:hint(i),near:focus(i)?.kind})),folk})
+for(let i=0;i<2;i++){let a=document.createElement('aside');a.id='village'+i;a.hidden=true;$('main').append(a)}
+let saved=null
+try{saved=JSON.parse(localStorage.getItem(key))}catch{}
+start()
+if(saved){
+ ;({w,players,looks,slots,folk,elapsed,fast}=saved)
+ layout();draw()
+}
+customise(()=>{draw();if(saved){if(!route()&&!w.answered)lesson();else play()}else intro()})
+let last=performance.now()
+requestAnimationFrame(frame)</script></html>

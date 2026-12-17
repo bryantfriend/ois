@@ -85,7 +85,14 @@ aside.dialogue,aside.inventory{left:4%;width:42%;top:16%;max-height:79%}
 .inventory .short{color:#ffc66d}.inventory .enough{color:#75ebbd}
 .inventory thead{color:#a4deff}
 
-aside .supplies{display:block}</style><main><svg id="scene" viewBox="0 0 1600 900"></svg><div id="menu"><button id="full" aria-label="Fullscreen">⛶</button><button id="pause" aria-label="Pause and help">Ⅱ</button></div><div id="overlay" hidden><section></section></div></main><script>let n,ink,grass,shade,leaf,light,deep,water,cream,edge,pixel,seed
+aside .supplies{display:block}
+
+#creator .portrait{aspect-ratio:320/435;overflow:hidden}
+#creator .sides article{min-height:0}
+#creator .choices{min-width:0}
+#creator .row button.sample{box-sizing:border-box;line-height:1}
+aside>div:first-child>button:first-of-type{width:3.65cqw;min-height:3.65cqw;justify-content:center;touch-action:none}
+aside button:active,#creator button:active{transform:none;filter:brightness(1.15)}</style><main><svg id="scene" viewBox="0 0 1600 900"></svg><div id="menu"><button id="full" aria-label="Fullscreen">⛶</button><button id="pause" aria-label="Pause and help">Ⅱ</button></div><div id="overlay" hidden><section></section></div></main><script>let n,ink,grass,shade,leaf,light,deep,water,cream,edge,pixel,seed
 const rand=()=>((seed=seed*16807%2147483647)/2147483647)
 const rep=(k,f)=>Array.from({length:k},(_,i)=>f(i)).join('')
 const g=(x,y,s,body,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${body}</g>`
@@ -143,26 +150,32 @@ function builder(a,preview=false,direction=null){
  if(a.style===10||a.style===13)back=rep(a.style===10?2:10,j=>E(a.style===10?(j?36:-36):39*Math.cos(j*.38),a.style===10?-100:-76-30*Math.sin(j*.38),a.style===10?19:15,17,h,ink,3))
  if(a.style===15)back=rep(6,j=>E(37+j%2*4,j*10-47,10,10,h,ink,2))
  if(a.style===17)back+=rep(10,j=>E(j%2?39:-39,Math.floor(j/2)*16-72,13,14,h,ink,2))
- if(a.hat===2)back=''
- const beard=['','M-12 -25Q0 -18 12 -25L8 -12L0 -8L-9 -12Z','M-33 -49Q-19 -20 0 -26Q20 -20 33 -49Q35 -11 0 -13Q-35 -11 -33 -49Z','M-34 -49L-16 -33Q0 -42 16 -33L34 -49Q40 -4 0 -5Q-39 -4 -34 -49Z','M-33 -48Q0 -12 33 -48L28 -18L0 0L-27 -18Z','M-33 -48L-16 -31Q0 -40 16 -31L33 -48L28 -13L11 -2L0 -15L-12 -2L-27 -13Z']
+ // Tuck tall styles under fitted headwear. Keep braids below the brim.
+ const covered=[1,3,4].includes(a.hat)
+ if(a.hat===2||covered&&[3,10,13].includes(a.style))back=''
+ const fringe=a.style===7||a.hat===2?'':covered?
+ shape('M-36 -82H36V-56L27 -76Q6 -64 -19 -74L-30 -72L-36 -55Z'):shape(hair[a.style])
+ 
+
+ const beard=['','M-12 -25Q0 -18 12 -25L8 -12L0 -8L-9 -12Z','M-33 -49Q-19 -20 0 -26Q20 -20 33 -49Q35 -11 0 -13Q-35 -11 -33 -49Z','M-34 -49L-16 -27Q0 -22 16 -27L34 -49Q40 -4 0 -5Q-39 -4 -34 -49Z','M-33 -48Q0 -12 33 -48L28 -18L0 0L-27 -18Z','M-33 -48L-16 -27Q0 -22 16 -27L33 -48L28 -13L11 -2L0 -15L-12 -2L-27 -13Z']
  let face=R(-36,-97,72,76,s,30,ink)+rep(2,i=>g(i?15:-15,-52,1,E(0,0,5,7,eyes[a.eyes||0],ink,1.5)+E(-1,-3,1.6,1.9,snow)+(a.gender===2?'':a.gender===1?L(i?'M2 -3l6 -5':'M-2 -3l-6 -5',ink,2.8):L('M-6 -11h12',h,4))+E(i?7:-7,10,6,3,'#f55b554d')))
- face+=(a.style===7?'':shape(hair[a.style]))+(a.beard?shape(beard[a.beard]):'')+L('M-6 -35Q0 -29 6 -35',ink,3)
- if([3,5].includes(a.beard))face+=L('M-5 -29Q0 -25 5 -29',snow,2)
+ face+=fringe+(a.beard?shape(beard[a.beard]):'')+L('M-6 -35Q0 -29 6 -35',ink,3)
+ 
  if(!preview&&n===3)face+=R(-35,-62,70,22,ink,10)+rep(2,i=>E(i*32-16,-51,13,9,'#ffb835',gold,3)+L('M'+(i*32-21)+' -50l6 -6',snow,3))
  if(a.freckles===1)face+=rep(6,j=>E((j%2?1:-1)*(17+Math.floor(j/2)*5),-43+Math.sin(j*4)*2,1.6,1.6,'#90502d'))
  if(a.freckles===2)face+=L('M-14 -37l3 4M14 -37l-3 4',ink,1.6)
  face+=headwear(a)+glasses(a)
  if(direction){
- if(direction==='up')return back+R(-36,-97,72,76,a.style===7?s:h,29,ink)+(a.style===7?'':shape(hair[a.style]))+R(-19,-28,38,9,s,4,ink,2)+headwear(a)+(a.hat===2?R(-36,-80,72,70,options.clothes[a.hatColour]||c,23):'')
+ if(direction==='up')return back+R(-36,-97,72,76,a.style===7?s:h,29,ink)+fringe+R(-19,-28,38,9,s,4,ink,2)+headwear(a)+(a.hat===2?R(-36,-80,72,70,options.clothes[a.hatColour]||c,23):'')
  if(direction!=='down'){
  const profile=R(-32,-96,66,74,s,29,ink)+E(32,-48,6,6,s,ink,2)+E(20,-52,5,7,eyes[a.eyes||0],ink,1.5)+E(21,-54,2,2,snow)+L('M19 -35q5 4 11 0',ink,3)
- return back+profile+(a.style===7?'':P('M-33 -42Q-59 -98 -9 -101L6 -77L-5 -45Z',h,ink,3)+shape(hair[a.style]))+(a.beard?g(10,0,.88,shape(beard[a.beard])):'')+E(-10,-46,8,9,s,ink,2)+(a.style===4?g(-37,-39,.9,rep(4,j=>E(0,j*10,10,10,h,ink,2))):'')+headwear(a,true)+glasses(a,true)
+ return (a.style===4?'':back)+profile+(a.style===7?'':P('M-33 -42Q-59 -98 -9 -101L6 -77L-5 -45Z',h,ink,3)+fringe)+(a.beard?g(10,0,.88,shape(beard[a.beard])):'')+E(-10,-46,8,9,s,ink,2)+(a.style===4?g(-37,-39,.9,rep(4,j=>E(0,j*10,10,10,h,ink,2))):'')+headwear(a,true)+glasses(a,true)
  }
  return back+face
  }
- let body=R(-30,-32,60,53,c,14,ink)+rep(2,i=>g(i?17:-17,19,1,R(-13,-8,26,19,'#764435',7,ink)+R(-14,6,28,6,ink,2)))+
+ let body=back+R(-30,-32,60,53,c,14,ink)+rep(2,i=>g(i?17:-17,19,1,R(-13,-8,26,19,'#764435',7,ink)+R(-14,6,28,6,ink,2)))+
  R(-28,-2,56,17,'#3a4a69',5,ink,3)+rep(2,i=>R(i?12:-20,-24,8,29,'#425578',3,ink,2)+E(i?16:-16,-2,3,3,gold))+
- R(-10,5,20,7,'#7c9abf',3)+rep(2,i=>g(i?34:-34,-13,1,R(-10,-14,20,28,c,9,ink,3)+E(0,14,10,10,s,ink,3)))+back+face
+ R(-10,5,20,7,'#7c9abf',3)+rep(2,i=>g(i?34:-34,-13,1,R(-10,-14,20,28,c,9,ink,3)+E(0,14,10,10,s,ink,3)))+face
  return body+(preview?'':g(44,0,.83,tool(),18)+E(39,1,10,10,s,ink,3))
 }
 function hero(p,c){
@@ -178,7 +191,7 @@ function landscape(i){
 function headwear(a,side=false){
  const c=options.clothes[a.hatColour??a.clothes],hat=a.hat
  if(hat===1)return P('M-41 -76L-32 -123L0 -141L32 -123L41 -76Z',snow,ink,3)+L('M0 -140V-85M-33 -124L-17 -90M33 -124L17 -90',ink,3)+P('M-45 -96L0 -85L45 -96V-73H-45Z',ink)+L('M-39 -86L-13 -80M13 -80L39 -86',gold,3)+rep(2,j=>g(j?-11:11,-109,1,L('M0 14Q-8 0 0 -4Q10 -7 6 3Q1 6 1 0',ink,2)))
- if(hat===2)return P('M-49 -10Q-52 -105 -23 -108Q38 -125 43 -72L49 -5L0 4Z M-32 -55Q-31 -74 0 -82Q34 -72 34 -51Q30 -22 0 -21Q-28 -23 -32 -55Z',c,ink,3,'fill-rule="evenodd"')+L('M-32 -13L17 -3M-20 -6L32 -16',snow,3)
+ if(hat===2)return P('M-49 -10Q-55 -114 -4 -114Q48 -114 46 -66L49 -5L0 4Z M-32 -55Q-31 -74 0 -82Q34 -72 34 -51Q30 -22 0 -21Q-28 -23 -32 -55Z',c,ink,3,'fill-rule="evenodd"')+L('M-32 -13L17 -3M-20 -6L32 -16',snow,3)
  if(hat===3)return P('M-41 -81Q-39 -129 14 -110Q42 -106 43 -78Z',c,ink,3)+R(-43,-87,side?103:86,13,c,6,ink,3)+E(0,-99,6,6,snow)
  if(hat===4)return E(0,-120,13,13,c,ink,3)+P('M-39 -80Q-37 -122 0 -114Q39 -119 40 -80Z',c,ink,3)+R(-44,-89,88,18,c,6,ink,3)+rep(8,j=>L('M'+(j*10-35)+' -85v10',snow,2))
  if(hat===5)return L('M-39 -76Q0 -65 39 -76',c,9)+g(31,-78,1,rep(5,j=>g(0,0,1,E(0,-8,5,7,snow,ink,1),72*j))+E(0,0,5,5,gold))
@@ -223,7 +236,7 @@ function panel(i){
  const label={gender:'Gender',style:'Hair style',hair:'Hair colour',beard:'Beard',skin:'Skin tone',eyes:'Eye colour',freckles:'Cheeks',frames:'Glasses',clothes:'Shirt colour',hat:'Headwear',hatColour:'Headwear colour'}
  side.innerHTML='<header><b>P'+(i+1)+'</b><button class="file" data-action="back">Gallery</button><input aria-label="Builder name" placeholder="Name or nickname" maxlength="18"><button class="file" data-action="export">Export</button></header>'+
  '<div class="tabs">'+['Hair','Face','Outfit'].map((t,j)=>'<button data-action="tab" data-value="'+j+'" aria-pressed="'+(pages[i]===j)+'">'+t+'</button>').join('')+'</div>'+
- '<div class="custom"><div><svg class="portrait" viewBox="0 0 320 435">'+landscape(i)+g(160,309,1.95,bounce(builder(a,true)))+'</svg><button class="random" data-action="random">Surprise me</button></div><div class="choices">'+
+ '<div class="custom"><div><svg class="portrait" viewBox="0 0 320 435">'+landscape(i)+g(160,307,1.86,bounce(builder(a,true)))+'</svg><button class="random" data-action="random">Surprise me</button></div><div class="choices">'+
  groups[pages[i]].map(k=>{
  const vals=options[k],v=a[k]||0
  const btn=(j,t,attr='')=>'<button data-action="'+k+'" data-value="'+j+'" aria-pressed="'+(j===v)+'" '+attr+'>'+t+'</button>'
@@ -523,7 +536,7 @@ function eraArt(o,k){
  (k==='Pick'?g(-80,-27,.49,wheel()):'')+(k==='Tour'?g(-82,-98,1,braid(164)):'')
  if(k==='Ship')return null
  }
- if(k==='Office'||k==='Cafe')return plot(k==='Cafe'?'Café':'Tickets')
+ if(k==='Office'||k==='Cafe')return plot(k==='Cafe'?'Café':'Entrance')
  if(k==='Bus')return built('Tickets')?coach():g(0,0,1,R(-5,-87,10,91,ink)+R(-44,-101,88,45,'#246494',7,ink)+T(0,-72,'BUS',21,snow)+R(-99,-2,198,10,'#fff4bf',3))
  if(!built('Museum')&&['Bread','Store','Market','Pick','Ship','Flour'].includes(k))return g(0,0,.79,terrace(0)+g(0,14,1,sign(spec[k][0])))
  if(!built('Cafe')&&k==='Fire')return g(0,0,.8,table())
@@ -568,6 +581,191 @@ function growthMessage(k){
 }
 function rising(body){
  return '<g><animateTransform attributeName="transform" type="scale" values="1 .06;1 1.08;1 1" dur=".85s" begin="'+scene.getCurrentTime()+'s" fill="freeze"/>'+body+'</g>'
+}</script><script>// Visitors share a distance map for each attraction. Rebuild only after sites move.
+let routes=new Map(),effects=[]
+function burst(o,text,colour=gold){
+ effects.push({x:o.x,y:o.y-40,time:elapsed,text,colour})
+ if(effects.length>24)effects.shift()
+}
+function paintEffects(){
+ effects=effects.filter(f=>elapsed-f.time<1.5)
+ update('#sparks',effects.map(f=>{
+ const t=(elapsed-f.time)/1.5
+ return '<g opacity="'+Math.min(1,(1-t)*3)+'">'+g(f.x,f.y,1,
+ rep(10,j=>{
+ const a=j*2.4,r=t*(55+j*6)
+ return g(Math.cos(a)*r,Math.sin(a)*r-110*t+100*t*t,1-t*.7,R(-4,-6,8,12,j%2?f.colour:snow,2),t*480+j*32)
+ })+g(0,-40-69*t,1,R(-74,-21,148,30,ink,14)+T(0,1,f.text,17,f.colour)))+'</g>'
+ }).join(''))
+}
+function gateArt(){
+ return E(0,0,94,22,'#201e363d')+rep(2,j=>g(j?66:-66,0,1,R(-14,-96,28,100,fill('brick'),3,ink,4)+R(-18,-100,36,13,gold,3,ink,3)+E(0,-112,10,12,'#fff1af',ink,3)))+
+ P('M-87 -74V-103Q0 -155 87 -103V-74Z','#176c75',ink,4)+T(0,-89,'ENTRANCE',22,snow)+
+ rep(2,j=>g(j?48:-48,0,1,R(-19,-52,38,53,'#168990',5,ink,3)+R(-14,-46,28,22,'#9ce4ee',2,ink,2)))+
+ L('M-24 -14L0 -35L24 -14',gold,7)
+}
+function park(){
+ return w.park??={guests:[],next:0,id:0,served:0,price:3,score:0,departed:0,missed:0}
+}
+const station=k=>objects.find(o=>o.kind===k&&!o.pending)
+const tile=24
+const cellPoint=id=>({x:(id%100)*tile,y:Math.floor(id/100)*tile})
+function flow(target){
+ if(routes.has(target.site))return routes.get(target.site)
+ const next=new Map(),queue=[]
+ for(let y=7;y<=56;y++)for(let x=4;x<=96;x++){
+ const id=y*100+x,v=cellPoint(id)
+ if(dist(target,v)<target.r+46&&!blocked(v.x,v.y,{guest:true})){
+ next.set(id,null);queue.push(id)
+ }
+ }
+ if(queue.length){
+ // Pick a single door on the front edge, with a fallback for crowded plots.
+ const door=nearest({x:target.x,y:target.y+target.sy+37},queue)
+ queue.length=0;next.clear();queue.push(door);next.set(door,null)
+ }
+ for(let j=0;j<queue.length;j++){
+ const id=queue[j]
+ for(const n of [id-1,id+1,id-100,id+100]){
+ if(next.has(n))continue
+ const v=cellPoint(n)
+ if(blocked(v.x,v.y,{guest:true}))continue
+ next.set(n,id);queue.push(n)
+ }
+ }
+ const line=[]
+ if(queue.length){
+ let n=nearest({x:target.x,y:target.y+320},queue)
+ if(dist(cellPoint(n),cellPoint(queue[0]))<160)n=nearest({x:target.x-300,y:target.y},queue)
+ while(n!=null){line.unshift(n);n=next.get(n)}
+ }
+ const result={next,queue,line}
+ routes.set(target.site,result)
+ return result
+}
+function nearest(v,list){
+ let best,score=Infinity
+ for(const id of list){
+ const d=dist(v,cellPoint(id))
+ if(d<score){best=id;score=d}
+ }
+ return best
+}
+function visitorTick(dt){
+ if(w.ch!==2||!built('Office'))return
+ const gate=station('Office'),museum=station('Pots')
+ if(!gate||!museum)return
+ const sim=park(),entry=flow(gate),visitors=sim.guests
+ if(!entry.queue.length)return
+ sim.next-=dt
+ if(sim.next<=0&&visitors.length<22){
+ const id=++sim.id
+ const start=entry.line[entry.line.length-1]
+ visitors.push({id,...cellPoint(start),stage:'Office',wait:0,happy:2,seen:[],speed:85+id%5*10})
+ sim.next=id<5?.85:sim.price+1.5-(built('Trail')?.8:0)+(sim.departed?(4-sim.score/sim.departed)*.35:0)
+ }
+ sim.served-=dt
+ let line=0
+ for(const v of visitors){
+ if(v.wait>0){v.wait-=dt;v.moving=false;continue}
+ const waiting=v.stage==='Office',leaving=v.stage==='Exit'
+ const dest=waiting||leaving?gate:station(v.stage)
+ if(!dest){v.stage='Exit';continue}
+ const map=flow(dest)
+ const index=waiting?line++:0
+ const spot=waiting?entry.line[Math.min(entry.line.length-1,index*2)]:null
+ if(v.goal!==dest.site||v.rev!==w.revision||v.spot!==spot){
+ v.goal=dest.site;v.rev=w.revision;v.spot=spot
+ v.node=nearest(v,map.queue)
+ }
+ if(v.node==null){v.stage='Exit';v.goal=null;continue}
+ const point=cellPoint(v.node),d=dist(v,point),step=dt*v.speed
+ if(d>step){
+ v.x+=(point.x-v.x)*step/d;v.y+=(point.y-v.y)*step/d
+ v.moving=true;continue
+ }
+ v.x=point.x;v.y=point.y;v.moving=false
+ const next=map.next.get(v.node)
+ if(next!=null&&(!waiting||v.node!==spot)){v.node=next;continue}
+ if(waiting&&(index||sim.served>0)){
+ if(v.node!==spot&&spot!=null&&entry.line.includes(v.node))v.node=entry.line[Math.min(index*2,entry.line.indexOf(v.node)+1)]
+ continue
+ }
+ const before=route()
+ let revenue=0
+ if(waiting){
+ sim.served=3.5;log('Tickets');revenue=sim.price
+ v.happy+=3-sim.price
+ v.stage='Pots';v.wait=.5
+ }else if(leaving){
+ sim.departed++;sim.score+=Math.max(1,Math.min(5,v.happy))
+ v.left=true;burst(v,v.happy>=4?'Great visit!':'Goodbye',snow)
+ continue
+ }else{
+ v.seen.push(v.stage)
+ if(v.stage==='Pots'){log('Tour');revenue=2;v.happy++}
+ if(v.stage==='Bridge'){if(built('Repair'))v.happy++;burst(v,'Photo!',snow)}
+ if(v.stage==='Trail'){v.happy++;burst(v,'Lovely walk','#81f5b5')}
+ if(v.stage==='Cafe'){
+ if(qty('Bread')){
+ const bag=w.store.Bread?w.store:players.find(p=>p.bag.Bread).bag
+ bag.Bread--;log('Lunch');revenue=3;v.happy++
+ }else{sim.missed++;v.happy--;burst(v,'No bread','#ffac89')}
+ }
+ const stops=v.id%2?['Cafe','Bridge','Trail']:['Bridge','Cafe','Trail']
+ v.stage=stops.find(k=>!v.seen.includes(k)&&built(k)&&station(k))||'Exit'
+ v.wait=2+v.id%3
+ }
+ if(revenue){
+ w.store.Funds=(w.store.Funds||0)+revenue
+ burst(v,'+£'+revenue,gold)
+ }
+ if(before!==route()){dirty=true;progress(before)}
+ v.goal=null
+ }
+ sim.guests=visitors.filter(v=>!v.left)
+ w.store.Guests=sim.guests.filter(v=>v.stage!=='Office').length
+}
+function parkPaint(){
+ if(w.ch!==2)return
+ const sim=park()
+ const rating=sim.departed?(sim.score/sim.departed).toFixed(1):'–'
+ for(let i=0;i<2;i++)update('#parkReadout'+i,T(0,-2,'£'+qty('Funds')+'   •   '+qty('Guests')+' inside   •   '+(sim.guests.length-qty('Guests'))+' queuing',17,snow)+T(0,17,'Entry £'+sim.price+'   /   '+rating+' stars   /   Bread '+qty('Bread'),15,gold))
+ const visitors=$('#visitors')
+ const gate=station('Office')
+ if(gate&&built('Office')){
+ const line=flow(gate).line
+ update('#lane',line.slice(0,10).map((id,j)=>{
+ const pt=cellPoint(id)
+ return g(pt.x,pt.y,1,j%2?E(0,0,5,4,'#fffc'):E(0,0,18,10,'#177d8844','#15726d',2))
+ }).join(''))
+ }
+ const ids=sim.guests.map(v=>v.id).join(',')
+ if(visitors.ids!==ids){
+ visitors.ids=ids;$('#behind').innerHTML=''
+ visitors.innerHTML=sim.guests.map(v=>'<g id="guest'+v.id+'">'+g(0,-13,.42,builder({...defaults()[v.id%2],skin:v.id%12,hair:v.id%8,clothes:v.id%15,style:v.id%18,hat:[0,3,4,0,5][v.id%5]},true))+'</g>').join('')
+ }
+ for(const v of sim.guests){
+ const node=$('#guest'+v.id)
+ const behind=objects.some(o=>!o.pending&&o.y>v.y&&o.y-v.y<105&&Math.abs(o.x-v.x)<o.r+12&&o.r>44)
+ const layer=behind?$('#behind'):visitors
+ if(node.parentNode!==layer)layer.append(node)
+ node.setAttribute('transform','translate('+v.x+' '+(v.y+(v.moving?3*Math.sin(elapsed*15+v.id):0))+')')
+ }
+}
+function manage(i){
+ const box=$('#village'+i)
+ if(!box.hidden)return
+ const sim=park()
+ cancelWalk(i);box.className='inventory';box.hidden=false
+ box.innerHTML='<div><strong>Visitor centre</strong><button aria-label="Close visitor centre">×</button></div><p id="report'+i+'"></p><small>Admission · Lower prices bring more guests and better reviews.</small>'+
+ [2,3,4].map((price,j)=>'<button data-price="'+price+'">'+['Family','Standard','Premium'][j]+' · £'+price+'</button>').join('')+
+ '<p>Guests pay £2 at the museum and £3 for lunch. Each lunch uses one loaf. Repair the bridge and open the trail for better reviews.</p>'
+ box.onclick=e=>{
+ const b=e.target.closest('button');if(!b)return
+ if(b.dataset.price){sim.price=+b.dataset.price;save()}
+ else box.hidden=true
+ }
 }</script><script>'use strict'
 const $=s=>document.querySelector(s),scene=$('#scene'),overlay=$('#overlay'),colors=[blue,gold],sticks=[null,null],keys=new Set()
 const key='gorge.chapters.v2',clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
@@ -576,12 +774,12 @@ let players=[],mode='create',w,objects=[],folk=[],fast=false,dirty=true,saveTime
 const chapters=[
  ['Farms by the Severn','Before the iron boom','Shropshire, England. Grow wheat, shear sheep and turn grain into bread. Trade your surplus and build a boat. Other trades already existed here too.'],
  ['The age of iron','1709 – 1781','In 1709 Abraham Darby I used coke to smelt iron at Coalbrookdale. Bring wood and stone to the marked plots. Watch the fields give way to workshops, wagonways and workers’ homes as you build towards the Iron Bridge.'],
- ['A living museum','Today','As heavy industry declined, preserving the furnaces and bridge gave the gorge a new role. Open a museum, welcome visitors and spend ticket income on conservation.']
+ ['A living museum','Today','As heavy industry declined, preserving the furnaces and bridge gave the gorge a new role. Restore the museum and build an entrance gate. Visitors pay and explore on their own. Set admission prices, bake bread for the café and invest in conservation.']
 ]
 const plans=[
  [['Sow wheat','Field',4],['Reap wheat','Wheat',8],['Shear sheep','Wool',4],['Grind flour','Flour',4],['Bake bread','Bread',4],['Sell at market','Trade',2],['Launch the boat','Boat',1],['Land on the east bank','Cross',1]],
  [['Build a river boat','Boat',1],['Build the workshop','Workshop',1],['Craft stone picks','Pick',1],['Build coke ovens','Ovens',1],['Fire the coke oven','Coke',6],['Build a blast furnace','Furnace',1],['Smelt cast iron','Iron',6],['Build the foundry','Foundry',1],['Cast cooking pots','Pots',2],['Build the wharf','Wharf',1],['Ship pots downriver','Ship',1],['Cast five ribs','Rib',5],['Raise the arch','Bridge',1],['Walk over the bridge','Walk',1]],
- [['Restore the foundry','Museum',1],['Open the ticket office','Office',1],['Welcome visitors','Tickets',6],['Lead museum tours','Tour',3],['Care for the bridge','Repair',2],['Open the riverside café','Cafe',1],['Serve lunches','Lunch',3],['Finish the heritage trail','Trail',1]]
+ [['Restore the foundry','Museum',1],['Open the entrance gate','Office',1],['Welcome visitors','Tickets',6],['Museum visits','Tour',3],['Care for the bridge','Repair',2],['Open the riverside café','Cafe',1],['Café lunches sold','Lunch',3],['Finish the heritage trail','Trail',1]]
 ]
 const projects={Pick:'Workshop',Coke:'Ovens',Iron:'Furnace',Pots:'Foundry',Ship:'Wharf'}
 const spec={
@@ -597,10 +795,10 @@ const spec={
  Pick:['Workshop','Make picks',{Wood:3,Stone:3},{}],Coke:['Coke oven','Bake coal',{Coal:2},{Coke:2}],Iron:['Blast furnace','Smelt iron',{Coke:1,Ore:1},{Iron:1}],
  Pots:['Foundry','Cast pots',{Iron:1},{Pots:1}],Ship:['Wharf','Ship pots',{Pots:2},{}],Rib:['Rib mould','Cast rib',{Iron:1},{Rib:1}],
  Bridge:['Bridge works','Build bridge',{Stone:6,Rib:5,Wood:4},{}],Walk:['Iron Bridge','Cross on foot',{},{}],
- Museum:['Old foundry','Restore museum',{Wood:4,Stone:4},{}],Office:['Ticket office','Open office',{Wood:3},{}],
- Tickets:['Ticket office','Admit group',{}, {Guests:2,Funds:6}],Tour:['Museum','Guide visitors',{Guests:2},{Funds:4}],
+ Museum:['Old foundry','Restore museum',{Wood:4,Stone:4},{}],Office:['Entrance gate','Open gate',{Wood:3},{}],
+ Tickets:['Entrance gate','Manage gate',{},{}],Tour:['Museum','Manage visits',{},{}],
  Repair:['Iron Bridge','Conserve iron',{Funds:6,Stone:2},{}],Cafe:['Riverside café','Open café',{Funds:8},{}],
- Lunch:['Riverside café','Serve lunch',{Bread:1},{Funds:3}],Trail:['Trail sign','Open trail',{Funds:8,Wood:3},{}],
+ Lunch:['Riverside café','Manage café',{Bread:1},{}],Trail:['Trail sign','Open trail',{Funds:8,Wood:3},{}],
  Wood:['Oak','Chop wood',{}, {Wood:1}],Stone:['Stone','Quarry stone',{}, {Stone:2}],Coal:['Coal','Mine coal',{}, {Coal:2}],Ore:['Iron ore','Mine ore',{}, {Ore:2}],
  House:['Cottage plot','Build home',{Wood:3},{}],Rest:['Cottage','Rest',{},{}],Well:['Well','Drink water',{},{}],
  Market:['Market','Sell a load',{},{}],Fence:['Fence','Mend fence',{Wood:1},{}],Cart:['Handcart','Unload packs',{},{}],
@@ -809,15 +1007,16 @@ function type(o){
  }
  return k
 }
-function live(o){if(o.pending)return false;if(o.name==='Visitor')return built('Tickets');return !['Wood','Coal','Ore','Stone'].includes(o.kind)||!(w.timers[o.id]>elapsed)}
+function live(o){if(o.pending)return false;if(o.name==='Visitor')return false;return !['Wood','Coal','Ore','Stone'].includes(o.kind)||!(w.timers[o.id]>elapsed)}
 const east=p=>p.x>1200
 function blocked(x,y,self){
  if(x<75||x>2325||y<(w.ch?163:146)||y>1350)return true
  if(x>1100&&x<1300&&(!built('Bridge')||Math.abs(y-600)>45))return true
  for(const o of objects){
- if(!live(o))continue
+ if(self?.guest?o.pending:!live(o))continue
  if(((x-o.x)/(o.r+16))**2+((y-o.y)/(o.sy+14))**2<1)return true
  }
+ if(self?.guest)return false
  return players.some(p=>p!==self&&!p.sail&&Math.hypot(x-p.x,y-p.y)<36)
 }
 function move(p,x,y){
@@ -841,7 +1040,7 @@ function people(){
  if(w.ch===2){
  paths[1][2]=[[818,752,'Guiding'],[861,839,'Serving'],[896,941,'Checking maps'],[805,943,'On break']]
  paths[2][2]=[[1682,573,'Welcoming'],[1840,550,'Conserving'],[1886,758,'Teaching'],[1698,782,'On break']]
- paths.push(['Visitor','NPC',[[940,753,'Waiting'],[866,683,'Map reading'],[867,597,'Walking'],[1061,596,'Photographing'],[1234,596,'Crossing'],[1390,596,'Sightseeing'],[1670,606,'Museum tour'],[1390,596,'Returning'],[1060,596,'Crossing'],[867,598,'Walking'],[866,700,'Returning']]])
+
  }
  return paths.map(([name,kind,path],j)=>({name,kind,path,id:500+j,r:19,x:path[0][0],y:path[0][1],index:0,wait:3+j,state:path[0][2]}))
 }
@@ -917,6 +1116,7 @@ function locked(i,o){
  if(k==='Tickets'&&!built('Museum'))return 'Restore the foundry'
  if(k==='House'&&o.owner!==i)return 'Your partner’s plot'
  if(k==='Pick'&&built('Pick'))return 'Picks already equipped'
+ if(k==='Lunch')return ''
  if(k==='Trail'&&!built('Lunch'))return 'Serve lunch first'
  if(k==='Walk')return 'Walk over the deck'
  if(['Wood','Coal','Stone','Ore','Wheat','Wool'].includes(k)&&sum(p.bag)>=cap(i))return 'Unload at '+spec.Cart[0].toLowerCase()+' or '+spec.Store[0].toLowerCase()
@@ -1017,6 +1217,12 @@ function follow(i,dt){
 function objective(){
  const goal=route()
  if(!goal)return 'Chapter complete · Keep exploring together'
+ if(w.ch===2){
+ if(goal[1]==='Tickets')return 'Visitors enter automatically · tap the visitor bar to set prices'
+ if(goal[1]==='Tour')return 'Visitors walk to the museum · each visit earns £2'
+ if(goal[1]==='Lunch'&&qty('Bread'))return 'Guests buy lunch automatically · each meal uses one loaf'
+ if(need(goal[1])==='Funds')return 'Guests are earning funds · '+recipe(goal[1])
+ }
  const t=hint(0,true)
  if(t?.place)return 'Open Build → choose '+siteName(t.place)+' → tap open land'
  if(t?.kind==='Walk')return t.name+' · follow the arrow'
@@ -1077,6 +1283,7 @@ function use(i,o){
  const p=players[i],k=type(o),block=locked(i,o)
  if(block||!live(o))return notify(p,block||'Already gathered')
  let message=spec[k][1],before=route()
+ if(['Tickets','Tour','Lunch'].includes(k))return manage(i)
  if(k==='NPC')return talk(i,o)
  else if(k==='Wood')message=fell(i,o)
  else if(k==='Cross'){
@@ -1102,15 +1309,14 @@ function use(i,o){
  if(k==='Field'){w.timers[o.id]=elapsed+(fast?2:12);message='Seedlings planted'}
  if(k==='Fence'){p.coins++;w.timers[o.id]=elapsed+40;message='Fence mended'}
  if(k==='Trade'||k==='Ship')p.coins+=3
- if(k==='Tickets'){w.timers[o.id]=elapsed+6;message='2 visitors • +£6'}
- if(k==='Tour')message='Guided tour • +£4'
  if(k==='Repair')message='Ironwork preserved'
  if(k==='Bridge')message='Bridge open • Walk across!'
  if(k==='Pick')message='Both picks equipped'
  if(Object.values(projects).includes(k)){message=spec[k][0].replace(' plot','')+' built!'}
  for(let [m,v] of Object.entries(products))w.store[m]=(w.store[m]||0)+v
- log(k,k==='Tickets'||k==='Coke'?2:1);if(k==='Bridge')players.forEach(a=>a.bank=east(a)?1:0)
+ log(k,k==='Coke'?2:1);if(k==='Bridge')players.forEach(a=>a.bank=east(a)?1:0)
  }
+ burst(o,['Wood','Ore','Coal','Stone','Wheat','Wool'].includes(k)?message:spec[k][0],k==='Wood'?'#a2ed69':gold)
  dirty=true
  for(const q of players)if(q.pin===k&&(!objects.some(v=>type(v)===k)||q===p))q.pin=null
  notify(p,message);p.select=null
@@ -1145,6 +1351,7 @@ function tick(dt){
  else delete w.timers[o.id]
  }
  }
+ visitorTick(dt)
  routines(dt)
  players.forEach((p,i)=>{
  p.pop=Math.max(0,p.pop-dt);p.boost=Math.max(0,p.boost-dt)
@@ -1265,6 +1472,7 @@ function sign(text,c=ink){
 function art(o){
  let k=type(o),r=w.timers[o.id]>elapsed
  if(!live(o))return o.kind==='Wood'?R(-14,-16,28,17,wood,4,ink,3)+E(0,-15,15,7,'#f9c378',ink,2):E(0,0,29,9,'#53424866')
+ if(k==='Tickets')return gateArt()
  const special=eraArt(o,k);if(special!=null)return special
  if(k==='Wood')return g(0,0,.81+(o.id%3)*.08,oak(o.id))
  if(['Coal','Ore','Stone'].includes(k))return g(0,0,1.09,rock(k==='Coal'?1:k==='Ore'?2:0)+rep(4,j=>L('M'+(j*13-23)+' '+(-32-j%2*15)+'l5 -6','#fff9',3)))+g(0,21,1,sign(k))
@@ -1303,6 +1511,7 @@ function redraw(){
  dirty=false
  const key=sceneryKey(),changed=key!==lastScenery
  if(changed){
+ routes.clear()
  if(w.ch===1){
  spec.Store[0]=built('Furnace')?'Warehouse':'Granary'
  spec.Market[0]=built('Foundry')?'Exchange':'Market'
@@ -1325,16 +1534,18 @@ function redraw(){
  oldTypes=objects.map(type)
 }
 function draw(){
+ effects=[];routes.clear()
  walks.fill(null);conversations.fill(null)
  lastScenery=undefined;oldTypes=null
- scene.innerHTML='<defs>'+gradients()+eraDefs()+'<clipPath id="half"><rect y="65" width="800" height="835"/></clipPath><g id="ground"/><g id="objects"/></defs>'+
- rep(2,i=>g(i*800,0,1,'<g clip-path="url(#half)"><g id="cam'+i+'"><use href="#ground"/><use href="#objects"/>'+
+ scene.innerHTML='<defs>'+gradients()+eraDefs()+'<clipPath id="half"><rect y="65" width="800" height="835"/></clipPath><g id="ground"/><g id="objects"/><g id="lane"/><g id="behind"/><g id="visitors"/><g id="sparks"/></defs>'+
+ rep(2,i=>g(i*800,0,1,'<g clip-path="url(#half)"><g id="cam'+i+'"><use href="#ground"/><use href="#lane"/><use href="#behind"/><use href="#objects"/><use href="#visitors"/>'+
  folk.map(f=>'<g id="f'+i+f.id+'">'+resident(f)+'<g class="routine"/></g>').join('')+
  '<g id="guide'+i+'"/>'+rep(2,j=>'<g id="ship'+i+j+'"/><g id="actor'+i+j+'"/><g id="tag'+i+j+'"/>')+
- '</g><g id="pointer'+i+'"/>'+stick(i)+'<g id="hud'+i+'"/>'+
+ '<use href="#sparks" pointer-events="none"/></g><g id="pointer'+i+'"/>'+stick(i)+'<g id="hud'+i+'"/>'+
  g(i?667:133,106,1,'<g class="tap" id="pack'+i+'">'+R(-112,-25,224,50,ink,17,colors[i],3)+'<g id="summary'+i+'"/></g>')+
  g(i?495:305,106,1,'<g id="guideBtn'+i+'" class="tap">'+R(-50,-25,100,50,colors[i],17,ink,3)+T(0,7,'Map',20,ink)+'</g>')+
  g(i?378:422,106,1,'<g id="plan'+i+'" class="tap">'+R(-56,-25,112,50,ink,17,colors[i],3)+T(0,7,'Build',20,colors[i])+'</g>')+
+ (w.ch===2?g(i?168:632,105,1,'<g class="tap" id="park'+i+'">'+R(-142,-25,284,52,ink,16,colors[i],3)+'<g id="parkReadout'+i+'"/></g>'):'')+
  g(i?523:277,797,1,'<g class="tap" id="action'+i+'">'+E(0,0,69,69,ink,snow,4)+E(0,0,57,57,colors[i])+'<g id="verb'+i+'"/></g>')+
  '</g>'))+R(797,64,6,836,ink)+R(0,0,1600,65,ink)+T(20,27,'IRONBRIDGE    /    '+(w.ch+1)+' of 3',18,gold,'start')+T(20,51,chapters[w.ch][0],19,snow,'start')+'<g id="task"/><g id="day"/>'
  redraw()
@@ -1344,6 +1555,7 @@ function draw(){
  j.onpointermove=e=>drag(i,e)
  j.onlostpointercapture=j.onpointerup=j.onpointercancel=e=>{if(sticks[i]?.id===e.pointerId){sticks[i]=null;j.previousElementSibling.removeAttribute('transform')}}
  const tap=(selector,fn)=>{$(selector+i).onpointerdown=e=>{e.stopPropagation();if(mode==='play')fn()}}
+ if(w.ch===2)tap('#park',()=>{if(!players[i].sail&&!players[i].work)manage(i)})
  tap('#plan',()=>planner(i));tap('#action',()=>act(i));tap('#pack',()=>panelMenu(i));tap('#guideBtn',()=>panelMenu(i,true))
  }
  scene.onpointerdown=e=>{
@@ -1358,10 +1570,15 @@ function draw(){
 }
 function paint(){
  if(dirty)redraw()
+ paintEffects();parkPaint()
  const r=route(),step=plans[w.ch].indexOf(r),details=objective()
  const count=r?Math.min(r[2],w.done[r[1]]||0):1,total=r?r[2]:1
  update('#task',R(290,4,995,57,'#393352',16)+R(304,10,155,45,'#ffd05c',11)+T(381,29,'TEAM GOAL',17,ink)+T(381,47,r?'Step '+(step+1)+' of '+plans[w.ch].length:'Complete',14,ink)+T(791,29,r?r[0]:'Chapter complete',26,snow)+T(791,52,details,Math.min(18,1050/details.length),gold)+T(1190,30,count+' / '+total,22,snow)+R(1120,41,140,9,'#211d36',5)+R(1120,41,140*count/total,9,'#53e3ac',5))
  for(let i=0;i<2;i++){
+ if(w.ch===2&&$('#report'+i)&&!$('#village'+i).hidden){
+ const sim=park()
+ $('#report'+i).textContent='Entry £'+sim.price+' · '+(w.done.Tickets||0)+' admitted · '+(w.done.Tour||0)+' museum visits · '+(w.done.Lunch||0)+' lunches · '+sim.missed+' missed meals'
+ }
  const panel=$('#village'+i+' .supplies')
  if(panel&&!panel.closest('aside').hidden)update('#village'+i+' .supplies',stock(i))
  }
@@ -1441,6 +1658,28 @@ function panelMenu(i,map=false){
  p.destination=null;p.pin=a==='main'?null:a;p.select=null
  }
 }
+// Secondary touch contacts do not reliably generate browser clicks.
+const touchButtons=new Map()
+document.addEventListener('pointerdown',event=>{
+ if(event.pointerType!=='touch')return
+ const button=event.target.closest('button')
+ if(!button||button.disabled)return
+ touchButtons.set(event.pointerId,{button,x:event.clientX,y:event.clientY})
+ button.setPointerCapture(event.pointerId)
+},true)
+document.addEventListener('pointercancel',event=>touchButtons.delete(event.pointerId),true)
+document.addEventListener('pointerup',event=>{
+ const press=touchButtons.get(event.pointerId)
+ if(!press)return
+ touchButtons.delete(event.pointerId)
+ const {button,x,y}=press
+ if(button.isConnected&&button.getClientRects().length&&Math.hypot(x-event.clientX,y-event.clientY)<20)button.click()
+},true)
+document.addEventListener('click',event=>{
+ if(event.isTrusted&&(event.pointerType==='touch'||event.sourceCapabilities?.firesTouchEvents)){
+ event.preventDefault();event.stopImmediatePropagation()
+ }
+},true)
 function play(){mode='play';overlay.hidden=true;scene.unpauseAnimations();scene.classList.remove('paused');save()}
 function pause(){
  conversations.fill(null)

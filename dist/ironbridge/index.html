@@ -70,7 +70,22 @@ aside.planner{left:1%;width:48%;top:8%;padding:1cqw;max-height:91%;overflow:auto
 #creator .row strong{font-size:1.35cqw}
 #creator .row button[aria-label^=Next],#creator .row button[aria-label^=Previous]{flex:0}
 #creator .custom{min-height:29cqw}
-#creator .titlebar h1{margin:0}</style><main><svg id="scene" viewBox="0 0 1600 900"></svg><div id="menu"><button id="full" aria-label="Fullscreen">⛶</button><button id="pause" aria-label="Pause and help">Ⅱ</button></div><div id="overlay" hidden><section></section></div></main><script>let n,ink,grass,shade,leaf,light,deep,water,cream,edge,pixel,seed
+#creator .titlebar h1{margin:0}
+
+aside.dialogue,aside.inventory{left:4%;width:42%;top:16%;max-height:79%}
+#village1.dialogue,#village1.inventory{left:54%}
+.dialogue .speech{gap:1cqw;background:#fff3d3;border-radius:1cqw;color:#27213f;padding:.6cqw;margin:.7cqw 0}
+.dialogue .speech svg{width:8cqw;height:9cqw;flex:none}
+.dialogue .speech p{font-size:1.4cqw;flex:1}
+.dialogue button{justify-content:center}
+.dialogue button[data-reply=bye]{background:#534b73;color:white}
+.inventory table{width:100%;border-collapse:collapse;font-size:1.14cqw;text-align:center;margin-bottom:.6cqw}
+.inventory td,.inventory th{padding:.4cqw;border-bottom:1px solid #ffffff33}
+.inventory th:first-child{text-align:left}
+.inventory .short{color:#ffc66d}.inventory .enough{color:#75ebbd}
+.inventory thead{color:#a4deff}
+
+aside .supplies{display:block}</style><main><svg id="scene" viewBox="0 0 1600 900"></svg><div id="menu"><button id="full" aria-label="Fullscreen">⛶</button><button id="pause" aria-label="Pause and help">Ⅱ</button></div><div id="overlay" hidden><section></section></div></main><script>let n,ink,grass,shade,leaf,light,deep,water,cream,edge,pixel,seed
 const rand=()=>((seed=seed*16807%2147483647)/2147483647)
 const rep=(k,f)=>Array.from({length:k},(_,i)=>f(i)).join('')
 const g=(x,y,s,body,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${body}</g>`
@@ -633,7 +648,7 @@ function advanceChapter(){
  players.forEach((p,i)=>{
  const x=530+i*155
  Object.assign(p,{x,y:682,cameraX:x,cameraY:682,facing:'down',bank:0,aimX:0,aimY:-1,
- destination:null,walk:false,stride:0,work:0,active:false,still:0,sail:0,pin:null,select:null,current:null,focus:null,pop:0})
+ destination:null,tapOnly:false,walk:false,stride:0,work:0,active:false,still:0,sail:0,pin:null,select:null,current:null,focus:null,pop:0})
  })
  carryTimers()
  folk=people()
@@ -702,7 +717,10 @@ function restoreSites(){
 }
 function planner(i){
  const box=$('#village'+i),p=players[i]
+ if(conversations[i])return
  if(p.work||p.sail)return notify(p,'Finish your action first')
+ cancelWalk(i)
+ box.className=''
  sticks[i]=null
  box.hidden=false
  box.classList.add('planner')
@@ -829,7 +847,7 @@ function people(){
 }
 function routines(dt){
  for(const f of folk){
- if(players.some(p=>p.focus===f.id&&p.work))continue
+ if(conversations.includes(f)||players.some(p=>p.focus===f.id&&p.work))continue
  if(f.name==='Visitor'&&f.index===0&&!qty('Guests')){f.state='Waiting';continue}
  if(f.wait>0){f.wait-=dt;continue}
  const next=(f.index+1)%f.path.length,[x,y,label]=f.path[next],d=Math.hypot(x-f.x,y-f.y)
@@ -840,9 +858,9 @@ function routines(dt){
  f.x+=dx;f.y+=dy
  }
 }
-function hint(i){
+function hint(i,shared=false){
  const p=players[i],r=route()
- let k=p.pin||r?.[1]||'NPC'
+ let k=(!shared&&p.pin)||r?.[1]||'NPC'
  if(k==='Walk')return {x:Math.abs(p.y-600)>38?(east(p)?1350:1050):(p.bank===1?1020:1370),y:600,kind:'Walk',name:'Walk across',id:-1}
  for(let j=0;j<8;j++){
  if(w.ch===1&&projects[k]&&!built(projects[k]))k=projects[k]
@@ -863,7 +881,7 @@ function hint(i){
  if(k==='Field'&&!objects.some(o=>type(o)==='Field'))k='Wheat'
  let list=objects.concat(folk).filter(o=>type(o)===k&&live(o)&&(!['House','Rest'].includes(k)||o.owner===i))
  const score=o=>dist(p,o)+(east(o)!==east(p)?1800:0)+(w.timers[o.id]>elapsed?500:0)
- let t=list.find(o=>p.pin&&o.site===p.destination)||list.sort((a,b)=>score(a)-score(b))[0]
+ let t=list.find(o=>!shared&&p.pin&&o.site===p.destination)||list.sort((a,b)=>score(a)-score(b))[0]
  if(!t&&['Wood','Ore','Coal','Stone'].includes(k))return objects.filter(o=>o.kind===k).sort((a,b)=>w.timers[a.id]-w.timers[b.id])[0]
  if(!t){
  const site=objects.find(o=>o.pending&&type(o)===k&&(o.owner==null||o.owner===i))
@@ -924,18 +942,142 @@ function fell(i,o){
  }
  return '+'+count+' timber'
 }
-function talk(p,o){
- const id=o.name,requests={Nell:['Wool',1,'I need wool for warm clothes.'],Tom:['Wood',2,'My boat needs two logs.'],Meg:['Stone',1,'I need stone for repairs.'],Visitor:['Bread',1,'Where can I buy bread?']}
- const [k,num,line]=requests[id]
- if(w.quest[id]===2)return id+' • '+o.state
- if(!w.quest[id]||qty(k)<num){w.quest[id]=1;return id+' • '+line}
- spend({[k]:num});w.quest[id]=2;p.coins+=5;return id+' • Thank you! +5 coins'
+// Temporary input state stays out of saved games.
+const walks=[null,null],conversations=[null,null]
+function cancelWalk(i){
+ walks[i]=null
+ const p=players[i]
+ p.walk=false;p.still=0;p.select=null
+}
+function hitSite(pt){
+ const hits=[]
+ for(const o of [...objects,...folk]){
+ if(!live(o))continue
+ const height=({NPC:86,Wool:54,Duck:38,Wood:148,Field:47,Stone:56,Coal:56,Ore:56,Cart:50,Fence:48,Fire:60})[o.kind]||115
+ const dx=Math.abs(pt.x-o.x),dy=o.y-pt.y
+ if(dx>Math.max(36,o.r+12)||dy< -Math.max(24,o.kind==='Field'?44:0)||dy>height)continue
+ hits.push([o,Math.hypot(dx,dy-height*.38)-(o.name?16:0)])
+ }
+ return hits.sort((a,b)=>a[1]-b[1])[0]?.[0]
+}
+const inReach=(p,o)=>east(p)===east(o)&&dist(p,o)<=o.r+68
+// Search the walkable ground for an interaction point, not the solid object's centre.
+function pathTo(p,o){
+ const queue=[{x:p.x,y:p.y}],seen=new Set()
+ for(let head=0;head<queue.length;head++){
+ let v=queue[head]
+ if(inReach(v,o)){
+ const path=[]
+ while(v.prev){path.push(v);v=v.prev}
+ return path.reverse()
+ }
+ for(const [dx,dy] of [[20,0],[0,20],[-20,0],[0,-20]]){
+ const x=v.x+dx,y=v.y+dy,id=Math.round(y)*2500+Math.round(x)
+ if(seen.has(id))continue
+ seen.add(id)
+ if(!blocked(x,y,p)&&!blocked(v.x+dx/2,v.y+dy/2,p))queue.push({x,y,prev:v})
+ }
+ }
+ return null
+}
+function approach(i,o){
+ const p=players[i]
+ if(!$('#village'+i).hidden||p.sail||p.work)return
+ cancelWalk(i)
+ if(east(p)!==east(o)&&!built('Bridge'))return notify(p,built('Boat')?'Take the ferry across first':'Build a boat to cross')
+ p.pop=0;p.tapOnly=true
+ walks[i]={o,kind:type(o),startX:o.x,startY:o.y,retry:0}
+}
+function follow(i,dt){
+ const p=players[i],job=walks[i],o=job.o
+ if(!live(o)||type(o)!==job.kind||(!o.name&&(o.x!==job.startX||o.y!==job.startY))){
+ cancelWalk(i);notify(p,'Site changed · tap again');return [0,0]
+ }
+ if(inReach(p,o)){
+ cancelWalk(i)
+ const d=dist(p,o)||1
+ p.aimX=(o.x-p.x)/d;p.aimY=(o.y-p.y)/d
+ act(i,o.id)
+ return [0,0]
+ }
+ if(!job.path?.length||dist(job.goal,o)>35||job.stuck>.24){
+ if(++job.retry>18){cancelWalk(i);notify(p,'Path blocked');return [0,0]}
+ job.path=pathTo(p,o);job.goal={x:o.x,y:o.y};job.stuck=0
+ if(!job.path?.length){
+ cancelWalk(i);notify(p,'Path blocked · try another side');return [0,0]
+ }
+ }
+ if(job.last&&dist(p,job.last)<.01)job.stuck+=dt
+ else job.stuck=0
+ job.last={x:p.x,y:p.y}
+ const next=job.path[0],d=dist(p,next)
+ if(d<5){job.path.shift();return job.path.length?follow(i,0):[0,0]}
+ return [(next.x-p.x)/d,(next.y-p.y)/d]
+}
+function objective(){
+ const goal=route()
+ if(!goal)return 'Chapter complete · Keep exploring together'
+ const t=hint(0,true)
+ if(t?.place)return 'Open Build → choose '+siteName(t.place)+' → tap open land'
+ if(t?.kind==='Walk')return t.name+' · follow the arrow'
+ if(!t)return recipe(goal[1])
+ const k=type(t),cost=Object.keys(spec[goal[1]][2]).length?recipe(goal[1]):''
+ if(k==='Wheat'&&w.timers[t.id]>elapsed)return 'Let the wheat ripen, then tap the golden crop'
+ if(k==='Field')return 'Tap a brown field to walk over and sow wheat'
+ if(k==='Wool')return 'Tap a sheep to walk over and shear it'
+ const action=k==='NPC'?'speak to them':spec[k][1].toLowerCase()
+ return 'Tap '+(t.name||spec[k][0])+' to '+action+(cost?'     •     '+cost:'')
+}
+function talk(i,o){
+ const p=players[i],box=$('#village'+i)
+ const [item,num,ask,story]={
+ Nell:['Wool',1,'Could you bring me some wool for warm clothes?','Sheep give us wool. We can sell it at market along with bread from our fields.'],
+ Tom:['Wood',2,'Can you spare two logs to repair my boat?','The Severn carried heavy goods to market. A boat can move more than we can carry on foot.'],
+ Meg:['Stone',1,'Can you bring me a stone for repairs?',w.ch===2?'Visitors help us pay for repairs. That keeps the old ironworks open for the next generation.':'We use local coal to make coke. It fuels the furnace that turns iron ore into iron.'],
+ Visitor:['Bread',1,'Could you share a loaf for my walk?','I came to see the Iron Bridge. The old foundry tells the story of the people who made it.']
+ }[o.name]
+ const done=()=>w.quest[o.name]===2
+ conversations[i]=o
+ box.className='dialogue';box.hidden=false
+ const close=()=>{conversations[i]=null;box.hidden=true;box.className='';box.onclick=null;p.focus=null;p.select=null;p.still=0;save()}
+ function show(line,replies){
+ box.innerHTML='<div><strong>P'+(i+1)+' · '+o.name+'</strong><button data-reply="bye" aria-label="Leave conversation">×</button></div>'+
+ '<div class="speech"><svg viewBox="-55 -110 110 126">'+resident(o)+'</svg><p>'+line+'</p></div><small>Your reply</small>'+
+ [...replies,['bye','Goodbye!']].map(([id,label])=>'<button data-reply="'+id+'">'+label+'</button>').join('')
+ }
+ const greet=()=>show(done()?'Thanks for helping me! What would you like to know?':'Hello, '+displayName(profiles[slots[i]]?.name)+'! What would you like to ask?',[
+ ['goal','What should we do next?'],['story',({Tom:'Why do we need the river?',Nell:'What can we sell?',Meg:w.ch===2?'Why preserve the ironworks?':'How do we make iron?',Visitor:'What brought you here?'})[o.name]],
+ ...(!done()?[['ask','Can I help you?']]:[])])
+ const more=[['more','I have another question.']]
+ box.onclick=e=>{
+ const reply=e.target.closest('button')?.dataset.reply
+ if(!reply)return
+ if(reply==='bye')return close()
+ if(reply==='more')return greet()
+ if(reply==='goal')return show((route()?.[0]||'Well done!')+'. '+objective(),more)
+ if(reply==='story')return show(story,more)
+ if(done())return show('Your partner already helped me. Thank you!',more)
+ if(reply==='give'&&qty(item)>=num){
+ spend({[item]:num});w.quest[o.name]=2;p.coins+=5;save()
+ return show('Thank you! Here are five coins for your help.',more)
+ }
+ if(reply==='find'){close();p.pin=item;p.destination=null;notify(p,'Follow the arrow for '+item);return}
+ w.quest[o.name]=1;save()
+ show(ask+' Your team has '+qty(item)+' of '+num+'.',[qty(item)>=num?['give','Give '+num+' '+item.toLowerCase()+' from team supplies']:['find','Show me where to find it.'],...more])
+ }
+ greet()
+}
+function stock(i){
+ const p=players[i],cost=route()?spec[route()[1]][2]:{}
+ const goods=new Set([...Object.keys(cost),...Object.keys(p.bag),...Object.keys(players[1-i].bag),...Object.keys(w.store)])
+ const rows=[...goods].filter(k=>cost[k]||qty(k)).map(k=>'<tr><th>'+k+'</th><td>'+(p.bag[k]||0)+'</td><td>'+(players[1-i].bag[k]||0)+'</td><td>'+(w.store[k]||0)+'</td><td class="'+(qty(k)<cost[k]?'short':'enough')+'">'+qty(k)+(cost[k]?' / '+cost[k]:'')+'</td></tr>')
+ return '<p>My pack · '+sum(p.bag)+' / '+cap(i)+'　 •　 '+p.coins+' coins</p>'+(rows.length?'<table><thead><tr><th>Material</th><th>Mine</th><th>Partner</th><th>Store</th><th>Team / goal</th></tr></thead><tbody>'+rows.join('')+'</tbody></table>':'<p>Your pack is empty. Tap a tree to collect wood.</p>')+'<small>Both packs and the store count towards the goal.</small>'
 }
 function use(i,o){
  const p=players[i],k=type(o),block=locked(i,o)
  if(block||!live(o))return notify(p,block||'Already gathered')
  let message=spec[k][1],before=route()
- if(k==='NPC')message=talk(p,o)
+ if(k==='NPC')return talk(i,o)
  else if(k==='Wood')message=fell(i,o)
  else if(k==='Cross'){
  p.sail=2.6;p.from=p.x;p.sign=east(p)?-1:1;p.y=976;message='River Severn'
@@ -982,6 +1124,7 @@ function act(i,id){
  if(mode!=='play'||!$('#village'+i).hidden)return
  let p=players[i]
  if(p.sail||p.work)return
+ if(walks[i]){cancelWalk(i);return}
  if(id!=null)p.select=id
  let o=focus(i)
  if(!o)return hint(i)?.place?planner(i):panelMenu(i,true);if(id!=null&&o.id!==id)return notify(p,'Move closer')
@@ -1022,6 +1165,12 @@ function tick(dt){
  }else{
  const a=i?['ArrowLeft','ArrowRight','ArrowUp','ArrowDown']:['a','d','w','s']
  let x=sticks[i]?.x??(keys.has(a[1])-keys.has(a[0])),y=sticks[i]?.y??(keys.has(a[3])-keys.has(a[2])),m=Math.hypot(x,y)
+ if(m>.16)p.tapOnly=false
+ if(m>.16&&walks[i])cancelWalk(i)
+ if(walks[i]){
+ ;[x,y]=follow(i,dt);m=Math.hypot(x,y)
+ if(p.work||!walks[i])return
+ }
  p.walk=m>.16
  if(p.walk){
  p.select=null;p.aimX=x/m;p.aimY=y/m
@@ -1038,7 +1187,7 @@ function tick(dt){
  }
  }
  let o=focus(i)
- if(!p.walk&&o&&['Wood','Coal','Ore','Stone','Wheat','Wool'].includes(type(o))&&!locked(i,o)){
+ if(!p.walk&&!p.work&&!walks[i]&&!p.tapOnly&&o&&['Wood','Coal','Ore','Stone','Wheat','Wool'].includes(type(o))&&!locked(i,o)){
  p.still=(p.still||0)+dt
  if(p.still>.55){act(i);p.still=0}
  }else p.still=0
@@ -1176,6 +1325,7 @@ function redraw(){
  oldTypes=objects.map(type)
 }
 function draw(){
+ walks.fill(null);conversations.fill(null)
  lastScenery=undefined;oldTypes=null
  scene.innerHTML='<defs>'+gradients()+eraDefs()+'<clipPath id="half"><rect y="65" width="800" height="835"/></clipPath><g id="ground"/><g id="objects"/></defs>'+
  rep(2,i=>g(i*800,0,1,'<g clip-path="url(#half)"><g id="cam'+i+'"><use href="#ground"/><use href="#objects"/>'+
@@ -1185,7 +1335,7 @@ function draw(){
  g(i?667:133,106,1,'<g class="tap" id="pack'+i+'">'+R(-112,-25,224,50,ink,17,colors[i],3)+'<g id="summary'+i+'"/></g>')+
  g(i?495:305,106,1,'<g id="guideBtn'+i+'" class="tap">'+R(-50,-25,100,50,colors[i],17,ink,3)+T(0,7,'Map',20,ink)+'</g>')+
  g(i?378:422,106,1,'<g id="plan'+i+'" class="tap">'+R(-56,-25,112,50,ink,17,colors[i],3)+T(0,7,'Build',20,colors[i])+'</g>')+
- g(i?92:708,797,1,'<g class="tap" id="action'+i+'">'+E(0,0,69,69,ink,snow,4)+E(0,0,57,57,colors[i])+'<g id="verb'+i+'"/></g>')+
+ g(i?523:277,797,1,'<g class="tap" id="action'+i+'">'+E(0,0,69,69,ink,snow,4)+E(0,0,57,57,colors[i])+'<g id="verb'+i+'"/></g>')+
  '</g>'))+R(797,64,6,836,ink)+R(0,0,1600,65,ink)+T(20,27,'IRONBRIDGE    /    '+(w.ch+1)+' of 3',18,gold,'start')+T(20,51,chapters[w.ch][0],19,snow,'start')+'<g id="task"/><g id="day"/>'
  redraw()
  for(let i=0;i<2;i++){
@@ -1200,19 +1350,21 @@ function draw(){
  if(mode!=='play'||e.target.closest('.tap,[id^=joy]'))return
  const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(scene.getScreenCTM().inverse()),i=Number(point.x>=800),p=players[i]
  let cursor={x:point.x-i*800-400+p.cameraX,y:point.y-465+p.cameraY}
- const o=[...objects,...folk].filter(l=>live(l)&&Math.abs(cursor.x-l.x)<Math.max(35,l.r+10)&&cursor.y<=l.y+25&&cursor.y>=l.y-(l.kind==='Wood'?113:90)).sort((a,b)=>Math.abs(a.x-cursor.x)-Math.abs(b.x-cursor.x))[0]
- if(o){
- const d=dist(p,o)||1;p.aimX=(o.x-p.x)/d;p.aimY=(o.y-p.y)/d
- if(d<=o.r+81)act(i,o.id)
- else{p.destination=o.site;p.pin=type(o);notify(p,'Walk closer • '+spec[type(o)][0])}
- }
+ const o=hitSite(cursor)
+ if(o)approach(i,o)
+
  }
  paint()
 }
 function paint(){
  if(dirty)redraw()
- const r=route(),iStep=plans[w.ch].indexOf(r),progressText=r?(iStep+1)+' / '+plans[w.ch].length+'     '+r[0]+'   '+Math.min(r[2],w.done[r[1]]||0)+' / '+r[2]:'Chapter complete'
- update('#task',T(786,29,progressText,23,snow)+T(786,52,w.until>elapsed?w.banner:w.ch===2?'£'+qty('Funds')+' fund   •   '+qty('Guests')+' waiting    /    '+(r?recipe(r[1]):'Heritage trail open'):r?recipe(r[1]):'Explore together',17,gold))
+ const r=route(),step=plans[w.ch].indexOf(r),details=objective()
+ const count=r?Math.min(r[2],w.done[r[1]]||0):1,total=r?r[2]:1
+ update('#task',R(290,4,995,57,'#393352',16)+R(304,10,155,45,'#ffd05c',11)+T(381,29,'TEAM GOAL',17,ink)+T(381,47,r?'Step '+(step+1)+' of '+plans[w.ch].length:'Complete',14,ink)+T(791,29,r?r[0]:'Chapter complete',26,snow)+T(791,52,details,Math.min(18,1050/details.length),gold)+T(1190,30,count+' / '+total,22,snow)+R(1120,41,140,9,'#211d36',5)+R(1120,41,140*count/total,9,'#53e3ac',5))
+ for(let i=0;i<2;i++){
+ const panel=$('#village'+i+' .supplies')
+ if(panel&&!panel.closest('aside').hidden)update('#village'+i+' .supplies',stock(i))
+ }
  update('#day',T(1343,39,['Morning','Midday','Afternoon','Dusk'][Math.floor(elapsed/30)%4],19))
  players.forEach((p,i)=>{
  const cx=400-p.cameraX,cy=465-p.cameraY
@@ -1233,7 +1385,7 @@ function paint(){
  update('#tag'+i+j,R(-width/2,-17,width,28,colors[j],13,ink,2)+T(0,4,name,17,ink))
  pose(j,q,{site:q.current||'Wood',harvest:['Stone','Ore','Wood','Coal'].includes(q.current),setup:['Boat','Bridge','House','Museum',...Object.values(projects)].includes(q.current)},i)
  })
- const t=hint(i),o=focus(i),k=o&&type(o),block=o&&locked(i,o),c=colors[i]
+ const t=walks[i]?.o||hint(i),o=focus(i),k=o&&type(o),block=o&&locked(i,o),c=colors[i]
  const guide=$('#guide'+i),pointer=$('#pointer'+i)
  guide.style.display=pointer.style.display=t&&!t.place&&!p.sail?'':'none'
  if(t){
@@ -1245,11 +1397,12 @@ function paint(){
  }
  let target=t&&!live(t)?'Returns in '+Math.ceil(w.timers[t.id]-elapsed)+'s · '+spec[t.kind][0]:t?.name|| (t?spec[type(t)][0]:'Explore')
  let prompt=p.pop>0?p.notice:t?.place?'Tap Build to choose a site':p.sail?'Sailing the Severn':o?(block||spec[k][1]):'Walk to '+target
- let action=p.work?'Busy':!o?(t?.place?'Build':'Map'):block?'Info':spec[k][1].split(' ')[0]
+ if(walks[i])prompt='Walking to '+target+' · steer to cancel'
+ let action=walks[i]?'Stop':p.work?'Busy':!o?(t?.place?'Build':'Map'):block?'Info':spec[k][1].split(' ')[0]
  update('#verb'+i,T(0,6,action,action.length>6?15:19,ink))
- update('#summary'+i,T(0,7,'P'+(i+1)+'   Pack '+sum(p.bag)+'/'+cap(i)+'   •   '+p.coins+'c',18,c))
+ update('#summary'+i,T(0,7,'Inventory  '+sum(p.bag)+'/'+cap(i)+'   •   '+p.coins+'c',18,c))
  const bag=Object.entries(p.bag).filter(([,v])=>v).map(([m,v])=>v+' '+m).join('   ')||'Pack empty'
- update('#hud'+i,g(i?405:395,816,1,R(-202,-58,404,115,'#201d35f5',19)+T(-183,-30,'›  '+target,19,c,'start')+T(-183,0,prompt,prompt.length>36?14:18,snow,'start')+T(-183,29,bag.length>41?bag.slice(0,37)+'…':bag,16,gold,'start')+R(-181,41,362,5,'#ffffff40',3)+R(-181,41,362*Math.min(1,p.work/actionTime(p)),5,c,3)))
+ update('#hud'+i,g(i?216:584,812,1,R(-202,-58,404,115,'#201d35f5',19)+T(-183,-30,'›  '+target,19,c,'start')+T(-183,0,prompt,prompt.length>36?14:18,snow,'start')+T(-183,29,bag.length>41?bag.slice(0,37)+'…':bag,16,gold,'start')+R(-181,41,362,5,'#ffffff40',3)+R(-181,41,362*Math.min(1,p.work/actionTime(p)),5,c,3)))
  })
 }
 function recipe(k){
@@ -1259,15 +1412,15 @@ function recipe(k){
 
 function panelMenu(i,map=false){
  let box=$('#village'+i),p=players[i]
- box.classList.remove('planner')
+ if(conversations[i]||p.work||p.sail)return
+ cancelWalk(i);box.className=map?'':'inventory'
  if(!box.hidden){box.hidden=true;return}
  sticks[i]=null;box.hidden=false
  const row=(key,label,detail)=>'<button data-choice="'+key+'"><b>'+label+'</b><span>'+detail+'</span></button>'
- const goods=Object.keys({...w.store,...p.bag,...players[1-i].bag}).filter(k=>qty(k)>0)
  const price=3+p.rank*2
  let rows=map?'<svg viewBox="0 0 400 240" class="mini">'+R(0,0,400,240,w.ch===1&&!built('Furnace')?'#99c865':['#99c865','#956f61','#dfdac7'][w.ch],14)+R(184,0,32,240,'#39a7c7')+(built('Bridge')?R(174,94,52,13,red):'')+
  objects.filter(o=>!o.pending).map(o=>E(o.x/6,o.y/6,o.r/7,o.sy/7,o.kind==='Wood'?'#2c7956':o.kind==='Field'?gold:ink)).join('')+players.map((q,j)=>E(q.x/6,q.y/6,8,8,colors[j],ink,2)+T(q.x/6,q.y/6+4,j+1,12,ink)).join('')+'</svg>':
- '<p>My pack  /  '+sum(p.bag)+' of '+cap(i)+'　 •　 '+p.coins+' coins</p><small>Shared supplies include both packs and the store. Crafting pools your materials.</small><div class="stock">'+goods.map(k=>'<span>'+k+'　'+(p.bag[k]||0)+' mine · '+qty(k)+' total</span>').join('')+'</div>'
+ '<div class="supplies">'+stock(i)+'</div>'
  const list=map?[...new Set(objects.concat(folk).filter(o=>live(o)).map(type))]:[]
  rows+=row('main','Follow chapter',route()?.[0]||'Free play')
  if(!map){
@@ -1290,9 +1443,10 @@ function panelMenu(i,map=false){
 }
 function play(){mode='play';overlay.hidden=true;scene.unpauseAnimations();scene.classList.remove('paused');save()}
 function pause(){
+ conversations.fill(null)
  if(mode!=='play')return
  mode='pause'
- modal('Life on the Severn','<p>Steer with the sticks or WASD and arrow keys. Face a resource and stop to harvest. Tap a nearby object or press the action button (E / Enter). Open Map to choose a destination.</p><p>Tap Build, select a field or building and choose its site. Replacing a field clears its crop. Use Pack to buy upgrades. Chapter progress and supplies are shared.</p>',[['Resume',play],...(w.answered&&w.ch<2?[['Next chapter',advanceChapter]]:[]),['Edit builders',()=>{overlay.hidden=true;customise(()=>{draw();play()})}],['Chapters',()=>choose(true)],['Journal',journal]])
+ modal('Life on the Severn','<p>Steer with the sticks or WASD and arrow keys. Face a resource and stop to harvest. Tap a person, animal or object to walk over and interact. Steer to cancel, or press E / Enter nearby. Open Map to choose a destination.</p><p>Tap Build, select a field or building and choose its site. Replacing a field clears its crop. Open Inventory for supplies and upgrades. Chapter progress and supplies are shared.</p>',[['Resume',play],...(w.answered&&w.ch<2?[['Next chapter',advanceChapter]]:[]),['Edit builders',()=>{overlay.hidden=true;customise(()=>{draw();play()})}],['Chapters',()=>choose(true)],['Journal',journal]])
 }
 function choose(existing){
  mode='choose'
@@ -1313,9 +1467,10 @@ function intro(){
  const [title,time,blurb]=chapters[w.ch]
  const homes=w.homes.filter(Boolean).length
  const carried=w.continued?'<p>Back on the west bank with your boat'+(homes?' and '+homes+' cottage'+(homes===1?'':'s'):'')+'. '+(w.ch===2?'Your bridge and ironworks are still here. ':'')+'Use Build to choose sites. Your supplies came with you.</p>':''
- modal(title,'<p>'+blurb+'</p>'+(carried||'<p>Steer to the arrow. Stop to harvest or tap a nearby object. Use Build to choose sites and Map to explore.</p>'),[['Start together',play],['Chapters',()=>choose(!!w.continued)]],'CHAPTER '+(w.ch+1)+'   /   '+time)
+ modal(title,'<p>'+blurb+'</p>'+(carried||'<p>Tap a tree, animal or neighbour to walk over and interact. Use Build to choose sites and Map to explore.</p>'),[['Start together',play],['Chapters',()=>choose(!!w.continued)]],'CHAPTER '+(w.ch+1)+'   /   '+time)
 }
 function lesson(){
+ conversations.fill(null);walks.fill(null)
  const questions=[
  ['Why settle on the Severn?',['Fields supplied food and boats carried goods.','The Iron Bridge already carried traffic.'],0,'How could a family sell more than it could carry?'],
  ['What helped iron production expand?',['Tourists brought iron ore.','Abraham Darby I used coke made from coal.'],1,'The bridge was completed in 1779 and opened in 1781. Why did a permanent crossing matter?'],
@@ -1344,7 +1499,7 @@ onkeyup=e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key)
 onblur=()=>{stop();if(mode==='play')save()}
 window.addEventListener('pagehide',()=>{if(mode==='play')save()})
 window.advanceTime=ms=>{while(ms>0&&mode==='play'){tick(Math.min(ms,25)/1000);ms-=25}if(mode==='play')paint()}
-window.render_game_to_text=()=>JSON.stringify({mode,chapter:w.ch+1,task:route(),world:w,slots,looks,elapsed,coordinates:'2400 × 1440, east positive x, south positive y',players:players.map((p,i)=>({...p,stick:!!sticks[i],target:hint(i),near:focus(i)?.kind})),folk})
+window.render_game_to_text=()=>JSON.stringify({mode,chapter:w.ch+1,task:route(),objective:objective(),talking:conversations.map(o=>o?.name),walkingTo:walks.map(j=>j?.o.id),world:w,slots,looks,elapsed,coordinates:'2400 × 1440, east positive x, south positive y',players:players.map((p,i)=>({...p,stick:!!sticks[i],target:hint(i),near:focus(i)?.kind})),folk})
 for(let i=0;i<2;i++){let a=document.createElement('aside');a.id='village'+i;a.hidden=true;$('main').append(a)}
 let saved=null
 try{saved=JSON.parse(localStorage.getItem(key))}catch{}

@@ -92,7 +92,23 @@ aside .supplies{display:block}
 #creator .choices{min-width:0}
 #creator .row button.sample{box-sizing:border-box;line-height:1}
 aside>div:first-child>button:first-of-type{width:3.65cqw;min-height:3.65cqw;justify-content:center;touch-action:none}
-aside button:active,#creator button:active{transform:none;filter:brightness(1.15)}</style><main><svg id="scene" viewBox="0 0 1600 900"></svg><div id="menu"><button id="full" aria-label="Fullscreen">⛶</button><button id="pause" aria-label="Pause and help">Ⅱ</button></div><div id="overlay" hidden><section></section></div></main><script>let n,ink,grass,shade,leaf,light,deep,water,cream,edge,pixel,seed
+aside button:active,#creator button:active{transform:none;filter:brightness(1.15)}
+.lessonSteps{display:flex;gap:.7cqw;text-align:left;font-size:1.23cqw;line-height:1.35}
+.lessonSteps div{flex:1;background:#171c36;padding:1cqw;border-radius:.9cqw;color:#fff9df}
+.lessonSteps b{display:block;color:#50dfff;margin-bottom:.4cqw;font-size:1.4cqw}
+.lessonSteps div:nth-child(2) b{color:#ffd05c}
+.lessonSteps div:last-child b{color:#63e9ac}
+.atlas nav,.atlas .destinations{display:flex;gap:.4cqw;margin:.4cqw 0}
+.atlas nav button,.atlas .trip button,.atlas .destinations button{width:auto;flex:1;font-size:1.08cqw;justify-content:center;padding:.55cqw;margin:0}
+.atlas .trip button,.atlas nav .active{background:#53e3ac;color:#171c36}
+.atlas .trip button{flex:0 0 13cqw}
+.atlas .trip{margin-top:.4cqw}
+.atlas .destinations{overflow:auto;touch-action:pan-x}
+.atlas .destinations button{flex:none;white-space:nowrap;touch-action:pan-x}
+.atlas .destinations button:first-child{color:#ffd05c}
+
+.atlas .destinations button:first-child{background:#403961;color:#fff5bc}
+.atlas .town{cursor:pointer}</style><main><svg id="scene" viewBox="0 0 1600 900"></svg><div id="menu"><button id="full" aria-label="Fullscreen">⛶</button><button id="pause" aria-label="Pause and help">Ⅱ</button></div><div id="overlay" hidden><section></section></div></main><script>let n,ink,grass,shade,leaf,light,deep,water,cream,edge,pixel,seed
 const rand=()=>((seed=seed*16807%2147483647)/2147483647)
 const rep=(k,f)=>Array.from({length:k},(_,i)=>f(i)).join('')
 const g=(x,y,s,body,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${body}</g>`
@@ -312,6 +328,9 @@ function pose(i,p,t,view){
  e.innerHTML=sprite(i,p,t);e.pose=key
  e.parts=['torso','arm0','arm1','leg0','leg1'].map(k=>e.querySelector('.'+k))
  }
+ const stamp=key+p.x+','+p.y
+ if(!p.walk&&!p.active&&e.rest===stamp)return
+ e.rest=p.walk||p.active?null:stamp
  let stride=p.walk?Math.sin(p.stride):0
  e.setAttribute('transform','translate('+p.x+' '+p.y+') scale('+(p.facing==='left'?-.61:.61)+' .61)')
  e.classList.toggle('working',!!p.active)
@@ -766,6 +785,134 @@ function manage(i){
  if(b.dataset.price){sim.price=+b.dataset.price;save()}
  else box.hidden=true
  }
+}</script><script>// The same map projection is used for construction and travel.
+function chart(i,selected,planning=false,visible=null){
+ const markers=objects.concat(planning?[]:folk).filter(o=>!o.pending&&(planning||live(o)))
+ const mark=o=>{
+ const k=type(o),lockedResource=!live(o)
+ const tone=k==='Wood'?'#24745b':k==='Coal'?'#343451':k==='Ore'?'#cf6345':k==='Stone'?'#8089a3':k==='NPC'?'#7157c1':k==='Wool'?'#fff9dc':o.kind==='Field'?'#e59d30':'#ad513a'
+ let icon
+ if(k==='Wood')icon=E(0,0,35,32,tone,'#155545',5)+E(-8,-10,18,14,'#81c457')
+ else if(['Stone','Coal','Ore'].includes(k))icon=P('M-47 28L-31 -26L12 -47L50 4L38 33Z',tone,ink,6)+L('M-28 8L-4 -22L13 2',snow,6)
+ else if(o.kind==='Boat')icon=P('M-52 0H52L30 37H-35Z',wood,ink,6)+P('M0 -58V-5H43Z',snow,ink,6)
+ else if(o.kind==='Field')icon=R(-58,-37,116,74,tone,9,ink,5)+rep(4,j=>R(-42+j*24,-28,12,56,k==='Wheat'?'#fef58b':'#825331',4))
+ else if(k==='Wool')icon=g(0,16,1.75,sheep())
+ else if(k==='NPC'||k==='Duck')icon=E(0,0,46,46,tone,ink,6)+T(0,19,k==='Duck'?'D':o.name[0],55,snow)
+ else icon=R(-47,-22,94,65,'#fff0c2',8,ink,6)+P('M-59 -17L0 -61L59 -17Z',tone,ink,6)+R(-13,4,26,39,ink,3)
+ return g(o.x,o.y,1,'<g opacity="'+(visible&&!visible.includes(o)?.16:lockedResource?.4:1)+'">'+icon+'</g>')
+ }
+ return R(0,0,2400,1440,'#90c998',54)+R(65,150,2270,1200,'#c8e6a1',36)+
+ L('M65 600H2335M65 975H2335M553 150V1350M1810 150V1350','#fff1bf',60)+
+ R(1100,0,200,1440,'#319fbe')+R(1100,0,200,1440,'none','#ecffed',9)+
+ g(1200,300,1,T(0,17,'SEVERN',49,snow),90)+
+ (built('Bridge')?R(1055,550,290,100,'#b34737',10,ink,7)+rep(7,j=>R(1070+38*j,560,12,80,'#edaa79')):L('M1080 974H1320',snow,12,'stroke-dasharray="18 23"'))+
+ T(560,101,'WEST BANK',55,ink)+T(1820,101,'EAST BANK',55,ink)+
+ markers.map(mark).join('')+
+ (selected&&!selected.pending?E(selected.x,selected.y,98,82,'#ffdc5533',ink,22)+E(selected.x,selected.y,98,82,'none',gold,12):'')+
+ players.map((q,j)=>g(q.x,q.y,1,E(0,0,58,58,colors[j],ink,8)+T(0,21,'P'+(j+1),52,ink))).join('')
+}
+function atlas(i){
+ const box=$('#village'+i),p=players[i]
+ box.className='planner atlas'
+ let chosen=hint(i,true),filter='All'
+ const options=['All','Materials','People','Buildings']
+ function refresh(){
+ const available=objects.concat(folk).filter(o=>live(o)&&(!o.kind||filter==='All'||(o.name?'People':movable(o)||o.kind==='Boat'||o.kind==='Bridge'?'Buildings':'Materials')===filter))
+ available.sort((a,b)=>dist(a,p)-dist(b,p))
+ const label=o=>o.name||(['Wood','Coal','Ore','Stone'].includes(o.kind)?spec[o.kind][0]:siteName(o))
+ const targets=available.filter((o,j)=>j===available.findIndex(a=>label(a)===label(o)))
+ const title=chosen?.place?'Place '+siteName(chosen.place):chosen?label(chosen):'Tap a landmark'
+ box.innerHTML='<div><strong>P'+(i+1)+' · Explore the gorge</strong><button data-choice="close" aria-label="Close map">×</button></div>'+
+ '<nav>'+options.map(k=>'<button data-filter="'+k+'" class="'+(k===filter?'active':'')+'">'+k+'</button>').join('')+'</nav>'+
+ '<svg class="town" viewBox="0 0 2400 1440">'+chart(i,chosen?.place?null:chosen,false,available)+'</svg>'+
+ '<div class="trip"><strong>'+title+'</strong><button data-choice="go">'+(chosen?.place?'Open Build':chosen?'Go there →':'Select')+'</button></div>'+
+ '<div class="destinations"><button data-choice="goal">★ Team goal</button>'+targets.map(o=>'<button data-site="'+o.id+'">'+label(o)+'</button>').join('')+'</div>'
+ box.querySelector('svg').onpointerdown=e=>{
+ const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(e.currentTarget.getScreenCTM().inverse())
+ const nearest=available.sort((a,b)=>dist(a,pt)-dist(b,pt))[0]
+ if(nearest&&dist(nearest,pt)<140){chosen=nearest;refresh()}
+ }
+ box.onclick=e=>{
+ const b=e.target.closest('button');if(!b)return
+ if(b.dataset.filter){filter=b.dataset.filter;chosen=null;refresh();return}
+ if(b.dataset.site){chosen=available.find(v=>v.id===+b.dataset.site);refresh();return}
+ if(b.dataset.choice==='goal'){chosen=hint(i,true);filter='All';refresh();return}
+ if(b.dataset.choice==='go'&&!chosen)return
+ box.hidden=true;box.className=''
+ if(b.dataset.choice==='go'){p.pin=null;p.destination=null;guideTo(i,chosen)}
+ }
+ }
+ refresh()
+}
+function guideTo(i,t=hint(i,true)){
+ const p=players[i]
+ if(t?.pending)return notify(p,'Site changed · reopen Map')
+ if(!t||p.sail||p.work||!$('#village'+i).hidden)return
+
+ if(t.place)return planner(i,t.place)
+ if(t.id===-1){
+ const right=!east(p)
+ if(t.kind==='Walk')approach(i,{id:-1,kind:'Walk',name:'Crossing',x:right?1390:1010,y:600,r:10})
+ return
+ }
+ if(east(p)!==east(t)&&!built('Bridge')){
+ if(!built('Boat'))return notify(p,'Build a boat to cross first')
+ p.pin=type(t);p.destination=t.site
+ return approach(i,objects.find(o=>o.kind==='Boat'&&east(o)===east(p)))
+ }
+ approach(i,t)
+}
+function nextLabel(t){
+ if(!t)return 'Explore freely'
+ if(t.place)return 'Place '+siteName(t.place)
+ if(t.kind==='Walk')return 'Cross the bridge'
+ if(w.timers[t.id]>elapsed)return 'Ready in '+Math.ceil(w.timers[t.id]-elapsed)+'s'
+ return spec[type(t)][1]
+}
+function coachCard(i,t){
+ const p=players[i],c=colors[i],busy=walks[i]||p.work||p.sail
+ const title=p.sail?'Crossing the Severn':walks[i]?'Walking to '+(t?.name||spec[type(t)]?.[0]):p.work?spec[p.current]?.[1]||'Working…':nextLabel(t)
+ const sub=p.pop>0?p.notice:walks[i]?'Steer to cancel':p.work?'Working…':t?.place?'Tap here, then choose open land':t?'Tap here to walk and interact':'Tap a person, animal or tree'
+ const bag=Object.entries(p.bag).filter(([,n])=>n).map(([k,n])=>n+' '+k).join('   ')
+ return g(i?216:584,810,1,R(-201,-71,402,142,'#171c36',21,c,3)+
+ R(-191,-61,382,56,c,14)+T(-175,-26,title,Math.min(23,500/title.length),ink,'start')+
+ T(164,-24,busy?'…':'→',29,ink)+T(-177,21,sub,Math.min(18,580/sub.length),snow,'start')+
+ T(-177,49,bag.length>35?bag.slice(0,33)+'…':bag||'Inventory empty',16,'#a7c4dc','start')+
+ (p.work?R(-176,56,350*p.work/actionTime(p),6,c,3):''))
+}
+function forgeDial(i,p){
+ const phase=heat(p),hot=Math.abs(phase-.5)<.145
+ return g(i?216:584,810,1,R(-201,-71,402,142,ink,20,gold,4)+T(0,-38,'FORGE  •  '+spec[p.current][1],19,gold)+
+ R(-166,-21,332,32,'#df5d43',10)+R(-48,-21,96,32,'#58e7ae',4)+
+ R(-171+332*phase,-30,10,50,snow,5,ink,2)+T(0,47,hot?'STRIKE NOW!':'Tap here in green for a bonus',20,hot?'#58e7ae':snow))
+}
+const smith=p=>w.ch===1&&['Coke','Iron','Rib','Pots'].includes(p.current)&&p.work
+const heat=p=>1-Math.abs(1-(p.work*1.55)%2)
+function strike(i){
+ const p=players[i]
+ if(!smith(p)||p.perfect)return
+ if(Math.abs(heat(p)-.5)<.145){p.perfect=true;p.work=actionTime(p);burst({x:p.x,y:p.y-95},'Perfect!',gold)}
+ else notify(p,'Try on the next pass')
+}
+function reward(i,o,k){
+ const p=players[i]
+ if(!w.ch&&['Wool','Field','Wheat','Flour','Bread','Trade'].includes(k)){
+ const chain=w.chain||{}
+ const relay=chain.player!==i&&elapsed<chain.until
+ w.chain={player:i,until:elapsed+15,hits:relay?chain.hits+1:1}
+ if(relay){
+ players.forEach(q=>{q.coins++;q.boost=Math.max(q.boost,12)})
+ burst(p,'Relay ×'+w.chain.hits,'#69efbd')
+ for(const f of objects)if(f.kind==='Field'&&w.timers[f.id]>elapsed)w.timers[f.id]=elapsed
+ }
+ }
+ if(p.perfect&&['Coke','Iron','Rib','Pots'].includes(k)){
+ const bonus=k==='Rib'?'Iron':k
+ w.store[bonus]=(w.store[bonus]||0)+1
+ if(k!=='Rib')log(k)
+ p.coins+=2;burst(p,'+1 '+bonus,gold)
+ }
+ p.perfect=false
 }</script><script>'use strict'
 const $=s=>document.querySelector(s),scene=$('#scene'),overlay=$('#overlay'),colors=[blue,gold],sticks=[null,null],keys=new Set()
 const key='gorge.chapters.v2',clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
@@ -773,11 +920,11 @@ ink='#28233a';cream=snow;pixel=false;n=0;grass='#99ce64';leaf='#46a853';light='#
 let players=[],mode='create',w,objects=[],folk=[],fast=false,dirty=true,saveTimer=0,elapsed=0
 const chapters=[
  ['Farms by the Severn','Before the iron boom','Shropshire, England. Grow wheat, shear sheep and turn grain into bread. Trade your surplus and build a boat. Other trades already existed here too.'],
- ['The age of iron','1709 – 1781','In 1709 Abraham Darby I used coke to smelt iron at Coalbrookdale. Bring wood and stone to the marked plots. Watch the fields give way to workshops, wagonways and workers’ homes as you build towards the Iron Bridge.'],
+ ['The age of iron','1709 – 1781','In 1709 Abraham Darby I used coke to smelt iron at Coalbrookdale. Collect wood and stone to build workshops. Watch the fields give way to workshops, wagonways and workers’ homes as you build towards the Iron Bridge.'],
  ['A living museum','Today','As heavy industry declined, preserving the furnaces and bridge gave the gorge a new role. Restore the museum and build an entrance gate. Visitors pay and explore on their own. Set admission prices, bake bread for the café and invest in conservation.']
 ]
 const plans=[
- [['Sow wheat','Field',4],['Reap wheat','Wheat',8],['Shear sheep','Wool',4],['Grind flour','Flour',4],['Bake bread','Bread',4],['Sell at market','Trade',2],['Launch the boat','Boat',1],['Land on the east bank','Cross',1]],
+ [['Shear both sheep','Wool',4],['Sow wheat','Field',2],['Reap wheat','Wheat',4],['Grind flour','Flour',2],['Bake bread','Bread',2],['Sell at market','Trade',1],['Launch the boat','Boat',1],['Land on the east bank','Cross',1]],
  [['Build a river boat','Boat',1],['Build the workshop','Workshop',1],['Craft stone picks','Pick',1],['Build coke ovens','Ovens',1],['Fire the coke oven','Coke',6],['Build a blast furnace','Furnace',1],['Smelt cast iron','Iron',6],['Build the foundry','Foundry',1],['Cast cooking pots','Pots',2],['Build the wharf','Wharf',1],['Ship pots downriver','Ship',1],['Cast five ribs','Rib',5],['Raise the arch','Bridge',1],['Walk over the bridge','Walk',1]],
  [['Restore the foundry','Museum',1],['Open the entrance gate','Office',1],['Welcome visitors','Tickets',6],['Museum visits','Tour',3],['Care for the bridge','Repair',2],['Open the riverside café','Cafe',1],['Café lunches sold','Lunch',3],['Finish the heritage trail','Trail',1]]
 ]
@@ -791,7 +938,7 @@ const spec={
  Bus:['Tour bus','Read map',{},{}],
  Field:['Wheat field','Sow wheat',{},{}],Wheat:['Golden wheat','Reap wheat',{}, {Wheat:2}],
  Wool:['Sheep','Shear wool',{}, {Wool:2}],Flour:['Watermill','Mill grain',{Wheat:2},{Flour:1}],Bread:['Bakehouse','Bake bread',{Flour:1},{Bread:1}],
- Trade:['Market','Sell produce',{Bread:2,Wool:2},{}],Boat:['Boat yard','Build boat',{Wood:6},{}],Cross:['Landing','Sail across',{},{}],
+ Trade:['Market','Sell produce',{Bread:2,Wool:4},{}],Boat:['Boat yard','Build boat',{Wood:4},{}],Cross:['Landing','Sail across',{},{}],
  Pick:['Workshop','Make picks',{Wood:3,Stone:3},{}],Coke:['Coke oven','Bake coal',{Coal:2},{Coke:2}],Iron:['Blast furnace','Smelt iron',{Coke:1,Ore:1},{Iron:1}],
  Pots:['Foundry','Cast pots',{Iron:1},{Pots:1}],Ship:['Wharf','Ship pots',{Pots:2},{}],Rib:['Rib mould','Cast rib',{Iron:1},{Rib:1}],
  Bridge:['Bridge works','Build bridge',{Stone:6,Rib:5,Wood:4},{}],Walk:['Iron Bridge','Cross on foot',{},{}],
@@ -913,7 +1060,7 @@ function restoreSites(){
  }
  rememberSites()
 }
-function planner(i){
+function planner(i,preferred){
  const box=$('#village'+i),p=players[i]
  if(conversations[i])return
  if(p.work||p.sail)return notify(p,'Finish your action first')
@@ -923,9 +1070,12 @@ function planner(i){
  box.hidden=false
  box.classList.add('planner')
  const can=o=>movable(o)&&(o.owner==null||o.owner===i)
- const suggested=hint(i)?.place
+ let suggested=preferred||hint(i)?.place
+ if(suggested?.kind==='Field'&&!$('#village'+(1-i)).hidden&&$('#village'+(1-i)+' select')?.value===String(suggested.id)){
+ suggested=objects.find(o=>o.kind==='Field'&&o.pending&&o!==suggested)||suggested
+ }
  const options=objects.filter(can).sort((a,b)=>Number(b===suggested)-Number(a===suggested)||Number(b.pending)-Number(a.pending)||Number(type(b)===route()?.[1])-Number(type(a)===route()?.[1])||Number(b.kind==='House')-Number(a.kind==='House'))
- const rev=w.revision||0
+ const rev=w.revision||0,initial=new Map(options.map(o=>[o.id,[o.pending,o.x,o.y].join()]))
  box.innerHTML='<div><strong>P'+(i+1)+' · Plan your town</strong><button aria-label="Close planner">×</button></div>'+
  '<select aria-label="Choose a site">'+options.map(o=>'<option value="'+o.id+'">'+(o.pending?'＋ Place · ':'Move · ')+siteName(o)+'</option>').join('')+'</select>'+
  '<svg class="town" viewBox="0 0 2400 1440"></svg><small></small><button class="place">Choose a spot</button><p>Tap land to place. Building on a field removes its crop. Follow the arrow to work there.</p>'
@@ -939,7 +1089,7 @@ function planner(i){
 
  const rest=objects.filter(v=>!v.pending&&v!==o&&v!==other)
  const busy=v=>players.some(q=>q.work&&q.focus===v.id)
- const error=rev!==(w.revision||0)?'Town changed. Reopen Build.':
+ const error=rev!==(w.revision||0)&&(other||initial.get(o.id)!==[o.pending,o.x,o.y].join())?'Site changed. Reopen Build.':
  !target?'Tap a new spot for '+siteName(o):
  other&&(other.kind!=='Field'||o.kind==='Field')?'Choose open land or build over a field':
  busy(o)||other&&busy(other)?'Someone is working here':
@@ -948,14 +1098,12 @@ function planner(i){
  if(other){other.pending=true;delete w.timers[other.id];for(const q of players)if(q.destination===other.site){q.pin=null;q.destination=null}}
  o.pending=false
  Object.assign(o,{x:dest.x,y:dest.y})
- rememberSites();w.revision=rev+1;lastScenery=null;dirty=true
+ rememberSites();w.revision=(w.revision||0)+1;lastScenery=null;dirty=true
  p.pin=type(o);p.select=null;p.destination=o.site
  close();notify(p,siteName(o)+' · Site saved');save();paint();return
  }
  const tone=error?'#ff575f':'#26dfaa'
- const icon=v=>g(v.x,v.y,1,v.kind==='Wood'?E(0,0,34,34,'#287452'):R(-v.r,-v.sy,2*v.r,2*v.sy,v.kind==='Field'?gold:can(v)?'#a2533d':'#526476',14,ink,6))
- map.innerHTML=R(0,0,2400,1440,'#abd681',55)+R(1100,0,200,1440,'#37a6cc')+R(1000,550,400,100,built('Bridge')?'#9f4940':'#fff5ca66')+
- objects.filter(v=>!v.pending).map(icon).join('')+'<use href="#objects" pointer-events="none"/>'+players.map((q,j)=>E(q.x,q.y,44,44,colors[j],ink,7)+T(q.x,q.y+19,j+1,56,ink)).join('')+
+ map.innerHTML=chart(i,null,true)+
  (o.pending?'':E(o.x,o.y,106,81,'none',snow,17))+(!target?'':(o.pending?'':L('M'+o.x+' '+o.y+'L'+dest.x+' '+dest.y,ink,9,'stroke-dasharray="24 20"'))+E(dest.x,dest.y,102,78,tone+'99',ink,12)+T(dest.x,dest.y+24,error?'×':'✓',79,ink))
  box.querySelector('small').textContent=error||(other?'Remove '+siteName(other)+' and any crop here?':'Clear site · '+(east(dest)?'East':'West')+' bank')
  ok.disabled=!!error;ok.textContent=other?'Replace field':'Place here'
@@ -1029,7 +1177,7 @@ function people(){
  ['Tom','NPC',[[825,756,'Loading'],[1001,814,'Mooring'],[931,940,'Fishing'],[838,899,'Resting']]],
  ['Meg','NPC',[[1730,572,'Inspecting'],[1840,550,'Working'],[1886,726,'Trading'],[1712,786,'Resting']]],
  ['Lamb','Wool',[[279,525,'Grazing'],[371,594,'Walking'],[201,550,'Resting']]],
- ['Ewe','Wool',[[552,963,'Grazing'],[674,957,'Resting'],[451,938,'Grazing']]],
+ ['Ewe','Wool',[[875,520,'Grazing'],[815,605,'Resting'],[747,510,'Grazing']]],
  ['Mallard','Duck',[[1085,1054,'Swimming'],[1092,1208,'Diving'],[1084,1157,'Preening']]]
  ]
  if(w.ch){
@@ -1077,9 +1225,10 @@ function hint(i,shared=false){
  if(!missing)break
  k=missing==='Funds'||missing==='Guests'?'Tickets':missing
  }
- if(k==='Field'&&!objects.some(o=>type(o)==='Field'))k='Wheat'
+ if(k==='Field'&&!objects.some(o=>!o.pending&&type(o)==='Field')&&objects.some(o=>!o.pending&&type(o)==='Wheat'))k='Wheat'
  let list=objects.concat(folk).filter(o=>type(o)===k&&live(o)&&(!['House','Rest'].includes(k)||o.owner===i))
- const score=o=>dist(p,o)+(east(o)!==east(p)?1800:0)+(w.timers[o.id]>elapsed?500:0)
+ const score=o=>(k==='Wool'&&!w.ch&&o.id===503+i?-450:0)+dist(p,o)+(east(o)!==east(p)?1800:0)+(w.timers[o.id]>elapsed?3000:0)
+
  let t=list.find(o=>!shared&&p.pin&&o.site===p.destination)||list.sort((a,b)=>score(a)-score(b))[0]
  if(!t&&['Wood','Ore','Coal','Stone'].includes(k))return objects.filter(o=>o.kind===k).sort((a,b)=>w.timers[a.id]-w.timers[b.id])[0]
  if(!t){
@@ -1195,6 +1344,7 @@ function follow(i,dt){
  }
  if(inReach(p,o)){
  cancelWalk(i)
+ if(o.id===-1)return [0,0]
  const d=dist(p,o)||1
  p.aimX=(o.x-p.x)/d;p.aimY=(o.y-p.y)/d
  act(i,o.id)
@@ -1223,6 +1373,7 @@ function objective(){
  if(goal[1]==='Lunch'&&qty('Bread'))return 'Guests buy lunch automatically · each meal uses one loaf'
  if(need(goal[1])==='Funds')return 'Guests are earning funds · '+recipe(goal[1])
  }
+ if(!w.ch&&goal[1]==='Wool')return 'Tap the glowing sheep or your coloured card below'
  const t=hint(0,true)
  if(t?.place)return 'Open Build → choose '+siteName(t.place)+' → tap open land'
  if(t?.kind==='Walk')return t.name+' · follow the arrow'
@@ -1306,7 +1457,7 @@ function use(i,o){
  if(k==='Rest'||k==='Fire'||k==='Well'){p.boost=35;message='Rested • 35s boost'}
  if(k==='Duck'){p.coins++;w.timers[o.id]=elapsed+15;message='Fed the duck • +1 coin'}
  if(k==='House'){w.homes[i]=true;message='Cottage complete'}
- if(k==='Field'){w.timers[o.id]=elapsed+(fast?2:12);message='Seedlings planted'}
+ if(k==='Field'){w.timers[o.id]=elapsed+(fast?2:5);message='Seedlings planted'}
  if(k==='Fence'){p.coins++;w.timers[o.id]=elapsed+40;message='Fence mended'}
  if(k==='Trade'||k==='Ship')p.coins+=3
  if(k==='Repair')message='Ironwork preserved'
@@ -1316,14 +1467,15 @@ function use(i,o){
  for(let [m,v] of Object.entries(products))w.store[m]=(w.store[m]||0)+v
  log(k,k==='Coke'?2:1);if(k==='Bridge')players.forEach(a=>a.bank=east(a)?1:0)
  }
+ reward(i,o,k)
  burst(o,['Wood','Ore','Coal','Stone','Wheat','Wool'].includes(k)?message:spec[k][0],k==='Wood'?'#a2ed69':gold)
  dirty=true
- for(const q of players)if(q.pin===k&&(!objects.some(v=>type(v)===k)||q===p))q.pin=null
+ for(const q of players)if(q.pin===k&&(q.destination===o.site||!objects.some(v=>!v.pending&&type(v)===k)||q===p))q.pin=null
  notify(p,message);p.select=null
  progress(before);growthMessage(k);save()
 }
 function progress(before){
- if(before&&before!==route()){players.forEach(p=>p.coins+=2);w.banner='+2 coins each • '+before[0];w.until=elapsed+3}
+ if(before&&before!==route()){players.forEach(p=>p.coins+=2);w.rewardUntil=elapsed+2;w.banner='+2 coins each • '+before[0];w.until=elapsed+3}
  if(!route()&&!w.answered&&mode==='play')lesson()
 }
 function act(i,id){
@@ -1333,10 +1485,10 @@ function act(i,id){
  if(walks[i]){cancelWalk(i);return}
  if(id!=null)p.select=id
  let o=focus(i)
- if(!o)return hint(i)?.place?planner(i):panelMenu(i,true);if(id!=null&&o.id!==id)return notify(p,'Move closer')
+ if(!o)return hint(i)?guideTo(i,hint(i)):panelMenu(i,true);if(id!=null&&o.id!==id)return notify(p,'Move closer')
  const reason=locked(i,o)
  if(reason)return notify(p,reason)
- p.focus=o.id;p.current=type(o);p.active=true;p.work=.01;p.walk=false
+ p.perfect=false;p.focus=o.id;p.current=type(o);p.active=true;p.work=.01;p.walk=false
  p.facing=o.x<p.x?'left':'right'
 }
 function tick(dt){
@@ -1403,7 +1555,7 @@ function tick(dt){
  p.cameraX+=(p.x-p.cameraX)*f;p.cameraY+=(p.y-p.cameraY)*f
  })
 }
-const actionTime=p=>['NPC','Well','Rest','Cart','Store'].includes(p.current)?.42:['House','Bridge','Boat','Museum',...Object.values(projects)].includes(p.current)?2.2:1.12
+const actionTime=p=>smith(p)?2.4:['NPC','Well','Rest','Cart','Store'].includes(p.current)?.42:['House','Bridge','Boat','Museum',...Object.values(projects)].includes(p.current)?2.2:1.12
 
 function gradients(){
  const pairs={meadow:['#b2de76','#74b96b'],stream:['#138fa6','#53d9d2'],crown:['#c7ed59','#398f48'],elm:['#8ddf63','#19765b'],russet:['#ffca59','#cb5528'],wall:['#ffefbd','#db945e'],roof:['#ee7b44','#aa3540'],slate:['#729ca2','#354864'],brass:['#ffe5a1','#ee9a35'],iron:['#fe7746','#942b39'],soil:['#b97744','#83482f']}
@@ -1474,7 +1626,7 @@ function art(o){
  if(!live(o))return o.kind==='Wood'?R(-14,-16,28,17,wood,4,ink,3)+E(0,-15,15,7,'#f9c378',ink,2):E(0,0,29,9,'#53424866')
  if(k==='Tickets')return gateArt()
  const special=eraArt(o,k);if(special!=null)return special
- if(k==='Wood')return g(0,0,.81+(o.id%3)*.08,oak(o.id))
+ if(k==='Wood')return g(0,0,.81+(o.id%3)*.08,'<use href="#oak'+o.id%4+'"/>')
  if(['Coal','Ore','Stone'].includes(k))return g(0,0,1.09,rock(k==='Coal'?1:k==='Ore'?2:0)+rep(4,j=>L('M'+(j*13-23)+' '+(-32-j%2*15)+'l5 -6','#fff9',3)))+g(0,21,1,sign(k))
  let z=''
  if(k==='Museum'||k==='Tour'){
@@ -1507,11 +1659,38 @@ function resident(f){
  (w.ch===2?R(-47,-107,94,20,'#e85f40',8,ink):R(-52,-99,104,11,wood,4,ink)+R(-34,-130,68,32,fill('brass'),8,ink)))
 }
 let lastScenery,oldTypes
+const landscapeLayer=document.createElement('canvas')
+landscapeLayer.width=1600;landscapeLayer.height=900
+landscapeLayer.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none'
+scene.before(landscapeLayer)
+scene.style.position='relative'
+const ctx=landscapeLayer.getContext('2d')
+let terrainVersion=0,bitmap,previousView=[]
+function cacheTerrain(source){
+ const version=++terrainVersion,img=new Image()
+ img.onload=()=>{
+ if(version!==terrainVersion)return
+ const tile=document.createElement('canvas');tile.width=3380;tile.height=2220
+ tile.getContext('2d').drawImage(img,0,0)
+ bitmap=tile;previousView=[]
+ paintLand()
+ }
+ img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(source)
+}
+function paintLand(){
+ if(bitmap)players.forEach((p,i)=>{
+ const x=Math.round(p.cameraX)+100,y=Math.round(p.cameraY)-20
+ if(previousView[i]===x+y*4000)return
+ previousView[i]=x+y*4000
+ ctx.drawImage(bitmap,x,y,800,835,i*800,65,800,835)
+ })
+}
 function redraw(){
  dirty=false
  const key=sceneryKey(),changed=key!==lastScenery
  if(changed){
  routes.clear()
+ $('#trees').innerHTML=rep(4,j=>'<g id="oak'+j+'">'+oak(j)+'</g>')
  if(w.ch===1){
  spec.Store[0]=built('Furnace')?'Warehouse':'Granary'
  spec.Market[0]=built('Foundry')?'Exchange':'Market'
@@ -1521,27 +1700,34 @@ function redraw(){
  spec.Bus[0]=built('Tickets')?'Tour bus':'Bus stop'
  spec.Well[0]=built('Repair')?'Fountain':'Well'
  }
- $('#ground').innerHTML=terrain()
+ // Cache the illustrated terrain as one browser-rendered SVG image for both cameras.
+ const source='<svg xmlns="http://www.w3.org/2000/svg" viewBox="-500 -380 3380 2220" width="3380" height="2220"><defs>'+gradients()+eraDefs()+'</defs>'+terrain().replace(/<animateTransform[^>]*\/>/g,'')+'</svg>'
+ cacheTerrain(source)
  lastScenery=key
  }
- const show=o=>{
- if(o.pending)return ''
- const k=type(o),body=art(o)
- const rise=oldTypes&&((changed&&oldTypes[o.id]!==k&&!(k==='Cross'))||(k==='Rest'&&oldTypes[o.id]==='House'))
- return g(o.x,o.y,1,rise?rising(body):body)
+ if(changed){
+ $('#objects').innerHTML=(built('Bridge')?crossing():'')+objects.slice().sort((a,b)=>a.y-b.y).map(o=>'<g id="site'+o.id+'" transform="translate('+o.x+' '+o.y+')"/>').join('')
  }
- $('#objects').innerHTML=(built('Bridge')?crossing():'')+objects.slice().sort((a,b)=>a.y-b.y).map(show).join('')
+ for(const o of objects){
+ if(o.pending)continue
+ const el=$('#site'+o.id),k=type(o),stamp=k+':'+(w.timers[o.id]>elapsed)
+ if(el.stamp===stamp)continue
+ el.stamp=stamp
+ const body=art(o)
+ const rise=oldTypes&&((changed&&oldTypes[o.id]!==k&&!(k==='Cross'))||(k==='Rest'&&oldTypes[o.id]==='House'))
+ el.innerHTML=rise?rising(body):body
+ }
  oldTypes=objects.map(type)
 }
 function draw(){
  effects=[];routes.clear()
  walks.fill(null);conversations.fill(null)
  lastScenery=undefined;oldTypes=null
- scene.innerHTML='<defs>'+gradients()+eraDefs()+'<clipPath id="half"><rect y="65" width="800" height="835"/></clipPath><g id="ground"/><g id="objects"/><g id="lane"/><g id="behind"/><g id="visitors"/><g id="sparks"/></defs>'+
- rep(2,i=>g(i*800,0,1,'<g clip-path="url(#half)"><g id="cam'+i+'"><use href="#ground"/><use href="#lane"/><use href="#behind"/><use href="#objects"/><use href="#visitors"/>'+
+ scene.innerHTML='<defs>'+gradients()+eraDefs()+'<clipPath id="half"><rect y="65" width="800" height="835"/></clipPath><g id="trees"/><g id="objects"/><g id="lane"/><g id="behind"/><g id="visitors"/><g id="sparks"/></defs>'+
+ rep(2,i=>g(i*800,0,1,'<g clip-path="url(#half)"><g id="cam'+i+'"><use href="#lane"/><use href="#behind"/><use href="#objects"/><use href="#visitors"/>'+
  folk.map(f=>'<g id="f'+i+f.id+'">'+resident(f)+'<g class="routine"/></g>').join('')+
  '<g id="guide'+i+'"/>'+rep(2,j=>'<g id="ship'+i+j+'"/><g id="actor'+i+j+'"/><g id="tag'+i+j+'"/>')+
- '<use href="#sparks" pointer-events="none"/></g><g id="pointer'+i+'"/>'+stick(i)+'<g id="hud'+i+'"/>'+
+ '<use href="#sparks" pointer-events="none"/></g><g id="pointer'+i+'"/>'+stick(i)+g(i?699:101,697,1,R(-57,-18,114,31,ink,12)+T(0,4,'DRAG',17,colors[i]))+'<g id="hud'+i+'" class="tap"/>'+
  g(i?667:133,106,1,'<g class="tap" id="pack'+i+'">'+R(-112,-25,224,50,ink,17,colors[i],3)+'<g id="summary'+i+'"/></g>')+
  g(i?495:305,106,1,'<g id="guideBtn'+i+'" class="tap">'+R(-50,-25,100,50,colors[i],17,ink,3)+T(0,7,'Map',20,ink)+'</g>')+
  g(i?378:422,106,1,'<g id="plan'+i+'" class="tap">'+R(-56,-25,112,50,ink,17,colors[i],3)+T(0,7,'Build',20,colors[i])+'</g>')+
@@ -1556,7 +1742,9 @@ function draw(){
  j.onlostpointercapture=j.onpointerup=j.onpointercancel=e=>{if(sticks[i]?.id===e.pointerId){sticks[i]=null;j.previousElementSibling.removeAttribute('transform')}}
  const tap=(selector,fn)=>{$(selector+i).onpointerdown=e=>{e.stopPropagation();if(mode==='play')fn()}}
  if(w.ch===2)tap('#park',()=>{if(!players[i].sail&&!players[i].work)manage(i)})
- tap('#plan',()=>planner(i));tap('#action',()=>act(i));tap('#pack',()=>panelMenu(i));tap('#guideBtn',()=>panelMenu(i,true))
+ for(const sel of ['#guide','#pointer']){ $(sel+i).classList.add('tap');tap(sel,()=>guideTo(i,hint(i))) }
+ tap('#hud',()=>smith(players[i])?strike(i):walks[i]?cancelWalk(i):guideTo(i,hint(i)))
+ tap('#plan',()=>planner(i));tap('#action',()=>smith(players[i])?strike(i):act(i));tap('#pack',()=>panelMenu(i));tap('#guideBtn',()=>panelMenu(i,true))
  }
  scene.onpointerdown=e=>{
  if(mode!=='play'||e.target.closest('.tap,[id^=joy]'))return
@@ -1570,10 +1758,10 @@ function draw(){
 }
 function paint(){
  if(dirty)redraw()
- paintEffects();parkPaint()
+ paintLand();paintEffects();parkPaint()
  const r=route(),step=plans[w.ch].indexOf(r),details=objective()
- const count=r?Math.min(r[2],w.done[r[1]]||0):1,total=r?r[2]:1
- update('#task',R(290,4,995,57,'#393352',16)+R(304,10,155,45,'#ffd05c',11)+T(381,29,'TEAM GOAL',17,ink)+T(381,47,r?'Step '+(step+1)+' of '+plans[w.ch].length:'Complete',14,ink)+T(791,29,r?r[0]:'Chapter complete',26,snow)+T(791,52,details,Math.min(18,1050/details.length),gold)+T(1190,30,count+' / '+total,22,snow)+R(1120,41,140,9,'#211d36',5)+R(1120,41,140*count/total,9,'#53e3ac',5))
+ const units=r&&['Wool','Wheat'].includes(r[1])?2:1,total=r?r[2]/units:1,count=r?Math.min(total,Math.floor((w.done[r[1]]||0)/units)):1
+ update('#task',R(290,4,995,57,'#393352',16)+R(304,10,155,45,'#ffd05c',11)+T(381,29,elapsed<w.rewardUntil?'+2 COINS EACH':'TEAM GOAL',16,ink)+T(381,47,r?'Step '+(step+1)+' of '+plans[w.ch].length:'Complete',14,ink)+T(791,29,r?r[0]:'Chapter complete',26,snow)+T(791,52,details,Math.min(18,1050/details.length),gold)+T(1190,30,count+' / '+total,22,snow)+R(1120,41,140,9,'#211d36',5)+R(1120,41,140*count/total,9,'#53e3ac',5))
  for(let i=0;i<2;i++){
  if(w.ch===2&&$('#report'+i)&&!$('#village'+i).hidden){
  const sim=park()
@@ -1582,14 +1770,22 @@ function paint(){
  const panel=$('#village'+i+' .supplies')
  if(panel&&!panel.closest('aside').hidden)update('#village'+i+' .supplies',stock(i))
  }
- update('#day',T(1343,39,['Morning','Midday','Afternoon','Dusk'][Math.floor(elapsed/30)%4],19))
+ const chain=w.chain
+ update('#day',!w.ch&&chain?.until>elapsed?T(1343,26,'Relay ×'+chain.hits,16,gold)+T(1343,48,'P'+(2-chain.player)+' • '+Math.ceil(chain.until-elapsed)+'s',16,colors[1-chain.player]):T(1343,39,['Morning','Midday','Afternoon','Dusk'][Math.floor(elapsed/30)%4],19))
  players.forEach((p,i)=>{
- const cx=400-p.cameraX,cy=465-p.cameraY
- $('#cam'+i).setAttribute('transform','translate('+cx+' '+cy+')')
+ const cx=Math.round(400-p.cameraX),cy=Math.round(465-p.cameraY)
+ const camera=$('#cam'+i),pos=cx+','+cy
+ if(camera.pos!==pos){camera.pos=pos;camera.setAttribute('transform','translate('+pos+')')}
  for(let f of folk){
  let el=$('#f'+i+f.id)
- el.style.display=live(f)?'':'none'
- el.setAttribute('transform','translate('+f.x+' '+(f.y+(f.state==='Walking'?Math.sin(elapsed*13)*3:0))+')')
+ const visible=live(f)&&Math.abs(f.x-p.cameraX)<465&&Math.abs(f.y-p.cameraY)<530
+ el.style.display=visible?'':'none';if(!visible)continue
+ if(el.spot!==f.x+','+f.y)el.setAttribute('transform','translate('+f.x+' '+(f.y+(f.state==='Walking'?Math.sin(elapsed*13)*3:0))+')')
+ el.spot=f.x+','+f.y
+ if(f.kind==='Wool'&&el.shorn!==(w.timers[f.id]>elapsed)){
+ el.shorn=w.timers[f.id]>elapsed
+ el.innerHTML=resident(f)+'<g class="routine"/>'
+ }
  const label=el.lastElementChild
  label.style.display=dist(p,f)<128?'':'none';if(label.state!==f.state){label.innerHTML=g(0,25,1,sign(f.name+' · '+f.state,'#264951'));label.state=f.state}
  }
@@ -1608,18 +1804,14 @@ function paint(){
  if(t){
  const dx=t.x-p.x,dy=t.y-p.y,scale=Math.min(1,315/Math.max(1,Math.abs(dx)),220/Math.max(1,Math.abs(dy)))
  guide.setAttribute('transform','translate('+t.x+' '+(t.y-112)+')')
- update('#guide'+i,scale===1?bounce(P('M-18 -18H18L0 3Z',gold,ink,4)):'')
+ update('#guide'+i,scale===1?E(0,106,58,33,'#fff56344',gold,6)+bounce(R(-42,-28,84,36,ink,13)+T(0,-3,'TAP',20,gold)+P('M-16 8H16L0 26Z',gold,ink,3)):'')
  pointer.setAttribute('transform','translate('+(p.x+cx+dx*scale)+' '+(p.y+cy+dy*scale)+')')
  update('#pointer'+i,scale<1?g(0,0,1,E(0,0,24,24,ink,snow,3)+P('M-9 -12L15 0L-9 12L-4 0Z',gold),Math.round(Math.atan2(dy,dx)*180/Math.PI)):'')
  }
- let target=t&&!live(t)?'Returns in '+Math.ceil(w.timers[t.id]-elapsed)+'s · '+spec[t.kind][0]:t?.name|| (t?spec[type(t)][0]:'Explore')
- let prompt=p.pop>0?p.notice:t?.place?'Tap Build to choose a site':p.sail?'Sailing the Severn':o?(block||spec[k][1]):'Walk to '+target
- if(walks[i])prompt='Walking to '+target+' · steer to cancel'
- let action=walks[i]?'Stop':p.work?'Busy':!o?(t?.place?'Build':'Map'):block?'Info':spec[k][1].split(' ')[0]
+ let action=smith(p)?'Strike':walks[i]?'Stop':p.work?'Busy':!o?(t?.place?'Build':t?'Go':'Map'):block?'Info':spec[k][1].split(' ')[0]
  update('#verb'+i,T(0,6,action,action.length>6?15:19,ink))
  update('#summary'+i,T(0,7,'Inventory  '+sum(p.bag)+'/'+cap(i)+'   •   '+p.coins+'c',18,c))
- const bag=Object.entries(p.bag).filter(([,v])=>v).map(([m,v])=>v+' '+m).join('   ')||'Pack empty'
- update('#hud'+i,g(i?216:584,812,1,R(-202,-58,404,115,'#201d35f5',19)+T(-183,-30,'›  '+target,19,c,'start')+T(-183,0,prompt,prompt.length>36?14:18,snow,'start')+T(-183,29,bag.length>41?bag.slice(0,37)+'…':bag,16,gold,'start')+R(-181,41,362,5,'#ffffff40',3)+R(-181,41,362*Math.min(1,p.work/actionTime(p)),5,c,3)))
+ update('#hud'+i,smith(p)?forgeDial(i,p):coachCard(i,t))
  })
 }
 function recipe(k){
@@ -1635,17 +1827,15 @@ function panelMenu(i,map=false){
  sticks[i]=null;box.hidden=false
  const row=(key,label,detail)=>'<button data-choice="'+key+'"><b>'+label+'</b><span>'+detail+'</span></button>'
  const price=3+p.rank*2
- let rows=map?'<svg viewBox="0 0 400 240" class="mini">'+R(0,0,400,240,w.ch===1&&!built('Furnace')?'#99c865':['#99c865','#956f61','#dfdac7'][w.ch],14)+R(184,0,32,240,'#39a7c7')+(built('Bridge')?R(174,94,52,13,red):'')+
- objects.filter(o=>!o.pending).map(o=>E(o.x/6,o.y/6,o.r/7,o.sy/7,o.kind==='Wood'?'#2c7956':o.kind==='Field'?gold:ink)).join('')+players.map((q,j)=>E(q.x/6,q.y/6,8,8,colors[j],ink,2)+T(q.x/6,q.y/6+4,j+1,12,ink)).join('')+'</svg>':
- '<div class="supplies">'+stock(i)+'</div>'
- const list=map?[...new Set(objects.concat(folk).filter(o=>live(o)).map(type))]:[]
+ if(map)return atlas(i)
+ let rows='<div class="supplies">'+stock(i)+'</div>'
  rows+=row('main','Follow chapter',route()?.[0]||'Free play')
- if(!map){
+
  rows+=row('pack','Upgrade pack',p.rank>=4?'Maximum':price+' coins • +4 slots')+
  row(w.homes[i]?'Rest':'House',w.homes[i]?'Rest at home':'Build a cottage',w.homes[i]?'Speed boost':'3 Wood')+
  row('Cart','Unload goods','Nearest cart')+row('NPC','Village errands','Talk to neighbours')
  rows+='<small>Tools • Axe • Stone hammer'+(built('Pick')?' • Mining pick':'')+'</small>'
- }else rows+='<div class="places">'+list.map(k=>row(k,spec[k][0],'')).join('')+'</div>'
+
  box.innerHTML='<div><strong>'+(displayName(profiles[slots[i]]?.name)||aliases[slots[i]])+' / '+(map?'Map':'Inventory')+'</strong><button data-choice="close">×</button></div>'+rows
  box.onclick=e=>{
  const a=e.target.closest('button')?.dataset.choice;if(!a)return
@@ -1706,7 +1896,8 @@ function intro(){
  const [title,time,blurb]=chapters[w.ch]
  const homes=w.homes.filter(Boolean).length
  const carried=w.continued?'<p>Back on the west bank with your boat'+(homes?' and '+homes+' cottage'+(homes===1?'':'s'):'')+'. '+(w.ch===2?'Your bridge and ironworks are still here. ':'')+'Use Build to choose sites. Your supplies came with you.</p>':''
- modal(title,'<p>'+blurb+'</p>'+(carried||'<p>Tap a tree, animal or neighbour to walk over and interact. Use Build to choose sites and Map to explore.</p>'),[['Start together',play],['Chapters',()=>choose(!!w.continued)]],'CHAPTER '+(w.ch+1)+'   /   '+time)
+ const tip=['Tap one sheep each. Take turns within 15 seconds to earn coins and ripen crops instantly.','Mine and smelt together. Tap Strike when the marker hits green to win extra materials.','Welcome visitors. Set ticket prices, keep the café stocked and fund conservation.'][w.ch]
+ modal(title,'<p>'+blurb+'</p><div class="lessonSteps"><div><b>1 · Tap your card</b>Walk to your next job and do it automatically.</div><div><b>2 · Drag to steer</b>Use the round stick, then tap the button beside it.</div><div><b>3 · Build together</b>Tap Build, pick a site on the map and confirm.</div></div><p>'+tip+'</p>'+carried,[['Start together',play],['Chapters',()=>choose(!!w.continued)]],'CHAPTER '+(w.ch+1)+'   /   '+time)
 }
 function lesson(){
  conversations.fill(null);walks.fill(null)
@@ -1731,7 +1922,7 @@ onkeydown=e=>{
  if(k==='f'&&!e.repeat)fullscreen()
  if(mode!=='play')return
  if(k==='Escape')pause()
- if(['e','Enter'].includes(k)&&!e.repeat){e.preventDefault();act(k==='e'?0:1)}
+ if(['e','Enter'].includes(k)&&!e.repeat){e.preventDefault();const i=k==='e'?0:1;smith(players[i])?strike(i):act(i)}
  if(['a','s','d','w','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(k)){e.preventDefault();keys.add(k)}
 }
 onkeyup=e=>keys.delete(e.key.length===1?e.key.toLowerCase():e.key)

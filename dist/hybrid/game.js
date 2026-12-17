@@ -36,13 +36,10 @@ function castleMoves(){
  const home=white(turn)?60:4;
  if(kind(board[home])!=='K'||sideOf(board[home])!==turn)return [];
  function threatened(at){
-  const original=board;
-  board=original.slice();
-  board[home]='';
-  board[at]=original[home];
-  const attacked=moves(!turn,true).some(m=>m.take===at);
-  board=original;
-  return attacked;
+  const trial=board.slice();
+  trial[home]='';
+  trial[at]=board[home];
+  return attacked(trial,turn,at);
  }
  const options=[];
  for(const dir of [-1,1]){
@@ -53,7 +50,25 @@ function castleMoves(){
  }
  return options;
 }
-function moves(side=turn,probe=false){
+function attacked(position,side,at){
+ return candidates(position,!side,true).some(m=>m.take===at);
+}
+function inCheck(side,position=board){
+ if(!mixed)return false;
+ const king=position.indexOf(side?'K':'k');
+ return king>=0&&attacked(position,side,king);
+}
+function protectsKing(move){
+ const {from,to,take,rook,via}=move;
+ if(kind(board[take])==='K')return false;
+ const trial=board.slice();
+ trial[from]='';
+ if(take!==null)trial[take]='';
+ trial[to]=board[from];
+ if(rook!=null){trial[via]=board[rook];trial[rook]=''}
+ return !inCheck(turn,trial);
+}
+function candidates(board,side,probe=false){
  const list=[],forward=white(side)?-1:1;
  board.forEach((token,i)=>{
   const p=kind(token);
@@ -88,9 +103,15 @@ function moves(side=turn,probe=false){
    }
   }
  });
- if(probe)return list;
+ return list;
+}
+function moves(){
+ const options=candidates(board,turn);
+ if(chain===null)options.push(...castleMoves());
+ // A jump is compulsory only if it keeps the moving king safe.
+ const list=mixed?options.filter(protectsKing):options;
  const jumps=list.filter(m=>m.take!==null&&!chess(kind(board[m.from])));
- return (chain!==null||jumps.length)?jumps:list.concat(castleMoves());
+ return (chain!==null||jumps.length)?jumps:list;
 }
 function record(){
  positions.push(JSON.stringify([board,turn,rights]));
@@ -127,7 +148,10 @@ function play({from,to,take,rook,via}){
    if(moves().length)return render();
   }
   selected=chain=null;turn=!turn;record();
-  if(king||!moves().length)result='Player '+(players.indexOf(!turn)+1)+' wins!';
+  if(king||!moves().length){
+   const winner='Player '+(players.indexOf(!turn)+1)+' wins!';
+   result=!mixed?winner:inCheck(turn)?'Checkmate! '+winner:'Stalemate — draw';
+  }
   else if(positions.filter(v=>v===positions.at(-1)).length>=3)result='Draw by repetition';
   render();
  },duration);
@@ -142,16 +166,18 @@ function pick(i){
 const shuffleIcon='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6H6C11 6 13 18 18 18H22M19 15L22 18L19 21M3 18H6Q8 18 10 15M14 9Q16 6 18 6H22M19 3L22 6L19 9"/></svg>';
 function render(){
  legal=phase===2&&!result?moves():[];
+ const checked=phase===2&&inCheck(turn);
+ const danger=checked?board.indexOf(turn?'K':'k'):-1;
  $('board').innerHTML=board.map((p,i)=>{
   const target=legal.find(m=>m.from===selected&&m.to===i);
-  const css=[(i%8+(i>>3))%2?'dark':'',selected===i?'active':'',last.includes(i)?'last':'',target?'move'+(target.take!==null?' capture':''):''].join(' ');
+  const css=[i===danger?"check":"",(i%8+(i>>3))%2?'dark':'',selected===i?'active':'',last.includes(i)?'last':'',target?'move'+(target.take!==null?' capture':''):''].join(' ');
   return `<button class="${css}" aria-label="${square(i)} ${names[kind(p)]||''}" data-i="${i}">${i%8?'':'<span>'+(8-(i>>3))+'</span>'}${i<56?'':'<span class="file">'+square(i)[0]+'</span>'}${p?piece(kind(p),white(sideOf(p)),i):''}</button>`;
  }).join('');
  $('modes').hidden=phase!==0;
  $('classic').setAttribute('aria-pressed',String(!mixed));
  $('mixed').setAttribute('aria-pressed',String(mixed));
  $('players').hidden=phase===0;
- $('status').innerHTML=phase===0?'Choose a mode':phase<2?['Draw teams','Who goes first?'][phase]+'<b>STEP '+(phase+1)+' / 2</b>':result||'Player '+(players.indexOf(turn)+1)+'’s turn<b>TURN '+(positions.length)+'</b>';
+ $('status').innerHTML=phase===0?'Choose a mode':phase<2?['Draw teams','Who goes first?'][phase]+'<b>STEP '+(phase+1)+' / 2</b>':result||'Player '+(players.indexOf(turn)+1)+'’s turn<b>'+(checked?'CHECK':'TURN '+positions.length)+'</b>';
  $('players').innerHTML=players.map((side,i)=>`<div class="row ${phase===2&&!result&&side===turn?'on':''}"><div class="badge">${phase?piece(mixed||side?'N':'D',phase===1||white(side),'p'+i):'?'}</div><div>Player ${i+1}<small>${phase?team(side):'Unassigned'}</small></div><em>${phase===2?white(side)?'WHITE':'BLACK':''}</em></div>`).join('');
  $('action').innerHTML=phase<2?shuffleIcon+(mixed||phase?'Draw first player':'Randomise teams'):result?'Play again':chain!==null?'Jump again':legal.some(m=>m.from===selected&&m.rook!=null)?'Move two squares to castle':selected!==null?'Choose a destination':legal[0]?.take!=null&&!chess(kind(board[legal[0].from]))?'Jump required':'Select a piece';
  $('action').disabled=phase===2&&!result;
@@ -179,6 +205,6 @@ $('help').onclick=()=>document.querySelector('dialog').showModal();
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
 document.onkeydown=e=>{if(e.key==='f')$('full').click()};
 $('logo').innerHTML=piece('N',true,'logo');
-window.render_game_to_text=()=>JSON.stringify({phase,mode:mixed?'mixed':'classic',players:phase?players.map(team):null,first:phase===2?first+1:null,turn:mixed?(turn?'White':'Black'):team(turn),encoding:mixed?'uppercase white, lowercase black, D checker, C crowned':'D and C are checkers',coordinates:'0=a8, right +1, down +8',board,selected,chain,legal,result,busy});
+window.render_game_to_text=()=>JSON.stringify({phase,mode:mixed?'mixed':'classic',players:phase?players.map(team):null,first:phase===2?first+1:null,turn:mixed?(turn?'White':'Black'):team(turn),encoding:mixed?'uppercase white, lowercase black, D checker, C crowned':'D and C are checkers',coordinates:'0=a8, right +1, down +8',board,selected,chain,legal,check:inCheck(turn),result,busy});
 window.advanceTime=ms=>document.querySelectorAll('svg').forEach(s=>s.setCurrentTime(s.getCurrentTime()+ms/1000));
 reset();

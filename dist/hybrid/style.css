@@ -66,3 +66,6 @@ footer{margin-top:12px}
 #modes button[aria-pressed=true]{background:#404c32;border-color:#a8d661}
 #modes button[aria-pressed=true]:before{content:"✓";float:right;color:#b4df79}
 @media(max-width:800px){#modes button{font-size:16px;padding:6px 10px}#modes small{font-size:12px}}
+#board button.check {background:radial-gradient(circle,#ffdf99,#ec6351 60%,#b12627);box-shadow:inset 0 0 0 3px #971e27}
+#status:has(b) b{flex-shrink:0}
+main:has(.check) #status b{background:#ffab95;color:#471612;padding:4px 8px;border-radius:5px}

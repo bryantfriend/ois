@@ -328,13 +328,13 @@ function terrace(j){
  return E(0,3,83,18,'#17142555')+R(-76,-116,152,119,c?fill('brick'):['#f3ad89','#ffdb9a','#86caba','#ed9899'][j%4],3,ink,4)+R(-58,-157,17,52,'#804842',2,ink,3)+P('M-83 -103L-61 -141H60L84 -103Z',fill('slate'),ink,4)+rep(6,k=>g(k%3*48-48,Math.floor(k/3)*43-79,1,R(-12,-15,24,31,c?'#f1ac62':'#a3e3f5',3,ink,3)+L('M0 -13V14M-10 0H10',snow,2)))+R(-16,-55,32,58,c?'#372d38':'#1e7469',4,ink)+E(9,-23,3,3,gold)+(!c?rep(9,k=>R(k*18-81,-62,18,21,k%2?snow:'#dc4647',5,ink,2)):'')
 }
 function stack(x,y,h){
- return g(x,y,1,rep(5,j=>anim(E(0,-h,14+j*5,13+j*4,'#bfb4b133'),'translate','0 0;'+(18+j*19)+' -'+(37+j*13)+';0 0',3+j*.7))+
+ return g(x,y,1,(w.ch===2?'':rep(5,j=>anim(E(0,-h,14+j*5,13+j*4,'#bfb4b133'),'translate','0 0;'+(18+j*19)+' -'+(37+j*13)+';0 0',3+j*.7)))+
  P('M-23 0L-14 -'+h+'H14L23 0Z',fill('brick'),ink,4)+L('M-8 -6V-'+(h-6),'#ffae6444',6)+rep(3,j=>R(-20,6+j*19-h,40,7,ink,2))+R(-20,-h,40,10,'#b06450',2,ink,3))
 }
 function works(j,label){
  return E(0,4,93,19,'#130f2288')+stack(-45,-62,142+j%3*20)+(j%2?stack(23,-66,104):'')+
  R(-80,-99,160,104,fill('brick'),4,ink,5)+P('M-89 -92L0 -150L88 -92Z',fill('brick'),ink,4)+L('M-88 -91L0 -151L87 -91','#343341',11)+L('M-87 -96L0 -155L87 -96','#96786a',3)+
- rep(3,k=>g(k*51-51,-53,1,R(-16,-30,32,56,fill('brass'),14,ink,4)+R(-16,-10,32,37,'#ff8840',1,ink,3)+L('M0 -28V26M-16 8H16',ink,3)))+
+ rep(3,k=>g(k*51-51,-53,1,R(-16,-30,32,56,fill('brass'),14,ink,4)+R(-16,-10,32,37,w.ch===2?'#71bdd5':'#ff8840',1,ink,3)+L('M0 -28V26M-16 8H16',ink,3)))+
  R(-74,-26,148,27,'#342936',4,'#ce9660',2)+T(0,-7,label,15,'#ffdf9e')+E(0,-113,13,13,gold,ink)+L('M0 -124V-103M-10 -113H10',ink,3)
 }
 function mill(){
@@ -393,14 +393,14 @@ function eraLayout(add){
  site(by('Fire')[0],589,855)
  add('Store',384,856,79,38)
  }else{
- site(by('Pick')[0],580,229)
- site(by('Coke')[0],2238,1074)
- site(by('Office')[0],838,495,82,29)
- site(by('Well')[0],628,503,69,37)
+ site(by('Pick')[0],423,510,76,34)
+ site(by('Coke')[0],626,510,76,34)
+ site(by('Office')[0],949,833,82,29)
+ site(by('Well')[0],316,682,69,37)
  site(by('Fire')[0],567,852,73,24)
- site(by('Trade')[0],360,850)
- add('Bus',399,500,105,25)
- add('Store',949,833,71,28)
+ site(by('Trade')[0],826,510,76,34)
+ add('Bus',420,978,105,25)
+ add('Store',384,856,79,38)
  }
 }
 function eraArt(o,k){
@@ -417,6 +417,12 @@ function eraArt(o,k){
  if(labels[k])return g(0,0,k==='Store'||k==='Bread'?.78:.97,works(o.id,labels[k]))+(k==='Coke'||k==='Iron'?g(0,-37,.35,flame()):'')
  if(k==='Cart')return rep(2,j=>E(j?25:-25,-5,12,12,ink)+E(j?25:-25,-5,5,5,'#888394'))+g(0,-25,.82,rock(1))+P('M-46 -44H46L33 -13H-33Z',fill('slate'),ink,4)+rep(6,j=>E(j*12-30,-31,3,3,gold))
  return null
+ }
+ if(w.continued){
+ const labels={Pick:'TOOL WORKS',Coke:'OLD OVENS',Iron:'OLD FURNACE',Museum:'FOUNDRY',Tour:'MUSEUM'}
+ if(labels[k])return g(0,0,k==='Pick'?.92:.97,works(k==='Pick'?2:o.id,labels[k]))+
+ (k==='Pick'?g(-80,-27,.49,wheel()):'')+(k==='Tour'?g(-82,-98,1,braid(164)):'')
+ if(k==='Ship')return null
  }
  if(k==='Office'||k==='Cafe')return plot(k==='Cafe'?'Café':'Tickets')
  if(k==='Bus')return built('Tickets')?coach():g(0,0,1,R(-5,-87,10,91,ink)+R(-44,-101,88,45,'#246494',7,ink)+T(0,-72,'BUS',21,snow)+R(-99,-2,198,10,'#fff4bf',3))
@@ -513,11 +519,40 @@ function save(){remember();try{localStorage.setItem(key,JSON.stringify({players,
 function start(ch=0,short=false){
  if(ch===false)ch=0
  fast=short;elapsed=0
- w={era:1,ch:+ch,done:{},store:{},timers:{},homes:[false,false],period:0,answered:false,quest:{},crossed:false}
+ w={era:1,plaza:true,ch:+ch,done:{},store:{},timers:{},homes:[false,false],period:0,answered:false,quest:{},crossed:false}
  if(ch===2){Object.assign(w.done,{Bridge:1,Pick:1,Boat:1});w.store.Bread=3}
  players=[0,1].map(i=>({x:530+i*155,y:682,cameraX:530+i*155,cameraY:682,facing:'down',stride:0,bag:{},coins:0,rank:0,slot:slots[i],work:0,boost:0,pop:0,aimX:0,aimY:-1}))
  players.forEach((p,i)=>applyRecord(i))
  layout();folk=people();draw()
+}
+// Numeric IDs shift when mines and visitor facilities are added. Match by kind and occurrence.
+function carryTimers(){
+ const timers=new Map()
+ for(const o of objects){
+ if(!['Field','Fence'].includes(o.kind))continue
+ if(!timers.has(o.kind))timers.set(o.kind,[])
+ timers.get(o.kind).push(w.timers[o.id])
+ }
+ layout()
+ const next={}
+ for(const o of objects){
+ const time=timers.get(o.kind)?.shift()
+ if(time!=null)next[o.id]=time
+ }
+ w.timers=next
+}
+function advanceChapter(){
+ if(w.ch>=2||!w.answered||route())return
+ stop()
+ Object.assign(w,{ch:w.ch+1,continued:true,answered:false,until:0,banner:'',period:0})
+ players.forEach((p,i)=>{
+ const x=530+i*155
+ Object.assign(p,{x,y:682,cameraX:x,cameraY:682,facing:'down',bank:0,aimX:0,aimY:-1,
+ walk:false,stride:0,work:0,active:false,still:0,sail:0,pin:null,select:null,current:null,focus:null,pop:0})
+ })
+ carryTimers()
+ folk=people()
+ draw();save();intro()
 }
 function layout(){
  objects=[]
@@ -624,9 +659,10 @@ function hint(i){
  k=missing==='Funds'||missing==='Guests'?'Tickets':missing
  }
  if(k==='Field'&&!objects.some(o=>type(o)==='Field'))k='Wheat'
- let list=objects.concat(folk).filter(o=>type(o)===k&&live(o)&&(k!=='House'||o.owner===i))
+ let list=objects.concat(folk).filter(o=>type(o)===k&&live(o)&&(!['House','Rest'].includes(k)||o.owner===i))
  const score=o=>dist(p,o)+(east(o)!==east(p)?1800:0)+(w.timers[o.id]>elapsed?500:0)
  let t=list.sort((a,b)=>score(a)-score(b))[0]
+ if(!t&&['Wood','Ore','Coal','Stone'].includes(k))return objects.filter(o=>o.kind===k).sort((a,b)=>w.timers[a.id]-w.timers[b.id])[0]
  if(!t)return null
  if(east(t)!==east(p)){
  if(!built('Bridge'))return objects.find(o=>o.kind==='Boat'&&east(p)===east(o))
@@ -891,7 +927,7 @@ function art(o){
  else if(k==='Pick'||k==='Rib'||k==='Boat'||k==='House')z=g(0,0,.76,k==='House'?logs():table()+g(-22,-65,.55,logs()))
  else if(k==='Cross')z=g(o.x<1200?104:-104,50,.5,boat())+g(0,0,.74,table())
  else if(k==='Bridge'||k==='Walk'||k==='Repair'||k==='Trail')z=R(-6,-75,12,78,wood,4,ink)+R(-48,-77,96,43,fill('iron'),5,ink)+T(0,-48,k==='Bridge'?'1779':k==='Trail'?'TRAIL':'1781',20)
- else z=g(0,0,.79,building(o.id)+(k==='Flour'?g(77,-33,.93,wheel()):'')+(k==='Rest'?R(-40,-90,80,11,colors[o.owner],4):''))
+ else z=g(0,0,.79,building(k==='Rest'?56+o.owner:o.id)+(k==='Flour'?g(77,-33,.93,wheel()):'')+(k==='Rest'?R(-40,-90,80,11,colors[o.owner],4):''))
  return z+(['Fence','Cart','Fire','Field','Wheat','Well'].includes(k)?'':g(0,26,1,sign(k==='Wheat'&&r?'Growing':k==='House'?'P'+(o.owner+1)+' plot':spec[k][0])))
 }
 
@@ -994,7 +1030,7 @@ function paint(){
  pointer.setAttribute('transform','translate('+(p.x+cx+dx*scale)+' '+(p.y+cy+dy*scale)+')')
  update('#pointer'+i,scale<1?g(0,0,1,E(0,0,24,24,ink,snow,3)+P('M-9 -12L15 0L-9 12L-4 0Z',gold),Math.round(Math.atan2(dy,dx)*180/Math.PI)):'')
  }
- let target=t?.name|| (t?spec[type(t)][0]:'Explore')
+ let target=t&&!live(t)?'Returns in '+Math.ceil(w.timers[t.id]-elapsed)+'s · '+spec[t.kind][0]:t?.name|| (t?spec[type(t)][0]:'Explore')
  let prompt=p.pop>0?p.notice:p.sail?'Sailing the Severn':o?(block||spec[k][1]):'Walk to '+target
  let action=p.work?'Busy':!o?'Map':block?'Info':spec[k][1].split(' ')[0]
  update('#verb'+i,T(0,6,action,action.length>6?15:19,ink))
@@ -1042,16 +1078,28 @@ function play(){mode='play';overlay.hidden=true;scene.unpauseAnimations();scene.
 function pause(){
  if(mode!=='play')return
  mode='pause'
- modal('Life on the Severn','<p>Steer with the sticks or WASD and arrow keys. Face a resource and stop to harvest. Tap a nearby object or press the action button (E / Enter). Open Map to choose a destination.</p><p>Use Pack to buy upgrades or find your cottage plot. Chapter progress and supplies are shared.</p>',[['Resume',play],['Edit builders',()=>{overlay.hidden=true;customise(()=>{draw();play()})}],['Chapters',()=>choose(true)],['Journal',journal]])
+ modal('Life on the Severn','<p>Steer with the sticks or WASD and arrow keys. Face a resource and stop to harvest. Tap a nearby object or press the action button (E / Enter). Open Map to choose a destination.</p><p>Use Pack to buy upgrades or find your cottage plot. Chapter progress and supplies are shared.</p>',[['Resume',play],...(w.answered&&w.ch<2?[['Next chapter',advanceChapter]]:[]),['Edit builders',()=>{overlay.hidden=true;customise(()=>{draw();play()})}],['Chapters',()=>choose(true)],['Journal',journal]])
 }
 function choose(existing){
  mode='choose'
- modal('Three ages of Ironbridge','<p>Start together on the west bank of the River Severn. A new chapter replaces this settlement. Your builder profiles stay on this device.</p>',[...(existing?[['Resume saved chapter',play]]:[]),...chapters.map(([name],i)=>[(i+1)+'  '+name,()=>{start(i);intro()}])],'SHROPSHIRE  /  ENGLAND')
+ const buttons=existing?[['Resume saved chapter',play]]:[]
+ chapters.forEach(([name],i)=>{
+ const next=existing&&w.answered&&i===w.ch+1
+ const label=(i+1)+'  '+name
+ if(next)buttons.push(['Continue to '+label,advanceChapter])
+ else if(!existing)buttons.push([label,()=>{start(i);intro()}])
+ else buttons.push(['New game · '+label,()=>modal('Start a new settlement?',
+ '<p>Starting '+name+' will replace your current town and supplies. Your builder profiles will stay on this device.</p>',
+ [['Keep our town',play],['Start new game',()=>{start(i);intro()}]])])
+ })
+ modal('Three ages of Ironbridge','<p>Complete the history check to take your settlement into the next chapter. Both builders return to the west bank.</p>',buttons,'SHROPSHIRE  /  ENGLAND')
 }
 function intro(){
  mode='intro'
  const [title,time,blurb]=chapters[w.ch]
- modal(title,'<p>'+blurb+'</p><p>Steer to the arrow. Stop to harvest or tap a nearby object. Use Map to explore and Pack to see shared supplies.</p>',[['Start together',play],['Chapters',()=>choose(false)]],'CHAPTER '+(w.ch+1)+'   /   '+time)
+ const homes=w.homes.filter(Boolean).length
+ const carried=w.continued?'<p>Back on the west bank with your boat'+(homes?' and '+homes+' cottage'+(homes===1?'':'s'):'')+'. '+(w.ch===2?'Your bridge and ironworks are still here. ':'')+'Your packs and shared supplies came with you.</p>':''
+ modal(title,'<p>'+blurb+'</p>'+(carried||'<p>Steer to the arrow. Stop to harvest or tap a nearby object. Use Map to explore and Pack to see shared supplies.</p>'),[['Start together',play],['Chapters',()=>choose(!!w.continued)]],'CHAPTER '+(w.ch+1)+'   /   '+time)
 }
 function lesson(){
  const questions=[
@@ -1063,7 +1111,7 @@ function lesson(){
  modal(q,'<p>Discuss the choices together.</p>',choices.map((text,j)=>[text,()=>{
  if(j!==id){$('#feedback').textContent='Think about what changed during this chapter.';return}
  w.answered=true;save()
- modal('Explain together','<p>'+why+'</p>',[w.ch<2?['Next chapter',()=>{start(w.ch+1,fast);intro()}]:['Write our story',journal],['Keep exploring',play]],'CHAPTER COMPLETE')
+ modal('Explain together','<p>'+why+'</p>',[w.ch<2?['Next chapter',advanceChapter]:['Write our story',journal],['Keep exploring',play]],'CHAPTER COMPLETE')
  }]),'HISTORY CHECK')
 }
 function frame(now){let dt=Math.min(.09,(now-last)/1000);last=now;if(mode==='play'){advanceTime(dt*1000)}requestAnimationFrame(frame)}
@@ -1091,8 +1139,8 @@ if(saved){
  ;({w,players,looks,slots,folk,elapsed,fast}=saved)
  if(w.ch===1)for(const [job,site] of Object.entries(projects))if(built(job))w.done[site]=1
  layout()
- if(!w.era){
- folk=people();w.era=1
+ if(!w.era||w.ch===2&&!w.continued&&!w.plaza){
+ folk=people();w.era=1;w.plaza=true
  players.forEach((p,i)=>Object.assign(p,{x:530+i*155,y:682,cameraX:530+i*155,cameraY:682,sail:null,work:0,bank:0}))
  }
  draw()

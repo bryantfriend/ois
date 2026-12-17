@@ -33,3 +33,10 @@ LAB_ENGINES.boardplay={
  if(c.variant==='flip'&&a==='cell'&&n>=0&&n<d.board.length){const flips=boardFlipCaptures(d,n);if(!flips.length)return;d.board[n]=d.turn;flips.forEach(i=>d.board[i]=d.turn);game.session.moves++;d.turn=1-d.turn;if(!boardFlipMoves(d,d.turn).length){d.turn=1-d.turn;if(!boardFlipMoves(d,d.turn).length){const scores=[0,1].map(v=>d.board.filter(x=>x===v).length);boardFinish(d,scores[0]===scores[1]?'A balanced garden — draw!':labPlayer(scores[0]>scores[1]?0:1)+' wins '+scores[0]+' to '+scores[1]+' flowers.');}else game.session.message=labPlayer(1-d.turn)+' has no legal move. '+labPlayer(d.turn)+' plays again.';}}
  }
 };
+
+{
+ const id='hybrid',name='Chess vs Checkers',rule='Draw sides and first move. Capture the chess king or clear the checkers.';
+ BOARD_GRADES[id]=[4,12];
+ FORMATS[id]={name,mode:'DUEL',icon:'♞',emoji:'♞',accent:'#cfe58b',color:'#658946',description:rule,instructions:rule,standalone:'./hybrid/index.html'};
+ GAMES.push({id,format:id,grade:4,subject:'board-games',title:name,topic:'Two players · Hybrid strategy',minutes:'10–20',items:[],settings:{}});
+}

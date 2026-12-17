@@ -1,0 +1,68 @@
+*{box-sizing:border-box}
+body{margin:0;background:#252622;color:#faf9f3;font:16px system-ui,sans-serif}
+header,header a,main,footer,.row,#status{display:flex;align-items:center}
+header{height:68px;padding:0 5%;justify-content:space-between;background:#1d1e1b;border-bottom:1px solid #ffffff0d}
+a{color:inherit;text-decoration:none;font-size:23px;font-weight:850;gap:6px}
+small{font-weight:500;color:#bebfb6}
+#logo{width:40px;display:flex}
+button{font:inherit;font-weight:650;color:inherit;background:#ffffff0c;border:none;border-radius:9px;padding:11px 15px;cursor:pointer}
+button:hover:enabled{filter:brightness(1.12);background-color:#ffffff22}
+button:disabled{opacity:.4;cursor:default}
+main{justify-content:center;gap:clamp(24px,4vw,70px);min-height:calc(100dvh - 68px);padding:24px 0}
+#board{display:grid;grid-template-columns:repeat(8,1fr);width:min(56vw,calc(100dvh - 126px),800px);aspect-ratio:1;box-shadow:0 6px #171914,0 14px 35px #0003;border-radius:8px;isolation:isolate}
+#board button{position:relative;border-radius:0;padding:0;background:#f0efd3;color:#65834d;touch-action:manipulation}
+#board .dark{background:#7b9c59;color:#f0efd3}
+#board button:first-child{border-top-left-radius:8px}
+#board button:nth-child(8){border-top-right-radius:8px}
+#board button:nth-child(57){border-bottom-left-radius:8px}
+#board button:last-child{border-bottom-right-radius:8px}
+#board button.last{background:#cbd26b}
+#board button.dark.last{background:#acbb45}
+#board button.active{background:#f8da62}
+#board svg{position:absolute;inset:0;width:100%;overflow:visible;pointer-events:none}
+#board span{position:absolute;left:4%;top:1%;font-size:clamp(9px,1.1vw,16px)}
+#board .file{inset:auto 5% 1% auto}
+.move:after{content:'';position:absolute;inset:34%;background:#21341755;border-radius:50%}
+.move.capture:after{inset:3%;border:5px solid #bb432b99;background:none}
+aside{width:min(34vw,395px)}
+h1{font-size:clamp(25px,3.1vw,40px);letter-spacing:-1.6px;text-align:center;margin:0 0 24px}
+i,b{color:#abd86c}
+i{font-size:.7em}
+.panel,dialog{background:#32332e;padding:24px;border-radius:17px;box-shadow:0 5px #191a17;color:inherit;border:none}
+#status{justify-content:space-between;font-size:20px;font-weight:750;margin-bottom:20px}
+#status b{font-size:12px;letter-spacing:1px}
+.row{gap:14px;background:#272823;padding:13px;margin:10px 0;border-radius:11px;border:2px solid transparent;font-size:18px;font-weight:700}
+.row.on{border-color:#a8d661}
+.row small{display:block;font-size:14px;margin-top:3px}
+.badge{display:grid;place-items:center;width:54px;height:54px;background:#46483f;border-radius:10px;color:#ddd;font-size:26px}
+.badge svg{width:100%}
+.row em{margin-left:auto;font:700 12px system-ui;color:#b4df79}
+#action,dialog button{width:100%;background:#9ace55;color:#20300f;box-shadow:0 4px #648c31;font-size:19px;margin:14px 0 5px;padding:15px}
+#action svg{vertical-align:middle;margin-right:12px}
+footer{gap:12px;margin-top:21px}
+footer button{flex:1;font-size:14px}
+dialog{max-width:min(460px,94vw);line-height:1.45}
+dialog::backdrop{background:#000a}
+h2{margin:0}
+@media(max-width:800px),(max-aspect-ratio:1/1){
+main{flex-direction:column;padding:14px 0;gap:14px}
+#board,aside{width:min(94vw,62dvh)}
+header{height:54px}
+header button{font-size:13px;padding:8px}
+h1{margin-bottom:9px}
+.panel{padding:12px}
+#players{display:flex;gap:6px}
+.row{flex:1;margin:0;padding:5px;gap:6px;font-size:14px}
+.badge{width:33px;height:36px}
+.row small,.row em{font-size:11px}
+#status{margin-bottom:8px;font-size:16px}
+#action{padding:10px;margin-top:9px}
+footer{margin-top:12px}
+}
+#action:disabled{background:#42483a;color:#d6f0af;opacity:1;box-shadow:none;font-size:16px}
+[hidden]{display:none!important}
+#modes button{display:block;width:100%;text-align:left;border:2px solid transparent;margin:8px 0;padding:12px 15px;font-size:18px}
+#modes small{display:block;margin-top:3px;font-size:14px}
+#modes button[aria-pressed=true]{background:#404c32;border-color:#a8d661}
+#modes button[aria-pressed=true]:before{content:"✓";float:right;color:#b4df79}
+@media(max-width:800px){#modes button{font-size:16px;padding:6px 10px}#modes small{font-size:12px}}

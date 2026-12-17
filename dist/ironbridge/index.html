@@ -260,6 +260,152 @@ function transfer(i,load){
 }
 function sheep(){
  return sh(27,8)+rep(2,j=>R(-16+j*25,-19,8,19,ink,4))+E(0,-25,30,19,snow,ink,3)+rep(5,j=>E(-22+11*j,-37-Math.sin(j*.8)*7,10,9,snow))+E(21,-28,14,15,'#52415a',ink,3)+E(18,-30,3,4,snow)+E(31,-29,3,3,snow)+E(10,-38,8,5,ink)
+}</script><script>// A common river and street alignment tie three different town plans together.
+function eraDefs(){
+ const tile=(id,x,y,b,body)=>'<pattern id="'+id+'" width="'+x+'" height="'+y+'" patternUnits="userSpaceOnUse">'+R(0,0,x,y,b)+body+'</pattern>'
+ return tile('setts',64,32,'#393846',rep(2,j=>rep(4,k=>R((k-1)*32+j*16+1,j*16+1,30,14,['#615960','#574f58','#655d63'][(k+j)%3],3))))+
+ tile('paving',86,52,'#bfbbb3',rep(2,j=>rep(4,k=>R((k-1)*43+j*22+1,j*26+1,41,24,['#ebdfca','#e0d3bf','#f2e7d5'][(k+j)%3],2))))+
+ tile('brick',32,18,'#733c37',rep(2,j=>rep(4,k=>R((k-1)*16+j*8,j*9,15,8,['#a34839','#ac573c','#994432'][(k+j)%3],1))))+
+ tile('grain',34,42,'#e8b546',rep(4,j=>g(5+j*8,41-(j%2)*9,.72,L('M0 0v-28','#ac752a',2)+rep(6,m=>E(m%2?3:-3,-12-m*4,3,5,m%2?'#ffdd65':'#fff09a')))))+
+ tile('lawn',130,130,'#83cf7d',R(0,0,65,130,'#a0db83'))
+}
+function fieldPatch(x,y,width,height){
+ return g(x,y,1,R(0,0,width,height,'#b17b37',23,'#698d3b',9)+R(5,5,width-10,height-10,fill('grain'),19)+rep(4,j=>R(12+width*.24*j,7,5,height-15,'#ad792d66',3)))
+}
+function braid(width){
+ return P('M0 0q'+width/2+' 45 '+width+' 0','none',ink,2)+rep(14,k=>g(width*(k+.5)/14,Math.sin((k+.5)*Math.PI/14)*22,1,P('M-9 -2H9L0 20Z',['#f05458','#ffd558','#297ac4','#34bba6'][k%4]),12-k*2))
+}
+function track(d){
+ return L(d,'#312f39',49)+L(d,'#9d6954',45,'stroke-dasharray="6 12"')+L(d,'#281e29',30)+L(d,'#c7adb0',26)+L(d,'#473737',19)
+}
+function districts(){
+ const c=w.ch
+ if(!c){
+ let a=''
+ for(let [x,y,dx,dy] of [[297,370,672,199],[112,951,367,241],[735,1035,337,236],[1350,350,365,189],[1780,654,483,224],[1368,1030,476,283],[1960,140,348,300],[54,140,273,188]])a+=fieldPatch(x,y,dx,dy)
+ for(let [x,y] of [[222,698],[600,1195],[1510,672],[1732,308],[2090,963]])a+=g(x,y,1,E(0,0,102,43,'#568a47')+E(0,-9,96,40,'#90dffc')+E(0,-12,88,33,'#53bcce')+rep(8,j=>E(70*Math.sin(j*13),-7+24*Math.cos(j*4),12,6,'#68a449')))
+ return a
+ }
+ let a=R(-500,-380,3380,2220,c===1?'#52434a':fill('lawn'))
+ const roads=['M-250 626H2650','M-250 975H2650','M548 -200V1760','M1822 -200V1700','M58 305H2320','M164 1275H2380']
+ if(c===1){
+ for(const d of roads)a+=L(d,'#332d34',164)+L(d,fill('setts'),154)
+ for(let x of [96,1340])for(let y of [160,743,1080])a+=g(x,y,1,R(0,0,955,156,'#7d5e52',12,'#392f37',7)+rep(12,j=>R(j*80,4,4,149,'#47374166')))
+ for(let d of ['M-80 603H1085','M1314 603H2490','M100 978H1090','M1320 977H2350','M240 605Q530 606 530 382V100','M1690 603Q1880 605 1880 859V1320'])a+=track(d)
+ a+=rep(540,j=>E(rand()*2450,rand()*1450,rand()*13,rand()*7,'#150e1a33'))
+ for(let x of [113,1360])a+=rep(6,j=>g(x+j*167,148,1,terrace(j)))
+ }else{
+ for(let d of roads)a+=L(d,'#fff9e9',126)+L(d,'#778591',116)+L(d,'#fff6dc',4,'stroke-dasharray="24 20"')
+ for(let x of [157,1305]){
+ a+=R(x,352,940,553,fill('paving'),53,'#fffbef',12)+R(x+42,394,856,469,'none',36,'#b9a38a',5)
+ for(let j=0;j<6;j++)a+=g(x+82+j*149,148,.76,terrace(j))
+ for(let j=0;j<6;j++)a+=g(x+68+j*153,1500,.76,terrace(j+1))
+ for(let j=0;j<3;j++)a+=g(x+50+j*280,380,1,braid(280))
+ for(let j=0;j<8;j++)a+=g(x+55+j*115,895,1,R(-46,-7,92,16,'#68844d',7)+rep(12,k=>E(k*7-40,Math.cos(k*4)*4,5,5,['#f45865','#ffe68b','#bd74ce'][k%3])))
+ }
+ for(let x of [1083,1318])a+=R(x-16,120,32,1280,fill('paving'))+L('M'+x+' 140V1390','#435867',5,'stroke-dasharray="14 4"')
+ }
+ return a
+}
+function terrace(j){
+ const c=w.ch===1
+ return E(0,3,83,18,'#17142555')+R(-76,-116,152,119,c?fill('brick'):['#f3ad89','#ffdb9a','#86caba','#ed9899'][j%4],3,ink,4)+R(-58,-157,17,52,'#804842',2,ink,3)+P('M-83 -103L-61 -141H60L84 -103Z',fill('slate'),ink,4)+rep(6,k=>g(k%3*48-48,Math.floor(k/3)*43-79,1,R(-12,-15,24,31,c?'#f1ac62':'#a3e3f5',3,ink,3)+L('M0 -13V14M-10 0H10',snow,2)))+R(-16,-55,32,58,c?'#372d38':'#1e7469',4,ink)+E(9,-23,3,3,gold)+(!c?rep(9,k=>R(k*18-81,-62,18,21,k%2?snow:'#dc4647',5,ink,2)):'')
+}
+function stack(x,y,h){
+ return g(x,y,1,rep(5,j=>anim(E(0,-h,14+j*5,13+j*4,'#bfb4b133'),'translate','0 0;'+(18+j*19)+' -'+(37+j*13)+';0 0',3+j*.7))+
+ P('M-23 0L-14 -'+h+'H14L23 0Z',fill('brick'),ink,4)+L('M-8 -6V-'+(h-6),'#ffae6444',6)+rep(3,j=>R(-20,6+j*19-h,40,7,ink,2))+R(-20,-h,40,10,'#b06450',2,ink,3))
+}
+function works(j,label){
+ return E(0,4,93,19,'#130f2288')+stack(-45,-62,142+j%3*20)+(j%2?stack(23,-66,104):'')+
+ R(-80,-99,160,104,fill('brick'),4,ink,5)+P('M-89 -92L0 -150L88 -92Z',fill('brick'),ink,4)+L('M-88 -91L0 -151L87 -91','#343341',11)+L('M-87 -96L0 -155L87 -96','#96786a',3)+
+ rep(3,k=>g(k*51-51,-53,1,R(-16,-30,32,56,fill('brass'),14,ink,4)+R(-16,-10,32,37,'#ff8840',1,ink,3)+L('M0 -28V26M-16 8H16',ink,3)))+
+ R(-74,-26,148,27,'#342936',4,'#ce9660',2)+T(0,-7,label,15,'#ffdf9e')+E(0,-113,13,13,gold,ink)+L('M0 -124V-103M-10 -113H10',ink,3)
+}
+function mill(){
+ return P('M-66 0L-38 -160H38L66 0Z','#fff2c5',ink,5)+P('M-52 -150L0 -201L52 -150Z','#c95836',ink,5)+R(-17,-52,34,52,wood,12,ink)+
+ g(0,-121,1,anim(rep(4,k=>g(0,0,1,L('M0 0V-100',ink,7)+R(0,-97,23,72,snow,3,wood,4)+rep(5,j=>L('M0 '+(j*13-90)+'h22',wood,2)),90*k))+E(0,0,12,12,gold,ink),'rotate','0;360',14))
+}
+function coach(){
+ return E(0,1,118,19,'#24203944')+rep(2,j=>E(j?70:-70,-4,19,19,ink)+E(j?70:-70,-4,10,10,'#a9b9c3'))+
+ R(-110,-103,220,96,'#eb414b',17,ink,4)+R(-104,-97,208,8,'#ff8b80',5)+
+ rep(2,j=>rep(6,k=>R(-101+34*k,-84+j*40,29,27,'#225072',5,ink,2)+P('M'+(-99+34*k)+' '+(-61+j*40)+'l20 -21h-10l-10 10Z','#8cd2ed88')))+
+ R(-80,-54,160,24,snow,3)+T(0,-37,'GORGE TOURS',16,'#a12838')+R(96,-26,14,10,gold,4)
+}
+function visitorCentre(name,j){
+ const c=['#087b82','#275ea6','#c84950'][j%3]
+ return E(0,3,92,20,'#37415044')+R(-81,-101,162,109,snow,7,ink)+R(-74,-65,148,56,'#327797',4,ink)+
+ rep(4,k=>R(-69+k*36,-61,30,48,'#81d3e4',2)+P('M'+(-69+k*36)+' -22l28 -37h-17l-11 15Z','#ffffff88'))+
+ R(-91,-109,182,45,c,7,ink)+T(0,-81,name,18,snow)+R(-87,-114,174,9,'#ffffff',3,ink,2)+R(-18,-58,36,66,c,3,ink)+R(-12,-51,24,34,'#9be1ee',3)+rep(2,k=>g(k?68:-68,2,1,R(-16,-22,32,24,'#d27548',3,ink,2)+E(0,-26,20,13,'#319d69')+rep(5,m=>E(m*7-14,-30+Math.sin(m*4)*5,5,5,m%2?gold:'#fb7899'))))
+}
+function fountain(){
+ return E(0,-7,74,45,'#aaa9af',ink)+E(0,-17,71,43,snow,'#7b7988')+E(0,-17,61,35,'#51ccdf')+
+ rep(3,j=>anim(E(0,-15,46,22,'none','#ceffffaa',3),'scale','0.5 0.5;1.2 1.2;0.5 0.5',1.3+j*.5))+
+ R(-11,-67,22,56,'#cdc2ad',6,ink,2)+E(0,-62,37,15,snow,ink,3)+E(0,-66,30,9,'#76d6ec')+
+ rep(5,j=>anim(L('M0 -65Q'+((j-2)*12)+' -129 '+((j-2)*18)+' -48','#c0faff',4),'translate','0 0;0 -8;0 0',1+j*.2))
+}
+function parasols(){
+ return rep(2,j=>g(j*72-36,j?0:-16,.93,E(0,0,44,18,'#52487833')+R(-4,-57,8,55,wood)+E(0,-19,27,14,snow,ink,2)+g(0,-58,1,rep(8,k=>g(0,0,1,P('M0 0L-17 -40L17 -40Z',k%2?snow:j?'#f4484e':'#1ca390',ink,1.2),k*45))+E(0,0,6,6,gold,ink,2))))
+}
+
+function eraLayout(add){
+ const c=w.ch
+ spec.Store[0]=['Granary','Warehouse','Lockers'][c]
+ spec.Fire[0]=c===2?'Picnic tables':'Campfire'
+ spec.Fire[1]=c===2?'Take a break':'Warm hands'
+ spec.Market[0]=c===2?'Gift shop':'Exchange'
+ spec.Flour[0]=c?'Mill':'Windmill'
+ spec.Well[0]=c===2?'Fountain':'Well'
+ spec.Cart[0]=c===1?'Coal wagon':c?'Luggage cart':'Handcart'
+ if(!c)return
+ const by=k=>objects.filter(o=>o.kind===k)
+ const site=(o,x,y,r=o.r,sy=o.sy)=>Object.assign(o,{x,y,r,sy})
+ by('Field').forEach((o,j)=>site(o,1400+j*158,1320))
+ by('Wood').forEach(o=>{
+ if(o.y<395&&o.x>850&&o.x<1050)site(o,o.x-10,o.y-40)
+ else if(o.x<350&&o.y>740&&o.y<870)site(o,o.x-105,o.y+64)
+ else if(o.y<230)site(o,o.x-40,o.y+147)
+ })
+ site(by('Fence')[0],469,1120)
+ site(by('Flour')[0],2050,1330)
+ site(by('Store')[0],701,331)
+ site(by('Cart')[0],860,609)
+ site(by('Bread')[0],759,868)
+ if(c===1){
+ site(by('Pick')[0],423,510,76,34)
+ site(by('Coke')[0],626,510,76,34)
+ site(by('Trade')[0],826,510,76,34)
+ site(by('Fire')[0],589,855)
+ add('Store',384,856,79,38)
+ }else{
+ site(by('Pick')[0],580,229)
+ site(by('Coke')[0],2238,1074)
+ site(by('Office')[0],838,495,82,29)
+ site(by('Well')[0],628,503,69,37)
+ site(by('Fire')[0],567,852,73,24)
+ site(by('Trade')[0],360,850)
+ add('Bus',399,500,105,25)
+ add('Store',949,833,71,28)
+ }
+}
+function eraArt(o,k){
+ const c=w.ch
+ if(!c)return k==='Flour'?g(0,0,.88,mill())+g(0,26,1,sign('Windmill')):null
+ if(c===1){
+ const labels={Pick:'TOOL WORKS',Coke:'COKE OVENS',Iron:'BLAST FURNACE',Pots:'FOUNDRY',Market:'EXCHANGE',Store:'WAREHOUSE',Bread:'BAKEHOUSE',Flour:'MILL'}
+ if(k==='Market')return terrace(0)+R(-69,-54,138,32,ink,4,gold,2)+T(0,-32,'EXCHANGE',18,gold)
+ if(k==='Bread')return g(0,0,.83,terrace(0)+R(-76,-63,152,30,wood,4,gold,2)+T(0,-42,'BAKEHOUSE',18,snow))
+ if(k==='Pick')return g(0,0,.92,works(2,labels[k]))+g(-80,-27,.49,wheel())
+ if(labels[k])return g(0,0,k==='Store'||k==='Bread'?.78:.97,works(o.id,labels[k]))+(k==='Coke'||k==='Iron'?g(0,-37,.35,flame()):'')
+ if(k==='Cart')return rep(2,j=>E(j?25:-25,-5,12,12,ink)+E(j?25:-25,-5,5,5,'#888394'))+g(0,-25,.82,rock(1))+P('M-46 -44H46L33 -13H-33Z',fill('slate'),ink,4)+rep(6,j=>E(j*12-30,-31,3,3,gold))
+ return null
+ }
+ if(k==='Bus')return coach()
+ if(k==='Well')return fountain()
+ if(k==='Fire')return parasols()
+ if(k==='Cart')return R(-35,-39,70,32,'#127987',6,ink)+L('M-41 -49H-32L-29 -6H30',ink,6)+rep(2,j=>E(j?23:-23,0,8,8,ink))+T(0,-17,'BAGS',14,snow)
+ const signs={Office:'TICKETS',Tickets:'TICKETS',Store:'LOCKERS',Market:'GIFT SHOP',Bread:'BAKERY',Cafe:'CAFÉ',Lunch:'CAFÉ',Pick:'CRAFT STUDIO',Flour:'MILL',Ship:'RIVER TOURS'}
+ if(signs[k])return g(0,0,['Office','Tickets'].includes(k)?1:.81,visitorCentre(signs[k],o.id))
+ if(k==='Coke'||k==='Iron'||k==='Rib')return g(0,0,.8,terrace(1)+R(-83,-64,166,31,'#114152',3,gold,2)+T(0,-43,k==='Iron'?'OLD FURNACE':k==='Rib'?'CASTING':'OLD OVENS',16,snow))
 }</script><script>'use strict'
 const $=s=>document.querySelector(s),scene=$('#scene'),overlay=$('#overlay'),colors=[blue,gold],sticks=[null,null],keys=new Set()
 const key='gorge.chapters.v2',clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)
@@ -276,6 +422,7 @@ const plans=[
  [['Restore the foundry','Museum',1],['Open the ticket office','Office',1],['Welcome visitors','Tickets',6],['Lead museum tours','Tour',3],['Care for the bridge','Repair',2],['Open the riverside café','Cafe',1],['Serve lunches','Lunch',3],['Finish the heritage trail','Trail',1]]
 ]
 const spec={
+ Bus:['Tour bus','Read map',{},{}],
  Field:['Wheat field','Sow wheat',{},{}],Wheat:['Golden wheat','Reap wheat',{}, {Wheat:2}],
  Wool:['Sheep','Shear wool',{}, {Wool:2}],Flour:['Watermill','Mill grain',{Wheat:2},{Flour:1}],Bread:['Bakehouse','Bake bread',{Flour:1},{Bread:1}],
  Trade:['Market','Sell produce',{Bread:2,Wool:2},{}],Boat:['Boat yard','Build boat',{Wood:6},{}],Cross:['Landing','Sail across',{},{}],
@@ -303,7 +450,7 @@ function save(){remember();try{localStorage.setItem(key,JSON.stringify({players,
 function start(ch=0,short=false){
  if(ch===false)ch=0
  fast=short;elapsed=0
- w={ch:+ch,done:{},store:{},timers:{},homes:[false,false],period:0,answered:false,quest:{},crossed:false}
+ w={era:1,ch:+ch,done:{},store:{},timers:{},homes:[false,false],period:0,answered:false,quest:{},crossed:false}
  if(ch===2){Object.assign(w.done,{Bridge:1,Pick:1,Boat:1});w.store.Bread=3}
  players=[0,1].map(i=>({x:530+i*155,y:682,cameraX:530+i*155,cameraY:682,facing:'down',stride:0,bag:{},coins:0,rank:0,slot:slots[i],work:0,boost:0,pop:0,aimX:0,aimY:-1}))
  players.forEach((p,i)=>applyRecord(i))
@@ -326,6 +473,7 @@ function layout(){
  ])add(k,x,y,r,h)
  if(w.ch)for(const row of [['Pick',600,358,55,25],['Coke',810,329,57,36],['Iron',1620,340,62,43],['Pots',1790,681,66,40],['Rib',1503,802,54,29],['Ship',1410,1150,55,27],['Bridge',1020,508,41,23]])add(...row)
  if(w.ch===2){add('Office',937,819,49,27);add('Cafe',1646,899,58,29);add('Trail',1384,536,25,16)}
+ eraLayout(add)
  objects.filter(o=>o.kind==='House').forEach((o,i)=>o.owner=i)
 }
 function type(o){
@@ -345,7 +493,7 @@ function type(o){
 function live(o){return !['Wood','Coal','Ore','Stone'].includes(o.kind)||!(w.timers[o.id]>elapsed)}
 const east=p=>p.x>1200
 function blocked(x,y,self){
- if(x<75||x>2325||y<146||y>1350)return true
+ if(x<75||x>2325||y<(w.ch?163:146)||y>1350)return true
  if(x>1100&&x<1300&&(!built('Bridge')||Math.abs(y-600)>45))return true
  for(const o of objects){
  if(!live(o))continue
@@ -366,6 +514,11 @@ function people(){
  ['Ewe','Wool',[[552,963,'Grazing'],[674,957,'Resting'],[451,938,'Grazing']]],
  ['Mallard','Duck',[[1085,1054,'Swimming'],[1092,1208,'Diving'],[1084,1157,'Preening']]]
  ]
+ if(w.ch){
+ paths[0][2]=[[334,584,w.ch===1?'Hauling':'Greeting'],[465,620,w.ch===1?'Weighing':'Guiding'],[479,718,'Trading'],[341,765,'Going home']]
+ paths[3][2]=[[1400,1210,'Grazing'],[1570,1240,'Walking'],[1500,1180,'Resting']]
+ paths[4][2]=[[1670,1200,'Grazing'],[1820,1240,'Resting'],[1710,1250,'Grazing']]
+ }
  if(w.ch===2){
  paths[1][2]=[[818,752,'Guiding'],[861,839,'Serving'],[896,941,'Checking maps'],[805,943,'On break']]
  paths[2][2]=[[1682,573,'Welcoming'],[1840,550,'Conserving'],[1886,758,'Teaching'],[1698,782,'On break']]
@@ -438,7 +591,7 @@ function locked(i,o){
  if(k==='Pick'&&built('Pick'))return 'Picks already equipped'
  if(k==='Trail'&&!built('Lunch'))return 'Serve lunch first'
  if(k==='Walk')return 'Walk over the deck'
- if(['Wood','Coal','Stone','Ore','Wheat','Wool'].includes(k)&&sum(p.bag)>=cap(i))return 'Unload at cart or granary'
+ if(['Wood','Coal','Stone','Ore','Wheat','Wool'].includes(k)&&sum(p.bag)>=cap(i))return 'Unload at '+spec.Cart[0].toLowerCase()+' or '+spec.Store[0].toLowerCase()
  if(k==='Rib'&&!built('Ship'))return 'Ship iron pots first'
  if(k==='Office'&&!built('Museum'))return 'Restore the foundry'
  if(k==='Boat'&&east(o))return 'West boatyard'
@@ -489,6 +642,7 @@ function use(i,o){
  const [,verb,cost,products]=spec[k]
  if(Object.keys(cost).length)spend(cost)
  if(k==='Cart'||k==='Store'){stash(p);message='Goods in shared store'}
+ if(k==='Bus'){p.boost=45;message='Museum east across the bridge • 45s boost'}
  if(k==='Rest'||k==='Fire'||k==='Well'){p.boost=35;message='Rested • 35s boost'}
  if(k==='Duck'){p.coins++;w.timers[o.id]=elapsed+15;message='Fed the duck • +1 coin'}
  if(k==='House'){w.homes[i]=true;message='Cottage complete'}
@@ -585,6 +739,7 @@ const actionTime=p=>['NPC','Well','Rest','Cart','Store'].includes(p.current)?.42
 
 function gradients(){
  const pairs={meadow:['#b2de76','#74b96b'],stream:['#138fa6','#53d9d2'],crown:['#c7ed59','#398f48'],elm:['#8ddf63','#19765b'],russet:['#ffca59','#cb5528'],wall:['#ffefbd','#db945e'],roof:['#ee7b44','#aa3540'],slate:['#729ca2','#354864'],brass:['#ffe5a1','#ee9a35'],iron:['#fe7746','#942b39'],soil:['#b97744','#83482f']}
+ if(w.ch===1)Object.assign(pairs,{stream:['#454559','#88776a'],elm:['#92844c','#434737'],crown:['#b39e51','#4a4e38']})
  return Object.entries(pairs).map(([id,[a,b]])=>'<linearGradient id="'+id+'" x2="0.25" y2="1"><stop stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient>').join('')+'<radialGradient id="glow"><stop stop-color="#ffcf61"/><stop offset="1" stop-color="#f19629" stop-opacity="0"/></radialGradient>'
 }
 const fill=id=>'url(#'+id+')'
@@ -607,24 +762,29 @@ function building(j){
 function wheel(){return anim(E(0,0,44,44,'none','#62382c',12)+rep(10,k=>g(0,0,1,L('M0 0V-42','#a05c34',6)+R(-12,-51,24,12,'#f6ab5e',3,ink,2),36*k))+E(0,0,12,12,gold,ink),'rotate','0;360',8)}
 function terrain(){
  seed=409
- let a=R(-500,-380,3380,2200,fill('meadow'))
+ let a=''
+ if(!w.ch){
+ a=R(-500,-380,3380,2200,fill('meadow'))
  a+=rep(235,j=>g(rand()*2920-270,rand()*1910-220,rand()+.5,E(0,0,64,35,j%3?'#f1ec7129':'#30775318'),rand()*100))
  const paths=['M100 622Q615 593 1110 600','M1290 600Q1790 550 2300 620','M524 112Q619 410 605 583T591 1360','M250 350Q480 330 737 398T997 611L1000 978Q747 1178 315 1208','M137 965Q509 900 1099 974M1304 976Q1710 893 2224 1004','M1680 230Q1525 626 1720 1020T2064 1340','M1923 128L1898 1272']
  a+=paths.map(d=>L(d,'#79964c',94)).join('')+paths.map(d=>L(d,'#edd092',84)).join('')+paths.map(d=>L(d,'#fff1b99a',6,'stroke-dasharray="8 29"')).join('')
  a+=rep(1040,j=>g(rand()*2800-200,rand()*1800-220,rand()*.7+.4,j%5?L('M-7 0l-4 -8M-3 -2l3 -12M2 0l6 -7','#41834d69',3):rep(3,k=>E(k*9,Math.cos(k*3)*4,4,4,k===1?gold:snow))))
+ }
+ a+=districts()
  a+=R(1098,-330,204,2250,'#ba8145')+R(1105,-330,190,2250,'#ffe39d')+R(1116,-330,168,2250,'#acf9de')+R(1121,-330,158,2250,fill('stream'))+L('M1196 -350V1899','#087b962e',75)
  a+=anim(rep(110,k=>g(1137+rand()*117,k*17-270,.5+rand()*.6,L('M-13 0q6 -6 14 0t15 0','#b7ffffaa',3))),'translate','0 0;0 100',5)
- a+=rep(33,j=>g(j%2?1106:1296,j*48,.65,rep(5,k=>L('M0 0q'+(k-2)*4+' -12 '+(k-2)*9+' -23','#30795c',4))))
+ if(w.ch){for(let x of [1103,1297])a+=R(x-13,-300,26,2150,w.ch===1?fill("setts"):fill("paving"))+rep(15,j=>g(x,j*100+41,1,E(0,0,8,6,ink)+R(-6,-14,12,14,ink)+E(0,-14,9,5,gold,ink,2)))}
+ else a+=rep(33,j=>g(j%2?1106:1296,j*48,.65,rep(5,k=>L('M0 0q'+(k-2)*4+' -12 '+(k-2)*9+' -23','#30795c',4))))
  for(let x of [1060,1340])a+=g(x,976,1,rep(7,j=>R(j*16-56,-34,16,68,wood,3,ink,2))+rep(4,j=>E(j%2?49:-49,j>1?28:-28,6,6,gold,ink,2)))
  a+=g(1200,303,1,T(0,0,'SEVERN',18,'#d7ffed'),90)
  for(let x of [40,2360])a+=rep(21,j=>g(x,77*j-40,1.1,rock(j%2)))
  for(let y of [87,1440])a+=rep(29,j=>j===14||j===15?'':g(j*83,y,.95+rand()*.4,rock(j%2)))
- for(let j=0;j<36;j++){
+ if(!w.ch)for(let j=0;j<36;j++){
  const x=150+rand()*2070,y=141+rand()*1150
  if(x>1000&&x<1400)continue
  a+=g(x,y,.7,rep(8,k=>g(Math.sin(k*4)*31,Math.cos(k*7)*16,1,L('M0 0q8 -4 9 -18','#448450',3)+rep(5,m=>E(8+Math.cos(m*1.257)*4,-18+Math.sin(m*1.257)*4,3,3,j%2?snow:'#ff8f60'))+E(8,-18,3,3,gold))))
  }
- for(let j=0;j<14;j++)a+=g(1140+rand()*117,140+j*85,.7,anim(P('M-15 0Q0 -12 16 0Q0 11 -15 0L-23 6V-6Z','#174d6f65')+E(7,-1,1.5,1.5,snow),'translate','0 0;20 -15;0 0',3+j%4))
+ if(w.ch!==1)for(let j=0;j<14;j++)a+=g(1140+rand()*117,140+j*85,.7,anim(P('M-15 0Q0 -12 16 0Q0 11 -15 0L-23 6V-6Z','#174d6f65')+E(7,-1,1.5,1.5,snow),'translate','0 0;20 -15;0 0',3+j%4))
  return a
 }
 function crossing(){
@@ -639,6 +799,7 @@ function sign(text,c=ink){
 function art(o){
  let k=type(o),r=w.timers[o.id]>elapsed
  if(!live(o))return o.kind==='Wood'?R(-14,-16,28,17,wood,4,ink,3)+E(0,-15,15,7,'#f9c378',ink,2):E(0,0,29,9,'#53424866')
+ const special=eraArt(o,k);if(special!=null)return special
  if(k==='Wood')return g(0,0,.81+(o.id%3)*.08,oak(o.id))
  if(['Coal','Ore','Stone'].includes(k))return g(0,0,1.09,rock(k==='Coal'?1:k==='Ore'?2:0)+rep(4,j=>L('M'+(j*13-23)+' '+(-32-j%2*15)+'l5 -6','#fff9',3)))+g(0,21,1,sign(k))
  let z=''
@@ -676,7 +837,7 @@ function redraw(){
  $('#objects').innerHTML=(built('Bridge')?crossing():'')+objects.slice().sort((a,b)=>a.y-b.y).map(o=>g(o.x,o.y,1,art(o))).join('')
 }
 function draw(){
- scene.innerHTML='<defs>'+gradients()+'<clipPath id="half"><rect y="65" width="800" height="835"/></clipPath><g id="ground">'+terrain()+'</g><g id="objects"/></defs>'+
+ scene.innerHTML='<defs>'+gradients()+eraDefs()+'<clipPath id="half"><rect y="65" width="800" height="835"/></clipPath><g id="ground">'+terrain()+'</g><g id="objects"/></defs>'+
  rep(2,i=>g(i*800,0,1,'<g clip-path="url(#half)"><g id="cam'+i+'"><use href="#ground"/><use href="#objects"/>'+
  folk.map(f=>'<g id="f'+i+f.id+'">'+resident(f)+'<g class="routine"/></g>').join('')+
  '<g id="guide'+i+'"/>'+rep(2,j=>'<g id="ship'+i+j+'"/><g id="actor'+i+j+'"/><g id="tag'+i+j+'"/>')+
@@ -760,7 +921,7 @@ function panelMenu(i,map=false){
  const row=(key,label,detail)=>'<button data-choice="'+key+'"><b>'+label+'</b><span>'+detail+'</span></button>'
  const goods=Object.keys({...w.store,...p.bag,...players[1-i].bag}).filter(k=>qty(k)>0)
  const price=3+p.rank*2
- let rows=map?'<svg viewBox="0 0 400 240" class="mini">'+R(0,0,400,240,'#99c865',14)+R(184,0,32,240,'#39a7c7')+(built('Bridge')?R(174,94,52,13,red):'')+
+ let rows=map?'<svg viewBox="0 0 400 240" class="mini">'+R(0,0,400,240,['#99c865','#956f61','#dfdac7'][w.ch],14)+R(184,0,32,240,'#39a7c7')+(built('Bridge')?R(174,94,52,13,red):'')+
  objects.map(o=>E(o.x/6,o.y/6,o.r/7,o.sy/7,o.kind==='Wood'?'#2c7956':o.kind==='Field'?gold:ink)).join('')+players.map((q,j)=>E(q.x/6,q.y/6,8,8,colors[j],ink,2)+T(q.x/6,q.y/6+4,j+1,12,ink)).join('')+'</svg>':
  '<p>My pack  /  '+sum(p.bag)+' of '+cap(i)+'　 •　 '+p.coins+' coins</p><small>Shared supplies include both packs and the store. Crafting pools your materials.</small><div class="stock">'+goods.map(k=>'<span>'+k+'　'+(p.bag[k]||0)+' mine · '+qty(k)+' total</span>').join('')+'</div>'
  const list=map?[...new Set(objects.concat(folk).filter(o=>live(o)).map(type))]:[]
@@ -834,7 +995,12 @@ try{saved=JSON.parse(localStorage.getItem(key))}catch{}
 start()
 if(saved){
  ;({w,players,looks,slots,folk,elapsed,fast}=saved)
- layout();draw()
+ layout()
+ if(!w.era){
+ folk=people();w.era=1
+ players.forEach((p,i)=>Object.assign(p,{x:530+i*155,y:682,cameraX:530+i*155,cameraY:682,sail:null,work:0,bank:0}))
+ }
+ draw()
 }
 customise(()=>{draw();if(saved){if(!route()&&!w.answered)lesson();else play()}else intro()})
 let last=performance.now()

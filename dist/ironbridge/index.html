@@ -48,7 +48,29 @@ aside.planner{left:1%;width:48%;top:8%;padding:1cqw;max-height:91%;overflow:auto
 .planner .town{height:auto;aspect-ratio:5/3;touch-action:none;cursor:crosshair}
 .planner small{display:block;font-size:1.22cqw;margin-top:.4cqw}
 .planner .place{justify-content:center;margin:.35cqw 0}
-.planner p{margin:0;font-size:1.02cqw}</style><main><svg id="scene" viewBox="0 0 1600 900"></svg><div id="menu"><button id="full" aria-label="Fullscreen">⛶</button><button id="pause" aria-label="Pause and help">Ⅱ</button></div><div id="overlay" hidden><section></section></div></main><script>let n,ink,grass,shade,leaf,light,deep,water,cream,edge,pixel,seed
+.planner p{margin:0;font-size:1.02cqw}
+
+.sides article{min-width:0;gap:.6cqw}
+#creator input{min-width:0;flex:1;font:700 1.35cqw Arial;background:#211d39;border:.12cqw solid #81799d;color:white;padding:.7cqw;border-radius:.65cqw;user-select:text}
+#creator input::placeholder{color:#c5c0da}
+#creator .new,#creator .tabs [aria-pressed=true]{background:var(--accent);color:#211d35}
+#creator .roster{display:grid;grid-template-columns:repeat(3,1fr);gap:.65cqw;align-content:start;min-height:0;overflow:auto;touch-action:pan-y;flex:1}
+#creator .roster button{height:14cqw;display:flex;flex-direction:column;align-items:center;background:linear-gradient(#635f89,#433c68);touch-action:pan-y}
+#creator .roster svg{height:9.5cqw}
+#creator .roster strong{max-width:95%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#creator small{font-size:1.05cqw;color:#d2cde9;text-align:center}
+#creator .roster button:disabled{opacity:.45}
+#creator .empty{flex:8;text-align:center;color:var(--accent)}
+#creator .empty svg{height:20cqw}
+#creator .empty p{font-size:1.3cqw;color:white}
+#creator .tabs{display:flex;gap:.4cqw}
+#creator .tabs button{flex:1}
+#creator .palette{display:grid;grid-template-columns:repeat(8,1fr);gap:.45cqw}
+#creator .row button.sample{width:2.54cqw;height:2.54cqw}
+#creator .row strong{font-size:1.35cqw}
+#creator .row button[aria-label^=Next],#creator .row button[aria-label^=Previous]{flex:0}
+#creator .custom{min-height:29cqw}
+#creator .titlebar h1{margin:0}</style><main><svg id="scene" viewBox="0 0 1600 900"></svg><div id="menu"><button id="full" aria-label="Fullscreen">⛶</button><button id="pause" aria-label="Pause and help">Ⅱ</button></div><div id="overlay" hidden><section></section></div></main><script>let n,ink,grass,shade,leaf,light,deep,water,cream,edge,pixel,seed
 const rand=()=>((seed=seed*16807%2147483647)/2147483647)
 const rep=(k,f)=>Array.from({length:k},(_,i)=>f(i)).join('')
 const g=(x,y,s,body,r=0)=>`<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})">${body}</g>`
@@ -86,7 +108,7 @@ function furnace(tall){return sh(113,24)+rep(4,i=>anim(E(5*i,-143-tall*99,24+i*5
  hair:['#251e32','#70402d','#cf592a','#ffce5b','#ebe2d9','#9f62d7','#178998'],
  clothes:['#36cffb','#ffbb29','#f25548','#37c682','#a17af6','#fa72ae','#3572e8']
 }
-const defaults=()=>[{gender:0,style:0,beard:0,skin:1,hair:1,clothes:0},{gender:1,style:4,beard:0,skin:4,hair:0,clothes:1}]
+const defaults=()=>[{hatColour:0,hat:0,frames:0,eyes:0,freckles:0,gender:0,style:0,beard:0,skin:1,hair:1,clothes:0},{hatColour:0,hat:0,frames:0,eyes:0,freckles:0,gender:1,style:4,beard:0,skin:4,hair:0,clothes:1}]
 let looks=defaults(),ready=[false,false]
 function builder(a,preview=false,direction=null){
  const c=options.clothes[a.clothes],h=options.hair[a.hair],s=options.skin[a.skin]
@@ -100,16 +122,26 @@ function builder(a,preview=false,direction=null){
  'M-36 -56L-48 -94L-31 -88L-32 -111L-14 -100L0 -119L9 -101L29 -113L28 -97L46 -102L37 -57L24 -75L4 -69L-4 -80L-28 -70Z',
  'M-35 -60Q-44 -103 0 -102Q44 -101 35 -60L25 -79H-25Z']
  let back=a.style===3?E(0,-111,22,17,h,ink)+R(-17,-105,34,9,c,4,ink,2):a.style===4?rep(2,i=>g(i?38:-38,-46,1,rep(4,j=>E(j%2?2:-2,j*11,10,10,h,ink,2))+R(-9,31,19,8,c,4,ink,2))):''
+ hair.push('',hair[4],hair[3],hair[4],hair[6],'M-37 -51Q-56 -78 -36 -100Q-15 -124 6 -109Q49 -120 40 -55L26 -82Q-2 -57 -24 -74Z',hair[1],'M-37 -50Q-49 -108 0 -107Q51 -106 36 -50L28 -66H7L3 -78L0 -66H-30Z',hair[0],hair[4],hair[1])
+ if([8,16,17].includes(a.style))back=R(-44,-96,88,99,h,28,ink,3)
+ if(a.style===9)back=E(-39,-66,19,45,h,ink,3)+R(-49,-91,21,7,c,3)
+ if(a.style===10||a.style===13)back=rep(a.style===10?2:10,j=>E(a.style===10?(j?36:-36):39*Math.cos(j*.38),a.style===10?-100:-76-30*Math.sin(j*.38),a.style===10?19:15,17,h,ink,3))
+ if(a.style===15)back=rep(6,j=>E(37+j%2*4,j*10-47,10,10,h,ink,2))
+ if(a.style===17)back+=rep(10,j=>E(j%2?39:-39,Math.floor(j/2)*16-72,13,14,h,ink,2))
+ if(a.hat===2)back=''
  const beard=['','M-12 -25Q0 -18 12 -25L8 -12L0 -8L-9 -12Z','M-33 -49Q-19 -20 0 -26Q20 -20 33 -49Q35 -11 0 -13Q-35 -11 -33 -49Z','M-34 -49L-16 -33Q0 -42 16 -33L34 -49Q40 -4 0 -5Q-39 -4 -34 -49Z','M-33 -48Q0 -12 33 -48L28 -18L0 0L-27 -18Z','M-33 -48L-16 -31Q0 -40 16 -31L33 -48L28 -13L11 -2L0 -15L-12 -2L-27 -13Z']
- let face=R(-36,-97,72,76,s,30,ink)+rep(2,i=>g(i?15:-15,-52,1,E(0,0,5,7,ink)+E(-1,-3,1.6,1.9,snow)+(a.gender?L(i?'M2 -3l6 -5':'M-2 -3l-6 -5',ink,2.8):L('M-6 -11h12',h,4))+E(i?7:-7,10,6,3,'#f55b554d')))
+ let face=R(-36,-97,72,76,s,30,ink)+rep(2,i=>g(i?15:-15,-52,1,E(0,0,5,7,eyes[a.eyes||0],ink,1.5)+E(-1,-3,1.6,1.9,snow)+(a.gender===2?'':a.gender===1?L(i?'M2 -3l6 -5':'M-2 -3l-6 -5',ink,2.8):L('M-6 -11h12',h,4))+E(i?7:-7,10,6,3,'#f55b554d')))
  face+=(a.style===7?'':shape(hair[a.style]))+(a.beard?shape(beard[a.beard]):'')+L('M-6 -35Q0 -29 6 -35',ink,3)
  if([3,5].includes(a.beard))face+=L('M-5 -29Q0 -25 5 -29',snow,2)
  if(!preview&&n===3)face+=R(-35,-62,70,22,ink,10)+rep(2,i=>E(i*32-16,-51,13,9,'#ffb835',gold,3)+L('M'+(i*32-21)+' -50l6 -6',snow,3))
+ if(a.freckles===1)face+=rep(6,j=>E((j%2?1:-1)*(17+Math.floor(j/2)*5),-43+Math.sin(j*4)*2,1.6,1.6,'#90502d'))
+ if(a.freckles===2)face+=L('M-14 -37l3 4M14 -37l-3 4',ink,1.6)
+ face+=headwear(a)+glasses(a)
  if(direction){
- if(direction==='up')return back+R(-36,-97,72,76,a.style===7?s:h,29,ink)+(a.style===7?'':shape(hair[a.style]))+R(-19,-28,38,9,s,4,ink,2)
+ if(direction==='up')return back+R(-36,-97,72,76,a.style===7?s:h,29,ink)+(a.style===7?'':shape(hair[a.style]))+R(-19,-28,38,9,s,4,ink,2)+headwear(a)+(a.hat===2?R(-36,-80,72,70,options.clothes[a.hatColour]||c,23):'')
  if(direction!=='down'){
- const profile=R(-32,-96,66,74,s,29,ink)+E(32,-48,6,6,s,ink,2)+E(20,-52,5,7,ink)+E(21,-54,2,2,snow)+L('M19 -35q5 4 11 0',ink,3)
- return (a.style===3?back:'')+profile+(a.style===7?'':P('M-33 -42Q-59 -98 -9 -101L6 -77L-5 -45Z',h,ink,3)+shape(hair[a.style]))+(a.beard?g(10,0,.88,shape(beard[a.beard])):'')+E(-10,-46,8,9,s,ink,2)+(a.style===4?g(-37,-39,.9,rep(4,j=>E(0,j*10,10,10,h,ink,2))):'')
+ const profile=R(-32,-96,66,74,s,29,ink)+E(32,-48,6,6,s,ink,2)+E(20,-52,5,7,eyes[a.eyes||0],ink,1.5)+E(21,-54,2,2,snow)+L('M19 -35q5 4 11 0',ink,3)
+ return back+profile+(a.style===7?'':P('M-33 -42Q-59 -98 -9 -101L6 -77L-5 -45Z',h,ink,3)+shape(hair[a.style]))+(a.beard?g(10,0,.88,shape(beard[a.beard])):'')+E(-10,-46,8,9,s,ink,2)+(a.style===4?g(-37,-39,.9,rep(4,j=>E(0,j*10,10,10,h,ink,2))):'')+headwear(a,true)+glasses(a,true)
  }
  return back+face
  }
@@ -128,36 +160,89 @@ function landscape(i){
  let sky=i?'#ffcc84':'#86e5fa'
  return R(0,0,320,435,sky)+E(233,82,44,44,'#fff2a8')+rep(3,j=>g(j*125-15,54+(j%2)*57,.8,E(0,0,60,14,'#fff9')+E(6,-10,24,16,'#fff9')))+P('M0 173Q80 96 149 169T320 123V435H0Z','#63bc94')+P('M0 230Q218 134 320 224V435H0Z','#42a873')+R(0,247,320,133,'#41cced')+rep(7,j=>R((j*85)%290,262+j*11,66,5,'#fff9',3))+P('M0 331Q143 282 320 335V435H0Z','#96d956')+g(8,315,1.26,tree())+g(312,319,1.05,tree())+rep(14,j=>E(j*26,387+Math.cos(j)*23,5,5,j%2?gold:snow))+E(160,378,90,15,'#26553355')
 }
+function headwear(a,side=false){
+ const c=options.clothes[a.hatColour??a.clothes],hat=a.hat
+ if(hat===1)return P('M-41 -76L-32 -123L0 -141L32 -123L41 -76Z',snow,ink,3)+L('M0 -140V-85M-33 -124L-17 -90M33 -124L17 -90',ink,3)+P('M-45 -96L0 -85L45 -96V-73H-45Z',ink)+L('M-39 -86L-13 -80M13 -80L39 -86',gold,3)+rep(2,j=>g(j?-11:11,-109,1,L('M0 14Q-8 0 0 -4Q10 -7 6 3Q1 6 1 0',ink,2)))
+ if(hat===2)return P('M-49 -10Q-52 -105 -23 -108Q38 -125 43 -72L49 -5L0 4Z M-32 -55Q-31 -74 0 -82Q34 -72 34 -51Q30 -22 0 -21Q-28 -23 -32 -55Z',c,ink,3,'fill-rule="evenodd"')+L('M-32 -13L17 -3M-20 -6L32 -16',snow,3)
+ if(hat===3)return P('M-41 -81Q-39 -129 14 -110Q42 -106 43 -78Z',c,ink,3)+R(-43,-87,side?103:86,13,c,6,ink,3)+E(0,-99,6,6,snow)
+ if(hat===4)return E(0,-120,13,13,c,ink,3)+P('M-39 -80Q-37 -122 0 -114Q39 -119 40 -80Z',c,ink,3)+R(-44,-89,88,18,c,6,ink,3)+rep(8,j=>L('M'+(j*10-35)+' -85v10',snow,2))
+ if(hat===5)return L('M-39 -76Q0 -65 39 -76',c,9)+g(31,-78,1,rep(5,j=>g(0,0,1,E(0,-8,5,7,snow,ink,1),72*j))+E(0,0,5,5,gold))
+ return ''
+}
+function glasses(a,side=false){
+ if(!a.frames)return ''
+ const line=a.frames===3?'#9b3453':ink
+ return (side?L('M-10 -52H10',line,3):L('M-4 -52H4',line,3))+rep(side?1:2,j=>g(side?20:j?16:-16,-52,1,R(-12,-10,24,21,a.frames===4?'#273147':'#a8eaff25',a.frames===2?4:11,line,3)+L('M-8 -4l3 -3',snow,2)))
+}
+const eyes=['#292033','#66361b','#a56722','#397958','#3479a4','#717184']
+options.style.push('Long straight','Ponytail','Twin buns','Fade','Waves','Coils','Fringe','Side braid','Centre part','Long curls')
+options.skin.push('#ffebdb','#f5c5a6','#edb782','#dfa978','#cf9368','#ba805f','#a46b49','#80472f','#6f4438','#42291f')
+options.hair.push('#101016','#30221b','#54362b','#93613a','#bd915c','#e5bf87','#a94431','#85828c','#ed73ae')
+options.clothes.push('#0b8981','#213657','#98345c','#74499b','#fd8e35','#c8eb55','#fff3db','#433c50','#8494ad')
+options.hatColour=options.clothes
+options.hat=['None','Kalpak','Headscarf','Baseball cap','Beanie','Flower band']
+options.frames=['None','Round','Square','Berry','Sunglasses']
+options.eyes=['Dark','Brown','Amber','Green','Blue','Grey']
+options.freckles=['None','Freckles','Dimples']
+options.gender.push('Neutral')
+const displayName=value=>String(value||'').normalize('NFC').replace(/[^\p{L}\p{M}\p{N} .’'\-]/gu,'').trim().slice(0,18)
+const draftNames=['',''],editing=[false,false],pages=[0,0]
+const portrait=(a,big=false)=>'<svg viewBox="-83 -150 166 195">'+E(0,26,54,10,'#17143133')+builder(a,true)+'</svg>'
 function panel(i){
- const a=looks[i],id='side'+i
- let html='<header><b>Player '+(i+1)+'</b> '+'<button class="file" data-action="export">Export</button><button class="file" data-action="import">Import</button></header><div class="custom"><div><svg class="portrait" viewBox="0 0 320 435">'+landscape(i)+g(160,307,2.06,bounce(builder(a,true)))+'</svg><button class="random" data-action="random">⚄  Surprise me</button></div><div class="choices">'
- for(let k of ['gender','style','beard','skin','hair','clothes']){
- let label={gender:'Gender',style:'Hair style',beard:'Beard',skin:'Skin colour',hair:'Hair colour',clothes:'Clothes colour'}[k]
- let vals=options[k],v=a[k]
- html+='<div class="field"><label>'+label+'</label><div class="row">'
- if(k==='gender')html+=vals.map((x,j)=>'<button data-action="'+k+'" data-value="'+j+'" aria-pressed="'+(v===j)+'">'+x+'</button>').join('')
- else if(names[k])html+=vals.map((x,j)=>'<button class="sample" aria-label="'+label+' '+names[k][j]+'" title="'+names[k][j]+'" style="background:'+x+'" data-action="'+k+'" data-value="'+j+'" aria-pressed="'+(v===j)+'">'+(v===j?'✓':'')+'</button>').join('')
- else html+='<button aria-label="Previous '+label+'" data-action="'+k+'" data-value="'+((v+vals.length-1)%vals.length)+'">‹</button><strong>'+vals[v]+'</strong><button aria-label="Next '+label+'" data-action="'+k+'" data-value="'+((v+1)%vals.length)+'">›</button>'
- html+='</div></div>'
+ const side=$('#side'+i),a=looks[i]
+ if(!editing[i]){
+ const ids=Object.keys(profiles).filter(k=>/^\d+$/.test(k)&&+k<aliases.length)
+ side.innerHTML='<header><b>Player '+(i+1)+'</b><button class="file" data-action="import">Import</button></header><button class="new" data-action="new">＋ Create a builder</button><div class="roster">'+ids.map(id=>{
+ const rec=cleanRecord(profiles[id]),taken=editing[1-i]&&slots[1-i]===+id
+ return '<button data-action="pick" data-value="'+id+'" '+(taken?'disabled':'')+'>'+portrait(rec.look)+'<strong>'+(rec.name||aliases[id])+'</strong><small>'+(taken?'In use':'Pack '+(rec.rank+1)+' · '+rec.coins+' coins')+'</small></button>'
+ }).join('')+'</div>'+(ids.length?'':'<div class="empty">'+portrait(defaults()[i])+'<b>Your first builder</b><p>Choose a name and design your look.</p></div>')+'<small>Saved on this device · Choose a nickname</small>'
+ if(ids.length>6){
+ const search=document.createElement('input')
+ search.type='search';search.placeholder='Find a builder';search.setAttribute('aria-label','Find a builder')
+ side.querySelector('header').append(search)
+ search.oninput=()=>{for(const card of side.querySelectorAll('.roster button'))card.style.display=card.querySelector('strong').textContent.toLowerCase().includes(search.value.toLowerCase().trim())?'':'none'}
  }
- html+='</div></div><button class="confirm" data-action="ready">'+(ready[i]?'✓ Ready  ·  Tap to edit':'Ready to build  →')+'</button>'
- const side=$('#'+id);side.innerHTML=html;chooseProfile(i);side.querySelector('select').disabled=ready[i];side.querySelector('[data-action=import]').disabled=ready[i];side.classList.toggle('locked',ready[i]);side.querySelectorAll('.custom button').forEach(b=>b.disabled=ready[i])
+ side.classList.remove('locked');return
+ }
+ const groups=[['gender','style','hair','beard'],['skin','eyes','freckles','frames'],['clothes','hat','hatColour']]
+ const label={gender:'Gender',style:'Hair style',hair:'Hair colour',beard:'Beard',skin:'Skin tone',eyes:'Eye colour',freckles:'Cheeks',frames:'Glasses',clothes:'Shirt colour',hat:'Headwear',hatColour:'Headwear colour'}
+ side.innerHTML='<header><b>P'+(i+1)+'</b><button class="file" data-action="back">Gallery</button><input aria-label="Builder name" placeholder="Name or nickname" maxlength="18"><button class="file" data-action="export">Export</button></header>'+
+ '<div class="tabs">'+['Hair','Face','Outfit'].map((t,j)=>'<button data-action="tab" data-value="'+j+'" aria-pressed="'+(pages[i]===j)+'">'+t+'</button>').join('')+'</div>'+
+ '<div class="custom"><div><svg class="portrait" viewBox="0 0 320 435">'+landscape(i)+g(160,309,1.95,bounce(builder(a,true)))+'</svg><button class="random" data-action="random">Surprise me</button></div><div class="choices">'+
+ groups[pages[i]].map(k=>{
+ const vals=options[k],v=a[k]||0
+ const btn=(j,t,attr='')=>'<button data-action="'+k+'" data-value="'+j+'" aria-pressed="'+(j===v)+'" '+attr+'>'+t+'</button>'
+ const colour=vals[0][0]==='#'
+ return '<div class="field"><label>'+label[k]+'</label><div class="row '+(colour?'palette':'')+'">'+(colour?vals.map((x,j)=>btn(j,j===v?'✓':'','class="sample" aria-label="'+label[k]+' '+(j+1)+'" style="background:'+x+'"')).join(''):k==='gender'?vals.map((x,j)=>btn(j,x)).join(''):btn((v+vals.length-1)%vals.length,'‹','aria-label="Previous '+label[k]+'"')+'<strong>'+vals[v]+'</strong>'+btn((v+1)%vals.length,'›','aria-label="Next '+label[k]+'"'))+'</div></div>'
+ }).join('')+'</div></div><button class="confirm" data-action="ready">'+(ready[i]?'✓ '+(draftNames[i]||aliases[slots[i]])+' · Tap to edit':'Save & ready →')+'</button>'
+ const input=side.querySelector('input')
+ input.value=draftNames[i]
+ input.oninput=()=>draftNames[i]=input.value
+ side.classList.toggle('locked',ready[i])
+ side.querySelectorAll('button:not(.confirm),input').forEach(b=>b.disabled=ready[i])
 }
 function customise(callback){
- stop();mode='create';ready=[false,false];overlay.hidden=true;scene.pauseAnimations();creator.hidden=false;$('#pause').hidden=true
- creator.innerHTML='<div class="titlebar"><small>IRONBRIDGE</small><h1>Create your builders</h1><span></span></div><div class="sides"><article id="side0" aria-label="Player 1"></article><article id="side1" aria-label="Player 2"></article></div>'
+ stop();mode='create';ready=[false,false];editing.fill(false);overlay.hidden=true;scene.pauseAnimations();creator.hidden=false;$('#pause').hidden=true
+ creator.innerHTML='<div class="titlebar"><small>IRONBRIDGE</small><h1>Choose your builders</h1><span></span></div><div class="sides"><article id="side0"></article><article id="side1"></article></div>'
  panel(0);panel(1)
- creator.onpointerup=e=>{if(e.pointerType==="touch")choose(e)}; creator.onclick=e=>{if(e.pointerType!=="touch" && !e.sourceCapabilities?.firesTouchEvents)choose(e)}; function choose(e){
- let b=e.target.closest('button');if(!b||b.disabled)return
- let i=Number(b.closest('article').id.slice(-1)),a=looks[i],action=b.dataset.action
+ creator.onclick=e=>{
+ const b=e.target.closest('button');if(!b||b.disabled)return
+ const i=+b.closest('article').id.slice(-1),action=b.dataset.action,v=+b.dataset.value
  if(action==='import'||action==='export'){transfer(i,action==='import');return}
- if(action==='ready')ready[i]=!ready[i]
- else if(action==='random')for(let k in a)a[k]=Math.floor(Math.random()*options[k].length)
- else a[action]=Number(b.dataset.value)
- if(ready.every(Boolean)){players.forEach((p,j)=>p.slot=slots[j]);creator.hidden=true;$('#pause').hidden=false;creator.innerHTML='';callback();return}
- let index=[...b.closest('article').querySelectorAll('button')].indexOf(b)
- panel(i)
- if(e.detail===0)$('#side'+i).querySelectorAll('button')[index]?.focus()
+ if(action==='pick'||action==='new'){
+ const slot=action==='new'?freeSlot():v
+ if(slot===slots[1-i]&&editing[1-i])return
+ slots[i]=slot;applyRecord(i);draftNames[i]=displayName(profiles[slot]?.name);editing[i]=true;pages[i]=0
+ }else if(action==='back')editing[i]=false
+ else if(action==='tab')pages[i]=v
+ else if(action==='random')for(const k in options)looks[i][k]=Math.floor(Math.random()*options[k].length)
+ else if(action==='ready'){
+ draftNames[i]=displayName(draftNames[i])||aliases[slots[i]]
+ ready[i]=!ready[i]
+ if(ready[i]){saveBuilder(i);persistProfiles()}
+ if(ready.every(Boolean)){creator.hidden=true;$('#pause').hidden=false;creator.innerHTML='';callback();return}
+ }else looks[i][action]=v
+ panel(i);if(!editing[1-i]&&['ready','back','new','pick'].includes(action))panel(1-i)
  }
 }</script><script>function stop(){keys.clear();sticks.fill(null);document.querySelectorAll('.knob').forEach(k=>k.removeAttribute('transform'))}
 function modal(title,body,buttons,label='IRONBRIDGE  /  GORGE BUILDERS'){
@@ -213,10 +298,11 @@ const profileKey='gorge.builders.profiles.v1'
 const aliases=['Otter','Finch','Badger','Robin','Fox','Hare','Owl','Wren','Pine','Beech','Hazel','Ash','Oak','Willow','Birch','Elm','Reed','Fern','Ivy','Holly','Maple','Rose','Poppy','Clover','Apple','Pear','Plum','Cherry','Acorn','Thistle','Rowan','Moss']
 let profiles={},slots=[0,1],storageOK=true
 try{profiles=JSON.parse(localStorage.getItem(profileKey))||{}}catch{storageOK=false}
+for(const id of Object.keys(profiles))if(/^\d+$/.test(id)&&+id<10000)while(aliases.length<=+id)aliases.push('Builder '+(aliases.length+1))
 function cleanRecord(a){
  const look=defaults()[0]
  for(const k in look)if(options[k][a?.look?.[k]]&&Number.isInteger(a.look[k]))look[k]=a.look[k]
- return {look,rank:clamp(Math.floor(Number(a?.rank)||0),0,4),coins:clamp(Math.floor(Number(a?.coins)||0),0,9999)}
+ return {look,name:displayName(a?.name),rank:clamp(Math.floor(Number(a?.rank)||0),0,4),coins:clamp(Math.floor(Number(a?.coins)||0),0,9999)}
 }
 function applyRecord(i){
  const rec=cleanRecord(profiles[slots[i]]),p=players[i]
@@ -225,31 +311,26 @@ function applyRecord(i){
  p.rank=rec.rank;p.coins=rec.coins;p.slot=slots[i]
  if(['pack','boat','home'].includes(p.task))p.task=null
 }
-function remember(){
- if(mode==='create')return
- players.forEach((p,i)=>{profiles[slots[i]]=cleanRecord({look:looks[i],rank:p.rank,coins:p.coins})})
+function freeSlot(){
+ let id=0
+ while(profiles[id]||slots.some((v,j)=>editing[j]&&v===id))id++
+ while(aliases.length<=id)aliases.push('Builder '+(aliases.length+1))
+ return id
+}
+function saveBuilder(i){
+ const p=players[i]
+ profiles[slots[i]]=cleanRecord({name:draftNames[i],look:looks[i],rank:p.rank,coins:p.coins})
+}
+function persistProfiles(){
  try{localStorage.setItem(profileKey,JSON.stringify(profiles))}catch{storageOK=false}
 }
-function chooseProfile(i){
- const select=document.createElement('select')
- select.setAttribute('aria-label','Player '+(i+1)+' saved builder')
- aliases.forEach((name,j)=>{
- let option=new Option(name+(profiles[j]?' · Lv '+(cleanRecord(profiles[j]).rank+1):' · New'),j)
- option.disabled=slots[1-i]===j;select.add(option)
- })
- select.value=slots[i]
- select.onchange=()=>{
- let id=Number(select.value)
- if(id===slots[1-i])return
- slots[i]=id;applyRecord(i)
- 
- panel(0);panel(1)
- }
- $('#side'+i+' header').append(select)
+function remember(){
+ if(mode==='create')return
+ saveBuilder(0);saveBuilder(1);persistProfiles()
 }
 function transfer(i,load){
  if(!load){
- const blob=new Blob([JSON.stringify({version:1,record:cleanRecord({look:looks[i],...{rank:players[i].rank,coins:players[i].coins}})})],{type:'application/json'})
+ const blob=new Blob([JSON.stringify({version:1,record:cleanRecord({name:draftNames[i],look:looks[i],...{rank:players[i].rank,coins:players[i].coins}})})],{type:'application/json'})
  const a=document.createElement('a');a.download='Gorge-'+aliases[slots[i]]+'.json';a.href=URL.createObjectURL(blob);a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
  }else{
  const input=document.createElement('input');input.type='file';input.accept='.json'
@@ -258,10 +339,10 @@ function transfer(i,load){
  const file=input.files[0];if(!file||file.size>4000)throw Error()
  const d=JSON.parse(await file.text())
  if(d.version!==1||!d.record?.look)throw Error()
- const slot=aliases.findIndex((_,k)=>!profiles[k]&&!slots.includes(k))
+ const slot=freeSlot()
  if(slot<0)throw Error()
  if(mode!=='create'||ready[i])return
- slots[i]=slot;profiles[slot]=cleanRecord(d.record);applyRecord(i);panel(0);panel(1)
+ slots[i]=slot;profiles[slot]=cleanRecord(d.record);applyRecord(i);draftNames[i]=profiles[slot].name;editing[i]=true;panel(0);panel(1)
  }catch{$('#side'+i+' header b').textContent='Check file or slots'}
  };input.click()
  }
@@ -289,7 +370,6 @@ function track(d){
 function districts(c=w.ch){
  if(!c){
  let a=''
- for(let [x,y,dx,dy] of [[297,370,672,199],[112,951,367,241],[735,1035,337,236],[1350,350,365,189],[1780,654,483,224],[1368,1030,476,283],[1960,140,348,300],[54,140,273,188]])a+=fieldPatch(x,y,dx,dy)
  for(let [x,y] of [[222,698],[600,1195],[1510,672],[1732,308],[2090,963]])a+=g(x,y,1,E(0,0,102,43,'#568a47')+E(0,-9,96,40,'#90dffc')+E(0,-12,88,33,'#53bcce')+rep(8,j=>E(70*Math.sin(j*13),-7+24*Math.cos(j*4),12,6,'#68a449')))
  return a
  }
@@ -307,7 +387,6 @@ function districts(c=w.ch){
  if(built('Wharf'))a+=track('M100 978H1090')+track('M1320 977H2350')
  if(built('Ship'))a+=L('M549 646V1440',fill('setts'),109)
  for(let j=0;j<(w.done.Rib||0)&&j<5;j++){
- a+=g(113+j*167,148,1,terrace(j))+g(1360+j*167,148,1,terrace(j))
  for(let x of [1089,1311])a+=g(x,610-j*21,1,R(x<1200?0:-18*j-12,-7,18*j+12,14,fill('iron'),3,ink,2))
  }
  return a
@@ -316,14 +395,11 @@ function districts(c=w.ch){
  for(let x of [96,1340])for(let y of [160,743,1080])a+=g(x,y,1,R(0,0,955,156,'#7d5e52',12,'#392f37',7)+rep(12,j=>R(j*80,4,4,149,'#47374166')))
  for(let d of ['M-80 603H1085','M1314 603H2490','M100 978H1090','M1320 977H2350','M240 605Q530 606 530 382V100','M1690 603Q1880 605 1880 859V1320'])a+=track(d)
  a+=rep(540,j=>E(rand()*2450,rand()*1450,rand()*13,rand()*7,'#150e1a33'))
- for(let x of [113,1360])a+=rep(6,j=>g(x+j*167,148,1,terrace(j)))
  }else{
  if(!built('Museum'))a=R(-500,-380,3380,2220,'#846f65')+R(100,165,2200,1150,fill('setts'),30)
  for(let d of roads)a+=L(d,'#fff9e9',126)+L(d,'#778591',116)+L(d,'#fff6dc',4,'stroke-dasharray="24 20"')
  for(let x of [157,1305]){
  if(built('Museum'))a+=R(x,352,940,553,fill('paving'),53,'#fffbef',12)+R(x+42,394,856,469,'none',36,'#b9a38a',5)
- for(let j=0;j<6;j++)a+=g(x+82+j*149,148,.76,terrace(j))
- for(let j=0;j<6;j++)a+=g(x+68+j*153,1500,.76,terrace(j+1))
  if(built('Tour'))for(let j=0;j<3;j++)a+=g(x+50+j*280,380,1,braid(280))
  if(built('Repair'))for(let j=0;j<8;j++)a+=g(x+55+j*115,895,1,R(-46,-7,92,16,'#68844d',7)+rep(12,k=>E(k*7-40,Math.cos(k*4)*4,5,5,['#f45865','#ffe68b','#bd74ce'][k%3])))
  }
@@ -460,7 +536,7 @@ const growthEvents={
  Foundry:'Iron goods bring a new exchange',
  Wharf:'The wharf connects the works to the river',
  Ship:'River trade brings new shops',
- Rib:'More ironworkers need homes',
+ Rib:'Another iron rib brings the banks closer',
  Bridge:'The banks are joined • streets are paved',
  Museum:'The old works become a visitor square',
  Office:'The ticket office opens',Tickets:'The first tour bus arrives',
@@ -527,7 +603,7 @@ function save(){remember();try{localStorage.setItem(key,JSON.stringify({players,
 function start(ch=0,short=false){
  if(ch===false)ch=0
  fast=short;elapsed=0
- w={era:1,plaza:true,ch:+ch,done:{},store:{},timers:{},homes:[false,false],period:0,answered:false,quest:{},crossed:false}
+ w={sites:{},era:1,plaza:true,ch:+ch,done:{},store:{},timers:{},homes:[false,false],period:0,answered:false,quest:{},crossed:false}
  if(ch===2){Object.assign(w.done,{Bridge:1,Pick:1,Boat:1});w.store.Bread=3}
  players=[0,1].map(i=>({x:530+i*155,y:682,cameraX:530+i*155,cameraY:682,facing:'down',stride:0,bag:{},coins:0,rank:0,slot:slots[i],work:0,boost:0,pop:0,aimX:0,aimY:-1}))
  players.forEach((p,i)=>applyRecord(i))
@@ -571,7 +647,7 @@ const siteName=o=>{
  return label+(!['Field','House'].includes(o.kind)&&o.number?' '+(o.number+1):'')
 }
 function rememberSites(){
- w.sites=Object.fromEntries(objects.map(o=>[o.site,[o.x,o.y]]))
+ w.sites=Object.fromEntries(objects.filter(o=>!o.pending).map(o=>[o.site,[o.x,o.y]]))
 }
 function footprint(o){
  if(['Pick','Coke','Pots','Iron','Office','Cafe','Store','Trade','House','Bread','Bus','Flour'].includes(o.kind))return [Math.max(o.r,78),Math.max(o.sy,38)]
@@ -603,14 +679,15 @@ function restoreSites(){
  for(const o of objects){
  o.number=counts[o.kind]||0;counts[o.kind]=o.number+1;o.site=o.kind+'-'+o.number
  const pos=w.sites?.[o.site]
+ o.pending=!!w.sites&&movable(o)&&!pos
  if(pos)[o.x,o.y]=pos
  }
- if(!w.sites)return
+ if(!w.sites){rememberSites();return}
  // Give existing sites priority over new resources, plots and roadside props.
  const placed=objects.filter(o=>w.sites[o.site]||['Bridge','Boat'].includes(o.kind))
  for(const o of objects){
- if(placed.includes(o))continue
- if(issue(o,placed,false)){
+ if(o.pending||placed.includes(o))continue
+ if(placed.some(v=>movable(v)&&conflict(o,v))){
  let best=Infinity,pos
  for(let x=100;x<=2300;x+=30)for(let y=190;y<=1320;y+=30){
  const d=Math.hypot(x-o.x,y-o.y)
@@ -630,11 +707,12 @@ function planner(i){
  box.hidden=false
  box.classList.add('planner')
  const can=o=>movable(o)&&(o.owner==null||o.owner===i)
- const options=objects.filter(can).sort((a,b)=>Number(type(b)===route()?.[1])-Number(type(a)===route()?.[1])||Number(b.kind==='House')-Number(a.kind==='House'))
+ const suggested=hint(i)?.place
+ const options=objects.filter(can).sort((a,b)=>Number(b===suggested)-Number(a===suggested)||Number(b.pending)-Number(a.pending)||Number(type(b)===route()?.[1])-Number(type(a)===route()?.[1])||Number(b.kind==='House')-Number(a.kind==='House'))
  const rev=w.revision||0
  box.innerHTML='<div><strong>P'+(i+1)+' · Plan your town</strong><button aria-label="Close planner">×</button></div>'+
- '<select aria-label="Choose a site">'+options.map(o=>'<option value="'+o.id+'">'+siteName(o)+'</option>').join('')+'</select>'+
- '<svg class="town" viewBox="0 0 2400 1440"></svg><small></small><button class="place">Choose a spot</button><p>Tap empty land to move, or another site to swap. Follow the arrow to work there.</p>'
+ '<select aria-label="Choose a site">'+options.map(o=>'<option value="'+o.id+'">'+(o.pending?'＋ Place · ':'Move · ')+siteName(o)+'</option>').join('')+'</select>'+
+ '<svg class="town" viewBox="0 0 2400 1440"></svg><small></small><button class="place">Choose a spot</button><p>Tap land to place. Building on a field removes its crop. Follow the arrow to work there.</p>'
  const close=()=>{box.hidden=true;box.classList.remove('planner');box.onclick=null}
  box.onclick=null;box.querySelector('button').onclick=close
  const select=box.querySelector('select'),map=box.querySelector('svg'),ok=box.querySelector('.place')
@@ -642,16 +720,17 @@ function planner(i){
  const paintPlan=(commit=false)=>{
  const o=objects[+select.value],other=target?.other
  const dest=target?{...o,x:target.x,y:target.y}:o
- const swap=other&&{...other,x:o.x,y:o.y}
- const rest=objects.filter(v=>v!==o&&v!==other)
+
+ const rest=objects.filter(v=>!v.pending&&v!==o&&v!==other)
  const busy=v=>players.some(q=>q.work&&q.focus===v.id)
  const error=rev!==(w.revision||0)?'Town changed. Reopen Build.':
  !target?'Tap a new spot for '+siteName(o):
- other&&!can(other)?'Choose an open spot or your own site':
+ other&&(other.kind!=='Field'||o.kind==='Field')?'Choose open land or build over a field':
  busy(o)||other&&busy(other)?'Someone is working here':
- issue(dest,rest)||(swap&&(issue(swap,rest)||conflict(dest,swap)&&'Sites need more room'))
+ issue(dest,rest)
  if(commit&&!error){
- if(other)Object.assign(other,{x:o.x,y:o.y})
+ if(other){other.pending=true;delete w.timers[other.id];for(const q of players)if(q.destination===other.site){q.pin=null;q.destination=null}}
+ o.pending=false
  Object.assign(o,{x:dest.x,y:dest.y})
  rememberSites();w.revision=rev+1;lastScenery=null;dirty=true
  p.pin=type(o);p.select=null;p.destination=o.site
@@ -660,15 +739,15 @@ function planner(i){
  const tone=error?'#ff575f':'#26dfaa'
  const icon=v=>g(v.x,v.y,1,v.kind==='Wood'?E(0,0,34,34,'#287452'):R(-v.r,-v.sy,2*v.r,2*v.sy,v.kind==='Field'?gold:can(v)?'#a2533d':'#526476',14,ink,6))
  map.innerHTML=R(0,0,2400,1440,'#abd681',55)+R(1100,0,200,1440,'#37a6cc')+R(1000,550,400,100,built('Bridge')?'#9f4940':'#fff5ca66')+
- objects.map(icon).join('')+'<use href="#objects" pointer-events="none"/>'+players.map((q,j)=>E(q.x,q.y,44,44,colors[j],ink,7)+T(q.x,q.y+19,j+1,56,ink)).join('')+
- E(o.x,o.y,106,81,'none',snow,17)+(!target?'':L('M'+o.x+' '+o.y+'L'+dest.x+' '+dest.y,ink,9,'stroke-dasharray="24 20"')+E(dest.x,dest.y,102,78,tone+'99',ink,12)+T(dest.x,dest.y+24,error?'×':'✓',79,ink))
- box.querySelector('small').textContent=error||(other?'Swap with '+siteName(other)+'? Both will move.':'Clear site · '+(east(dest)?'East':'West')+' bank')
- ok.disabled=!!error;ok.textContent=other?'Confirm swap':'Place here'
+ objects.filter(v=>!v.pending).map(icon).join('')+'<use href="#objects" pointer-events="none"/>'+players.map((q,j)=>E(q.x,q.y,44,44,colors[j],ink,7)+T(q.x,q.y+19,j+1,56,ink)).join('')+
+ (o.pending?'':E(o.x,o.y,106,81,'none',snow,17))+(!target?'':(o.pending?'':L('M'+o.x+' '+o.y+'L'+dest.x+' '+dest.y,ink,9,'stroke-dasharray="24 20"'))+E(dest.x,dest.y,102,78,tone+'99',ink,12)+T(dest.x,dest.y+24,error?'×':'✓',79,ink))
+ box.querySelector('small').textContent=error||(other?'Remove '+siteName(other)+' and any crop here?':'Clear site · '+(east(dest)?'East':'West')+' bank')
+ ok.disabled=!!error;ok.textContent=other?'Replace field':'Place here'
  }
  select.onchange=()=>{target=null;paintPlan()}
  map.onpointerdown=e=>{
  const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(map.getScreenCTM().inverse())
- const other=objects.filter(v=>v.id!==+select.value&&movable(v)&&dist(pt,v)<=Math.max(52,v.r)).sort((a,b)=>dist(pt,a)-dist(pt,b))[0]
+ const other=objects.filter(v=>!v.pending&&v.id!==+select.value&&movable(v)&&dist(pt,v)<=Math.max(52,v.r)).sort((a,b)=>dist(pt,a)-dist(pt,b))[0]
  target=other?{other,x:other.x,y:other.y}:{x:Math.round(pt.x/10)*10,y:Math.round(pt.y/10)*10}
  paintPlan()
  }
@@ -712,7 +791,7 @@ function type(o){
  }
  return k
 }
-function live(o){if(o.name==='Visitor')return built('Tickets');return !['Wood','Coal','Ore','Stone'].includes(o.kind)||!(w.timers[o.id]>elapsed)}
+function live(o){if(o.pending)return false;if(o.name==='Visitor')return built('Tickets');return !['Wood','Coal','Ore','Stone'].includes(o.kind)||!(w.timers[o.id]>elapsed)}
 const east=p=>p.x>1200
 function blocked(x,y,self){
  if(x<75||x>2325||y<(w.ch?163:146)||y>1350)return true
@@ -774,7 +853,7 @@ function hint(i){
  if(k==='Cafe'&&built('Cafe'))k='Lunch'
  if(k==='Museum'&&built('Museum'))k='Tour'
  if(k==='House'&&w.homes[i])k='Rest'
- if(k==='Wheat'&&!objects.some(o=>type(o)==='Wheat'))k='Field'
+ if(k==='Wheat'&&!objects.some(o=>!o.pending&&type(o)==='Wheat'))k='Field'
  if((k==='Coal'||k==='Ore')&&!built('Pick'))k='Pick'
  if(['Wood','Ore','Coal','Stone','Wool','Wheat'].includes(k)&&sum(p.bag)>=cap(i)){k='Cart';break}
  let missing=need(k)
@@ -786,7 +865,10 @@ function hint(i){
  const score=o=>dist(p,o)+(east(o)!==east(p)?1800:0)+(w.timers[o.id]>elapsed?500:0)
  let t=list.find(o=>p.pin&&o.site===p.destination)||list.sort((a,b)=>score(a)-score(b))[0]
  if(!t&&['Wood','Ore','Coal','Stone'].includes(k))return objects.filter(o=>o.kind===k).sort((a,b)=>w.timers[a.id]-w.timers[b.id])[0]
- if(!t)return null
+ if(!t){
+ const site=objects.find(o=>o.pending&&type(o)===k&&(o.owner==null||o.owner===i))
+ return site?{place:site,name:'Build → '+siteName(site),id:-2,x:p.x,y:p.y}:null
+ }
  if(east(t)!==east(p)){
  if(!built('Bridge'))return objects.find(o=>o.kind==='Boat'&&east(p)===east(o))
  if(Math.abs(p.y-600)>36||Math.abs(p.x-1200)>155)return {x:east(p)?1330:1070,y:600,kind:'Walk',name:'Bridge path',id:-1}
@@ -871,7 +953,7 @@ function use(i,o){
  const [,verb,cost,products]=spec[k]
  if(Object.keys(cost).length)spend(cost)
  if(k==='Cart'||k==='Store'){stash(p);message='Goods in shared store'}
- if(k==='Bus'){p.boost=45;message='Museum on the '+(east(objects.find(v=>v.kind==='Pots'))?'east':'west')+' bank • 45s boost'}
+ if(k==='Bus'){p.boost=45;message=objects.find(v=>v.kind==='Pots').pending?'Place the foundry in Build':'Museum on the '+(east(objects.find(v=>v.kind==='Pots'))?'east':'west')+' bank • 45s boost'}
  if(k==='Rest'||k==='Fire'||k==='Well'){p.boost=35;message='Rested • 35s boost'}
  if(k==='Duck'){p.coins++;w.timers[o.id]=elapsed+15;message='Fed the duck • +1 coin'}
  if(k==='House'){w.homes[i]=true;message='Cottage complete'}
@@ -902,7 +984,7 @@ function act(i,id){
  if(p.sail||p.work)return
  if(id!=null)p.select=id
  let o=focus(i)
- if(!o)return panelMenu(i,true);if(id!=null&&o.id!==id)return notify(p,'Move closer')
+ if(!o)return hint(i)?.place?planner(i):panelMenu(i,true);if(id!=null&&o.id!==id)return notify(p,'Move closer')
  const reason=locked(i,o)
  if(reason)return notify(p,reason)
  p.focus=o.id;p.current=type(o);p.active=true;p.work=.01;p.walk=false
@@ -1002,6 +1084,7 @@ function terrain(){
  }
  a+=districts()
  for(const o of objects){
+ if(o.pending)continue
  if(o.kind==='Field')a+=fieldPatch(o.x-66,o.y-52,132,104)
  if(w.ch===1&&projects[o.kind]&&built(projects[o.kind]))a+=R(o.x-94,o.y-100,188,137,fill('setts'),14,'#674c40',5)
  }
@@ -1084,6 +1167,7 @@ function redraw(){
  lastScenery=key
  }
  const show=o=>{
+ if(o.pending)return ''
  const k=type(o),body=art(o)
  const rise=oldTypes&&((changed&&oldTypes[o.id]!==k&&!(k==='Cross'))||(k==='Rest'&&oldTypes[o.id]==='House'))
  return g(o.x,o.y,1,rise?rising(body):body)
@@ -1145,12 +1229,13 @@ function paint(){
  sh.setAttribute('transform','translate('+q.x+' '+q.y+')');update('#ship'+i+j,q.sail?g(0,0,.75,boat(),90):'')
  const el=$('#tag'+i+j)
  el.setAttribute('transform','translate('+q.x+' '+(q.y-103)+')')
- update('#tag'+i+j,R(-24,-17,48,28,colors[j],13,ink,2)+T(0,4,'P'+(j+1),17,ink))
+ const name=displayName(profiles[slots[j]]?.name)||aliases[slots[j]],width=32+name.length*11
+ update('#tag'+i+j,R(-width/2,-17,width,28,colors[j],13,ink,2)+T(0,4,name,17,ink))
  pose(j,q,{site:q.current||'Wood',harvest:['Stone','Ore','Wood','Coal'].includes(q.current),setup:['Boat','Bridge','House','Museum',...Object.values(projects)].includes(q.current)},i)
  })
  const t=hint(i),o=focus(i),k=o&&type(o),block=o&&locked(i,o),c=colors[i]
  const guide=$('#guide'+i),pointer=$('#pointer'+i)
- guide.style.display=pointer.style.display=t&&!p.sail?'':'none'
+ guide.style.display=pointer.style.display=t&&!t.place&&!p.sail?'':'none'
  if(t){
  const dx=t.x-p.x,dy=t.y-p.y,scale=Math.min(1,315/Math.max(1,Math.abs(dx)),220/Math.max(1,Math.abs(dy)))
  guide.setAttribute('transform','translate('+t.x+' '+(t.y-112)+')')
@@ -1159,8 +1244,8 @@ function paint(){
  update('#pointer'+i,scale<1?g(0,0,1,E(0,0,24,24,ink,snow,3)+P('M-9 -12L15 0L-9 12L-4 0Z',gold),Math.round(Math.atan2(dy,dx)*180/Math.PI)):'')
  }
  let target=t&&!live(t)?'Returns in '+Math.ceil(w.timers[t.id]-elapsed)+'s · '+spec[t.kind][0]:t?.name|| (t?spec[type(t)][0]:'Explore')
- let prompt=p.pop>0?p.notice:p.sail?'Sailing the Severn':o?(block||spec[k][1]):'Walk to '+target
- let action=p.work?'Busy':!o?'Map':block?'Info':spec[k][1].split(' ')[0]
+ let prompt=p.pop>0?p.notice:t?.place?'Tap Build to choose a site':p.sail?'Sailing the Severn':o?(block||spec[k][1]):'Walk to '+target
+ let action=p.work?'Busy':!o?(t?.place?'Build':'Map'):block?'Info':spec[k][1].split(' ')[0]
  update('#verb'+i,T(0,6,action,action.length>6?15:19,ink))
  update('#summary'+i,T(0,7,'P'+(i+1)+'   Pack '+sum(p.bag)+'/'+cap(i)+'   •   '+p.coins+'c',18,c))
  const bag=Object.entries(p.bag).filter(([,v])=>v).map(([m,v])=>v+' '+m).join('   ')||'Pack empty'
@@ -1169,7 +1254,7 @@ function paint(){
 }
 function recipe(k){
  const cost=Object.entries(spec[k][2])
- return cost.length?cost.map(([m,v])=>m+'  '+qty(m)+' / '+v).join('    •    '):({Cross:'Use the landing on the west bank',Walk:'Walk east across the open deck',Field:'Plant all four plots',Wheat:'Harvest when the stalks turn gold',Wool:'Find the grazing sheep'})[k]||spec[k][0]
+ return cost.length?cost.map(([m,v])=>m+'  '+qty(m)+' / '+v).join('    •    '):({Cross:'Use the landing on the west bank',Walk:'Walk east across the open deck',Field:'Use Build to place fields, then sow',Wheat:'Harvest when the stalks turn gold',Wool:'Find the grazing sheep'})[k]||spec[k][0]
 }
 
 function panelMenu(i,map=false){
@@ -1181,7 +1266,7 @@ function panelMenu(i,map=false){
  const goods=Object.keys({...w.store,...p.bag,...players[1-i].bag}).filter(k=>qty(k)>0)
  const price=3+p.rank*2
  let rows=map?'<svg viewBox="0 0 400 240" class="mini">'+R(0,0,400,240,w.ch===1&&!built('Furnace')?'#99c865':['#99c865','#956f61','#dfdac7'][w.ch],14)+R(184,0,32,240,'#39a7c7')+(built('Bridge')?R(174,94,52,13,red):'')+
- objects.map(o=>E(o.x/6,o.y/6,o.r/7,o.sy/7,o.kind==='Wood'?'#2c7956':o.kind==='Field'?gold:ink)).join('')+players.map((q,j)=>E(q.x/6,q.y/6,8,8,colors[j],ink,2)+T(q.x/6,q.y/6+4,j+1,12,ink)).join('')+'</svg>':
+ objects.filter(o=>!o.pending).map(o=>E(o.x/6,o.y/6,o.r/7,o.sy/7,o.kind==='Wood'?'#2c7956':o.kind==='Field'?gold:ink)).join('')+players.map((q,j)=>E(q.x/6,q.y/6,8,8,colors[j],ink,2)+T(q.x/6,q.y/6+4,j+1,12,ink)).join('')+'</svg>':
  '<p>My pack  /  '+sum(p.bag)+' of '+cap(i)+'　 •　 '+p.coins+' coins</p><small>Shared supplies include both packs and the store. Crafting pools your materials.</small><div class="stock">'+goods.map(k=>'<span>'+k+'　'+(p.bag[k]||0)+' mine · '+qty(k)+' total</span>').join('')+'</div>'
  const list=map?[...new Set(objects.concat(folk).filter(o=>live(o)).map(type))]:[]
  rows+=row('main','Follow chapter',route()?.[0]||'Free play')
@@ -1191,7 +1276,7 @@ function panelMenu(i,map=false){
  row('Cart','Unload goods','Nearest cart')+row('NPC','Village errands','Talk to neighbours')
  rows+='<small>Tools • Axe • Stone hammer'+(built('Pick')?' • Mining pick':'')+'</small>'
  }else rows+='<div class="places">'+list.map(k=>row(k,spec[k][0],'')).join('')+'</div>'
- box.innerHTML='<div><strong>'+aliases[slots[i]]+' / '+(map?'Map':'Inventory')+'</strong><button data-choice="close">×</button></div>'+rows
+ box.innerHTML='<div><strong>'+(displayName(profiles[slots[i]]?.name)||aliases[slots[i]])+' / '+(map?'Map':'Inventory')+'</strong><button data-choice="close">×</button></div>'+rows
  box.onclick=e=>{
  const a=e.target.closest('button')?.dataset.choice;if(!a)return
  box.hidden=true
@@ -1207,7 +1292,7 @@ function play(){mode='play';overlay.hidden=true;scene.unpauseAnimations();scene.
 function pause(){
  if(mode!=='play')return
  mode='pause'
- modal('Life on the Severn','<p>Steer with the sticks or WASD and arrow keys. Face a resource and stop to harvest. Tap a nearby object or press the action button (E / Enter). Open Map to choose a destination.</p><p>Use Build to move a field or building. Select a site, then tap the map. Use Pack to buy upgrades. Chapter progress and supplies are shared.</p>',[['Resume',play],...(w.answered&&w.ch<2?[['Next chapter',advanceChapter]]:[]),['Edit builders',()=>{overlay.hidden=true;customise(()=>{draw();play()})}],['Chapters',()=>choose(true)],['Journal',journal]])
+ modal('Life on the Severn','<p>Steer with the sticks or WASD and arrow keys. Face a resource and stop to harvest. Tap a nearby object or press the action button (E / Enter). Open Map to choose a destination.</p><p>Tap Build, select a field or building and choose its site. Replacing a field clears its crop. Use Pack to buy upgrades. Chapter progress and supplies are shared.</p>',[['Resume',play],...(w.answered&&w.ch<2?[['Next chapter',advanceChapter]]:[]),['Edit builders',()=>{overlay.hidden=true;customise(()=>{draw();play()})}],['Chapters',()=>choose(true)],['Journal',journal]])
 }
 function choose(existing){
  mode='choose'
